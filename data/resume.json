@@ -117,11 +117,11 @@
     {
       "name": "Visible Clinic",
       "url": "https://visibleclinic.com",
-      "desc": "AI-integrated SaaS for medical professionals built end-to-end. Google Vision and Gemma models power image-based diagnosis suggestions and clinical triage.",
+      "desc": "Done-for-you websites and patient tools for independent clinics in the Philippines, built and deployed end to end. Fixed peso pricing, email lead capture, and one static subdomain per clinic shipped through GitHub Actions.",
       "subs": [
-        { "name": "Eye Triage", "url": "https://eyetriage.visibleclinic.com", "desc": "AI ophthalmology triage" },
-        { "name": "OnlineHPI", "url": "https://onlinehpi.visibleclinic.com", "desc": "AI-assisted diagnosis intake" },
-        { "name": "Med Cert Gen", "url": "https://medcertgen.visibleclinic.com", "desc": "Automated certification" }
+        { "name": "Eye Triage", "url": "https://eyetriage.visibleclinic.com", "desc": "Triage flow demo" },
+        { "name": "OnlineHPI", "url": "https://onlinehpi.visibleclinic.com", "desc": "Patient intake with red-flag exits" },
+        { "name": "Med Cert Gen", "url": "https://medcertgen.visibleclinic.com", "desc": "Certificates with QR verification" }
       ]
     }
   ],

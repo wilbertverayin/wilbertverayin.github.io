@@ -72,23 +72,23 @@
     {
       "id": "visible-clinic",
       "name": "Visible Clinic",
-      "product": "AI-integrated SaaS for medical professionals. Google Vision and Gemma models power image-based diagnosis suggestions and clinical triage.",
-      "role": "Founder — end-to-end design, build, and deployment",
-      "tech": ["TypeScript", "Node.js", "Vue.js", "Google Vision", "Gemma", "GCP"],
+      "product": "Done-for-you websites and patient tools for independent clinics in the Philippines. Fixed peso pricing, a lead form that emails each enquiry, and one subdomain per clinic, each shipped as a static site through GitHub Actions.",
+      "role": "Founder: offer, design, build and deployment for each clinic",
+      "tech": ["TypeScript", "Next.js", "Vite", "GSAP", "GitHub Actions", "GitHub Pages"],
       "screenshot": "/assets/screenshots/visibleclinic.png",
       "featured": true,
       "subs": [
-        { "name": "Eye Triage", "url": "https://eyetriage.visibleclinic.com", "desc": "AI ophthalmology triage" },
-        { "name": "OnlineHPI", "url": "https://onlinehpi.visibleclinic.com", "desc": "AI-assisted diagnosis intake" },
-        { "name": "Med Cert Gen", "url": "https://medcertgen.visibleclinic.com", "desc": "Automated certification" }
+        { "name": "Eye Triage", "url": "https://eyetriage.visibleclinic.com", "desc": "Triage flow demo" },
+        { "name": "OnlineHPI", "url": "https://onlinehpi.visibleclinic.com", "desc": "Patient intake with red-flag exits" },
+        { "name": "Med Cert Gen", "url": "https://medcertgen.visibleclinic.com", "desc": "Certificates with QR verification" }
       ]
     },
     {
       "id": "eye-triage",
       "name": "Eye Triage",
       "partOf": "Visible Clinic",
-      "product": "AI-powered ophthalmology triage tool that assists doctors in prioritizing and assessing eye conditions from patient-submitted images.",
-      "tech": ["TypeScript", "Vue.js", "Google Vision", "GCP"],
+      "product": "Demo of an ophthalmology triage flow: a patient submits an eye photo and answers, and the doctor sees a prioritised queue. Labelled demo only, not for diagnosis.",
+      "tech": ["TypeScript", "Next.js", "GitHub Pages"],
       "url": "https://eyetriage.visibleclinic.com",
       "screenshot": "/assets/screenshots/eyetriage.png"
     },
@@ -96,8 +96,8 @@
       "id": "online-hpi",
       "name": "OnlineHPI",
       "partOf": "Visible Clinic",
-      "product": "AI-assisted history of present illness tool that guides patients through structured intake, surfacing insights for the attending physician.",
-      "tech": ["TypeScript", "Vue.js", "Gemma", "GCP"],
+      "product": "Guided patient intake for the history of present illness. It sends the patient to emergency care on red-flag answers, records consent, and gives the doctor a printable summary.",
+      "tech": ["TypeScript", "Next.js", "GitHub Pages"],
       "url": "https://onlinehpi.visibleclinic.com",
       "screenshot": "/assets/screenshots/onlinehpi.png"
     },
@@ -105,8 +105,8 @@
       "id": "med-cert-gen",
       "name": "Med Cert Gen",
       "partOf": "Visible Clinic",
-      "product": "Automated medical certificate generator that produces clinic-ready documents from structured patient data, eliminating manual drafting.",
-      "tech": ["TypeScript", "Vue.js", "Node.js", "GCP"],
+      "product": "Medical certificate generator with QR codes built in the browser. Its verify page confirms a certificate without showing the diagnosis.",
+      "tech": ["TypeScript", "Next.js", "GitHub Pages"],
       "url": "https://medcertgen.visibleclinic.com",
       "screenshot": "/assets/screenshots/medcertgen.png"
     },
@@ -114,19 +114,10 @@
       "id": "jomel-lapides",
       "name": "Jomel Lapides",
       "partOf": "Visible Clinic",
-      "product": "Clinic portal for Jomel Lapides, built on the Visible Clinic platform.",
-      "tech": ["TypeScript", "Vue.js", "GCP"],
+      "product": "Practice site for an ophthalmologist, built from the Visible Clinic template, with a contact form that emails each enquiry. All content sits in one file, so the next clinic is a copy and an edit.",
+      "tech": ["TypeScript", "Next.js", "Formspree", "GitHub Pages"],
       "url": "https://jomellapides.visibleclinic.com",
       "screenshot": "/assets/screenshots/jomellapides.png"
-    },
-    {
-      "id": "clearvision-little-stars",
-      "name": "Clear Vision Little Stars",
-      "partOf": "Visible Clinic",
-      "product": "Pediatrician and ophthalmologist clinic built on the Visible Clinic platform.",
-      "tech": ["TypeScript", "Vue.js", "GCP"],
-      "url": "https://clearvisionlittlestars.visibleclinic.com",
-      "screenshot": "/assets/screenshots/clearvisionlittlestars.png"
     }
   ]
 }
