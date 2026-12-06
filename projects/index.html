@@ -13,6 +13,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://wilbertverayin.com/assets/screenshots/wilbertverayin.png">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="preload" href="/data/projects.json" as="fetch" crossorigin="anonymous">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -26,7 +27,7 @@
       --color-accent:     oklch(82% 0.15 172);
       --color-accent-dim: oklch(65% 0.10 172);
       --color-text:       oklch(88% 0.015 250);
-      --color-muted:      oklch(55% 0.015 250);
+      --color-muted:      oklch(68% 0.015 250);
       --color-white:      oklch(96% 0.005 250);
 
       --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
@@ -202,6 +203,9 @@
     }
 
     /* ── PROJECTS GRID ───────────────────────────────────── */
+    /* reserve space until projects.json renders, so the Personal section does not shift */
+    #prof-grid:empty { min-height: 150vh; }
+
     .projects-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -224,6 +228,7 @@
     /* visual area — screenshot, video, or fallback gradient */
     .project-visual {
       width: 100%;
+      height: auto;
       aspect-ratio: 16 / 9;
       display: block;
       object-fit: cover;
@@ -452,7 +457,7 @@
 <!-- ── NAV ──────────────────────────────────────────────── -->
 <nav class="nav" aria-label="Site navigation">
   <div class="nav-inner">
-    <a href="/" class="nav-logo"><img src="/assets/images/logo.svg" alt="Wilbert Verayin"></a>
+    <a href="/" class="nav-logo"><img src="/assets/images/logo.svg" alt="Wilbert Verayin" width="28" height="28"></a>
     <div class="nav-links">
       <a href="/">← Home</a>
       <a href="/resume" class="nav-resume">Resume ↗</a>
@@ -472,8 +477,7 @@
   <!-- ── PROFESSIONAL WORK ──────────────────────────────── -->
   <section class="section" aria-label="Professional work">
     <h2 class="s-label">Professional</h2>
-    <div id="prof-grid" class="projects-grid">
-    </div>
+    <div id="prof-grid" class="projects-grid"></div>
   </section>
 
   <!-- ── PERSONAL PROJECTS ───────────────────────────────── -->
@@ -503,7 +507,7 @@
 
   function visual(p) {
     if (p.video) return `<video class="project-visual" src="${p.video}" autoplay muted loop playsinline aria-label="${p.name} demo"></video>`;
-    if (p.screenshot) return `<img src="${p.screenshot}" alt="${p.name} screenshot" class="project-visual">`;
+    if (p.screenshot) return `<img src="${p.screenshot}" alt="${p.name} screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">`;
     return '';
   }
 

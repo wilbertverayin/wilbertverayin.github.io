@@ -13,9 +13,12 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://wilbertverayin.com/assets/screenshots/wilbertverayin.png">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="preload" href="/data/projects.json" as="fetch" crossorigin="anonymous">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
   <style>
     /* ── TOKENS ─────────────────────────────────────────── */
     :root {
@@ -26,7 +29,7 @@
       --color-accent:     oklch(82% 0.15 172);
       --color-accent-dim: oklch(65% 0.10 172);
       --color-text:       oklch(88% 0.015 250);
-      --color-muted:      oklch(55% 0.015 250);
+      --color-muted:      oklch(68% 0.015 250);
       --color-white:      oklch(96% 0.005 250);
 
       --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
@@ -468,6 +471,7 @@
 
     .project-video {
       width: 100%;
+      height: auto;
       aspect-ratio: 16 / 9;
       display: block;
       background: var(--color-surface-2);
@@ -556,6 +560,7 @@
 
     .cta-avatar {
       width: 100%;
+      height: auto;
       aspect-ratio: 3 / 4;
       object-fit: cover;
       object-position: top;
@@ -711,7 +716,7 @@
 <!-- ── NAV ──────────────────────────────────────────────── -->
 <nav class="nav" aria-label="Site navigation">
   <div class="nav-inner">
-    <a href="/" class="nav-logo"><img src="/assets/images/logo.svg" alt="Wilbert Verayin"></a>
+    <a href="/" class="nav-logo"><img src="/assets/images/logo.svg" alt="Wilbert Verayin" width="28" height="28"></a>
     <div class="nav-links">
       <a href="#build">What I Build</a>
       <a href="#work">Work</a>
@@ -735,7 +740,7 @@
   <!-- ── HERO VIDEO ─────────────────────────────────────── -->
   <section class="section hero-video-section" aria-label="Featured video">
     <div class="hero-video-frame rv">
-      <video id="harm-video" src="/assets/videos/harm-snaphaan.mp4" autoplay muted loop playsinline aria-label="Testimonial video"></video>
+      <video id="harm-video" src="/assets/videos/harm-snaphaan.mp4" poster="/assets/videos/harm-snaphaan-poster.webp" autoplay muted loop playsinline aria-label="Testimonial video"></video>
       <button class="mute-btn" id="mute-btn" aria-label="Toggle mute">🔇 Unmute</button>
       <button class="video-mute-hint" id="mute-hint" aria-label="Unmute video">🔇 Click to unmute</button>
     </div>
@@ -814,7 +819,7 @@
   <section id="contact" class="cta-strip" aria-label="Contact">
     <div class="wrap">
       <div class="cta-inner">
-        <img src="/assets/images/wilbert.png" alt="Wilbert Verayin" class="cta-avatar">
+        <img src="/assets/images/wilbert.webp" alt="Wilbert Verayin" class="cta-avatar" width="720" height="1040" loading="lazy" decoding="async">
         <div class="cta-body">
           <div class="cta-status">
             <span class="status-dot" aria-hidden="true"></span>
@@ -849,8 +854,8 @@
 <script>
   function renderFeatured(p) {
     const visualEl = p.video
-      ? `<video class="project-video" src="${p.video}" autoplay muted loop playsinline aria-label="${p.name} demo"></video>`
-      : p.screenshot ? `<img src="${p.screenshot}" alt="${p.name} screenshot" class="project-video" style="object-fit:cover;">` : '';
+      ? `<video class="project-video lazy-video" data-src="${p.video}" poster="${p.video.replace(/\.mp4$/, '-poster.webp')}" muted loop playsinline preload="none" aria-label="${p.name} demo"></video>`
+      : p.screenshot ? `<img src="${p.screenshot}" alt="${p.name} screenshot" class="project-video" style="object-fit:cover;" width="960" height="540" loading="lazy" decoding="async">` : '';
     const urlEl = p.url ? `<a href="${p.url}" class="project-link" target="_blank" rel="noopener">${p.url.replace(/^https?:\/\//, '')} ↗</a>` : '';
     const subsEl = (p.subs || []).map(s =>
       `<div class="project-sub"><span class="project-sub-name">${s.name}</span><a href="${s.url}" target="_blank" rel="noopener">${s.desc} ↗</a></div>`
@@ -871,8 +876,8 @@
 
   function renderProfessional(p) {
     const visualEl = p.video
-      ? `<video class="project-video" src="${p.video}" autoplay muted loop playsinline aria-label="${p.name} demo"></video>`
-      : p.screenshot ? `<img src="${p.screenshot}" alt="${p.name} screenshot" class="project-video" style="object-fit:cover;">` : '';
+      ? `<video class="project-video lazy-video" data-src="${p.video}" poster="${p.video.replace(/\.mp4$/, '-poster.webp')}" muted loop playsinline preload="none" aria-label="${p.name} demo"></video>`
+      : p.screenshot ? `<img src="${p.screenshot}" alt="${p.name} screenshot" class="project-video" style="object-fit:cover;" width="960" height="540" loading="lazy" decoding="async">` : '';
     const urlEl = p.url ? `<a href="${p.url}" class="project-link" target="_blank" rel="noopener">${p.url.replace(/^https?:\/\//, '')} ↗</a>` : '';
     const impactEl = p.impact ? `<div class="project-sub"><span class="project-sub-name">Impact</span>${p.impact}</div>` : '';
     const roleEl = p.role ? `<div class="project-sub"><span class="project-sub-name">Role</span>${p.role}</div>` : '';
@@ -898,6 +903,19 @@
   }, { threshold: 0.06, rootMargin: '0px 0px -32px 0px' });
 
   document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+  // load and play project videos only when they scroll into view
+  const videoIO = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting) {
+        if (!v.src) v.src = v.dataset.src;
+        v.play().catch(() => {});
+      } else if (v.src) {
+        v.pause();
+      }
+    });
+  }, { rootMargin: '200px 0px' });
 
   (function () {
     const video = document.getElementById('harm-video');
@@ -930,6 +948,7 @@
       const combined = [...prof.map(renderProfessional), ...featured.map(renderFeatured)];
       document.getElementById('combined-grid').innerHTML = combined.join('');
       document.querySelectorAll('#combined-grid .rv').forEach(el => io.observe(el));
+      document.querySelectorAll('#combined-grid .lazy-video').forEach(el => videoIO.observe(el));
     });
 </script>
 

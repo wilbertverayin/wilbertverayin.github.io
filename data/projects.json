@@ -21,7 +21,7 @@
       "impact": "20% less build artifact size · admin tooling for 200+ legal doc flows",
       "tech": ["Node.js", "Fastify", "GCP", "Terraform"],
       "url": "https://odola.com",
-      "screenshot": "/assets/screenshots/odola.png"
+      "screenshot": "/assets/screenshots/odola.webp"
     },
     {
       "id": "freedom-family",
@@ -32,7 +32,7 @@
       "impact": "↓50% code review cycle · ↑30% page load score",
       "tech": ["TypeScript", "Node.js", "GraphQL", "AWS (S3, ECS)", "Cloudflare", "GitHub Actions"],
       "url": "https://freedom.h.ki",
-      "screenshot": "/assets/screenshots/freedom.png"
+      "screenshot": "/assets/screenshots/freedom.webp"
     },
     {
       "id": "heartbeat",
@@ -43,7 +43,7 @@
       "impact": null,
       "tech": ["TypeScript", "Vue.js", "Node.js", "GCP"],
       "url": "https://h.ki",
-      "screenshot": "/assets/screenshots/heartbeat.png"
+      "screenshot": "/assets/screenshots/heartbeat.webp"
     },
     {
       "id": "billease",
@@ -54,7 +54,7 @@
       "impact": "↓30% support response time · 200+ agents served",
       "tech": ["Python", "Vue.js", "PostgreSQL", "Redis"],
       "url": "https://billease.com",
-      "screenshot": "/assets/screenshots/billease.png"
+      "screenshot": "/assets/screenshots/billease.webp"
     },
     {
       "id": "contactout",
@@ -65,7 +65,7 @@
       "impact": "↑20% MTTR · ↓10% async workflow failures",
       "tech": ["React", "TypeScript", "PHP Laravel", "REST APIs"],
       "url": "https://contactout.com",
-      "screenshot": "/assets/screenshots/contactout.png"
+      "screenshot": "/assets/screenshots/contactout.webp"
     }
   ],
   "personal": [
@@ -75,7 +75,7 @@
       "product": "Done-for-you websites and patient tools for independent clinics in the Philippines. Fixed peso pricing, a lead form that emails each enquiry, and one subdomain per clinic, each shipped as a static site through GitHub Actions.",
       "role": "Founder: offer, design, build and deployment for each clinic",
       "tech": ["TypeScript", "Next.js", "Vite", "GSAP", "GitHub Actions", "GitHub Pages"],
-      "screenshot": "/assets/screenshots/visibleclinic.png",
+      "screenshot": "/assets/screenshots/visibleclinic.webp",
       "featured": true,
       "subs": [
         { "name": "Eye Triage", "url": "https://eyetriage.visibleclinic.com", "desc": "Triage flow demo" },
@@ -90,7 +90,7 @@
       "product": "Demo of an ophthalmology triage flow: a patient submits an eye photo and answers, and the doctor sees a prioritised queue. Labelled demo only, not for diagnosis.",
       "tech": ["TypeScript", "Next.js", "GitHub Pages"],
       "url": "https://eyetriage.visibleclinic.com",
-      "screenshot": "/assets/screenshots/eyetriage.png"
+      "screenshot": "/assets/screenshots/eyetriage.webp"
     },
     {
       "id": "online-hpi",
@@ -99,7 +99,7 @@
       "product": "Guided patient intake for the history of present illness. It sends the patient to emergency care on red-flag answers, records consent, and gives the doctor a printable summary.",
       "tech": ["TypeScript", "Next.js", "GitHub Pages"],
       "url": "https://onlinehpi.visibleclinic.com",
-      "screenshot": "/assets/screenshots/onlinehpi.png"
+      "screenshot": "/assets/screenshots/onlinehpi.webp"
     },
     {
       "id": "med-cert-gen",
@@ -108,7 +108,7 @@
       "product": "Medical certificate generator with QR codes built in the browser. Its verify page confirms a certificate without showing the diagnosis.",
       "tech": ["TypeScript", "Next.js", "GitHub Pages"],
       "url": "https://medcertgen.visibleclinic.com",
-      "screenshot": "/assets/screenshots/medcertgen.png"
+      "screenshot": "/assets/screenshots/medcertgen.webp"
     },
     {
       "id": "jomel-lapides",
@@ -117,7 +117,15 @@
       "product": "Practice site for an ophthalmologist, built from the Visible Clinic template, with a contact form that emails each enquiry. All content sits in one file, so the next clinic is a copy and an edit.",
       "tech": ["TypeScript", "Next.js", "Formspree", "GitHub Pages"],
       "url": "https://jomellapides.visibleclinic.com",
-      "screenshot": "/assets/screenshots/jomellapides.png"
+      "screenshot": "/assets/screenshots/jomellapides.webp"
+    },
+    {
+      "id": "apiapps",
+      "name": "API Apps",
+      "product": "100 single-file HTML tools built on free public APIs: no build step, no backend, no sign-up. A searchable gallery with a live preview of every app.",
+      "tech": ["HTML", "CSS", "JavaScript", "Public APIs", "GitHub Pages"],
+      "url": "https://wilbertverayin.com/apiapps/00-homepage/",
+      "screenshot": "/assets/screenshots/apiapps.webp"
     }
   ]
 }
