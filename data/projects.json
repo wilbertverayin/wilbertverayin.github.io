@@ -118,6 +118,14 @@
       "tech": ["TypeScript", "Next.js", "Formspree", "GitHub Pages"],
       "url": "https://jomellapides.visibleclinic.com",
       "screenshot": "/assets/screenshots/jomellapides.webp"
+    },
+    {
+      "id": "apiapps",
+      "name": "API Apps",
+      "product": "100 single-file HTML tools built on free public APIs: no build step, no backend, no sign-up. A searchable gallery with a live preview of every app.",
+      "tech": ["HTML", "CSS", "JavaScript", "Public APIs", "GitHub Pages"],
+      "url": "https://wilbertverayin.com/apiapps/00-homepage/",
+      "screenshot": "/assets/screenshots/apiapps.webp"
     }
   ]
 }
