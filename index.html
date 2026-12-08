@@ -8,12 +8,27 @@
   <meta property="og:title" content="Wilbert Verayin — Senior Full Stack Engineer">
   <meta property="og:description" content="13 years shipping scalable systems for fintech, SaaS, and AI products.">
   <meta property="og:image" content="https://wilbertverayin.com/assets/screenshots/wilbertverayin.png">
-  <meta property="og:url" content="https://wilbertverayin.com">
+  <meta property="og:url" content="https://wilbertverayin.com/">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://wilbertverayin.com/assets/screenshots/wilbertverayin.png">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
-  <link rel="preload" href="/data/projects.json" as="fetch" crossorigin="anonymous">
+  <link rel="canonical" href="https://wilbertverayin.com/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Wilbert Verayin",
+    "jobTitle": "Senior Full Stack Engineer",
+    "url": "https://wilbertverayin.com/",
+    "image": "https://wilbertverayin.com/assets/images/wilbert.webp",
+    "email": "mailto:wilbertverayin@gmail.com",
+    "worksFor": { "@type": "Organization", "name": "DataSpark", "url": "https://dataspark.nl" },
+    "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of the Philippines" },
+    "knowsAbout": ["Node.js", "TypeScript", "PostgreSQL", "Vue.js", "React", "Data pipelines", "AI products"],
+    "sameAs": ["https://github.com/wilbertverayin", "https://linkedin.com/in/wilbertverayin"]
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap">
@@ -727,6 +742,7 @@
 </nav>
 
 <div class="wrap">
+<main>
 
   <!-- ── HERO ──────────────────────────────────────────── -->
   <section class="hero" aria-label="Introduction">
@@ -740,7 +756,7 @@
   <!-- ── HERO VIDEO ─────────────────────────────────────── -->
   <section class="section hero-video-section" aria-label="Featured video">
     <div class="hero-video-frame rv">
-      <video id="harm-video" src="/assets/videos/harm-snaphaan.mp4" poster="/assets/videos/harm-snaphaan-poster.webp" autoplay muted loop playsinline aria-label="Testimonial video"></video>
+      <video id="harm-video" class="lazy-video" data-src="/assets/videos/harm-snaphaan.mp4" poster="/assets/videos/harm-snaphaan-poster.webp" muted loop playsinline preload="none" aria-label="Testimonial video"></video>
       <button class="mute-btn" id="mute-btn" aria-label="Toggle mute">🔇 Unmute</button>
       <button class="video-mute-hint" id="mute-hint" aria-label="Unmute video">🔇 Click to unmute</button>
     </div>
@@ -809,7 +825,41 @@
   <!-- ── WORK ─────────────────────────────────────────────── -->
   <section id="work" class="section" aria-label="Work">
     <h2 class="s-label">Work</h2>
-    <div id="combined-grid" class="projects-grid projects-grid--3"></div>
+    <div id="combined-grid" class="projects-grid projects-grid--3"><!-- projects:home -->
+      <div class="project-card rv">
+        <video class="project-video lazy-video" data-src="/assets/videos/syncshift.mp4" poster="/assets/videos/syncshift-poster.webp" muted loop playsinline preload="none" aria-label="Dataspark demo"></video>
+        <div class="project-body">
+          <div class="project-hd">
+            <span class="project-name">Dataspark</span>
+            <a href="https://dataspark.nl" class="project-link" target="_blank" rel="noopener">dataspark.nl ↗</a>
+          </div>
+          <p class="project-desc">ETL and analytics platform for mid-market companies to replace manual reporting.</p>
+          <div class="project-subs"><div class="project-sub"><span class="project-sub-name">Role</span>Lead engineer — architecture, backend, frontend</div><div class="project-sub"><span class="project-sub-name">Impact</span>↑50% backend throughput · ↓50% data latency</div></div>
+        </div>
+      </div>
+      <div class="project-card rv">
+        <img src="/assets/screenshots/heartbeat.webp" srcset="/assets/screenshots/heartbeat-640.webp 640w, /assets/screenshots/heartbeat.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="Heartbeat screenshot" class="project-video" width="960" height="540" loading="lazy" decoding="async">
+        <div class="project-body">
+          <div class="project-hd">
+            <span class="project-name">Heartbeat</span>
+            <a href="https://h.ki" class="project-link" target="_blank" rel="noopener">h.ki ↗</a>
+          </div>
+          <p class="project-desc">Heartbeat lets you save and share your favorite YouTube moments, photos, writings, collecting the world’s memories, the best of humanity.</p>
+          <div class="project-subs"><div class="project-sub"><span class="project-sub-name">Role</span>SDE III — full stack, CI/CD, platform performance</div></div>
+        </div>
+      </div>
+      <div class="project-card rv">
+        <img src="/assets/screenshots/visibleclinic.webp" srcset="/assets/screenshots/visibleclinic-640.webp 640w, /assets/screenshots/visibleclinic.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="Visible Clinic screenshot" class="project-video" width="960" height="540" loading="lazy" decoding="async">
+        <div class="project-body">
+          <div class="project-hd">
+            <span class="project-name">Visible Clinic</span>
+            
+          </div>
+          <p class="project-desc">Done-for-you websites and patient tools for independent clinics in the Philippines. Fixed peso pricing, a lead form that emails each enquiry, and one subdomain per clinic, each shipped as a static site through GitHub Actions.</p>
+          <div class="project-subs"><div class="project-sub"><span class="project-sub-name">Eye Triage</span><a href="https://eyetriage.visibleclinic.com" target="_blank" rel="noopener">Triage flow demo ↗</a></div><div class="project-sub"><span class="project-sub-name">OnlineHPI</span><a href="https://onlinehpi.visibleclinic.com" target="_blank" rel="noopener">Patient intake with red-flag exits ↗</a></div><div class="project-sub"><span class="project-sub-name">Med Cert Gen</span><a href="https://medcertgen.visibleclinic.com" target="_blank" rel="noopener">Certificates with QR verification ↗</a></div></div>
+        </div>
+      </div>
+    <!-- /projects:home --></div>
     <div class="projects-more rv">
       <a href="/projects" class="btn btn-outline">See More Projects →</a>
     </div>
@@ -837,6 +887,7 @@
     </div>
   </section>
 
+</main>
   <!-- ── FOOTER ─────────────────────────────────────────── -->
   <footer>
     <div class="ft-inner">
@@ -852,52 +903,6 @@
 </div>
 
 <script>
-  function renderFeatured(p) {
-    const visualEl = p.video
-      ? `<video class="project-video lazy-video" data-src="${p.video}" poster="${p.video.replace(/\.mp4$/, '-poster.webp')}" muted loop playsinline preload="none" aria-label="${p.name} demo"></video>`
-      : p.screenshot ? `<img src="${p.screenshot}" alt="${p.name} screenshot" class="project-video" style="object-fit:cover;" width="960" height="540" loading="lazy" decoding="async">` : '';
-    const urlEl = p.url ? `<a href="${p.url}" class="project-link" target="_blank" rel="noopener">${p.url.replace(/^https?:\/\//, '')} ↗</a>` : '';
-    const subsEl = (p.subs || []).map(s =>
-      `<div class="project-sub"><span class="project-sub-name">${s.name}</span><a href="${s.url}" target="_blank" rel="noopener">${s.desc} ↗</a></div>`
-    ).join('');
-    return `
-      <div class="project-card rv">
-        ${visualEl}
-        <div class="project-body">
-          <div class="project-hd">
-            <span class="project-name">${p.name}</span>
-            ${urlEl}
-          </div>
-          <p class="project-desc">${p.product}</p>
-          ${subsEl ? `<div class="project-subs">${subsEl}</div>` : ''}
-        </div>
-      </div>`;
-  }
-
-  function renderProfessional(p) {
-    const visualEl = p.video
-      ? `<video class="project-video lazy-video" data-src="${p.video}" poster="${p.video.replace(/\.mp4$/, '-poster.webp')}" muted loop playsinline preload="none" aria-label="${p.name} demo"></video>`
-      : p.screenshot ? `<img src="${p.screenshot}" alt="${p.name} screenshot" class="project-video" style="object-fit:cover;" width="960" height="540" loading="lazy" decoding="async">` : '';
-    const urlEl = p.url ? `<a href="${p.url}" class="project-link" target="_blank" rel="noopener">${p.url.replace(/^https?:\/\//, '')} ↗</a>` : '';
-    const impactEl = p.impact ? `<div class="project-sub"><span class="project-sub-name">Impact</span>${p.impact}</div>` : '';
-    const roleEl = p.role ? `<div class="project-sub"><span class="project-sub-name">Role</span>${p.role}</div>` : '';
-    return `
-      <div class="project-card rv">
-        ${visualEl}
-        <div class="project-body">
-          <div class="project-hd">
-            <span class="project-name">${p.name}</span>
-            ${urlEl}
-          </div>
-          <p class="project-desc">${p.product}</p>
-          <div class="project-subs">
-            ${roleEl}
-            ${impactEl}
-          </div>
-        </div>
-      </div>`;
-  }
-
   const io = new IntersectionObserver(entries => {
     entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
   }, { threshold: 0.06, rootMargin: '0px 0px -32px 0px' });
@@ -940,16 +945,7 @@
     setTimeout(() => hint.classList.add('hidden'), 4000);
   }());
 
-  fetch('/data/projects.json')
-    .then(r => r.json())
-    .then(data => {
-      const prof = data.professional.filter(p => !p.hidden && (p.id === 'dataspark' || p.id === 'odola' || p.id === 'heartbeat'));
-      const featured = data.personal.filter(p => p.featured).slice(0, 1);
-      const combined = [...prof.map(renderProfessional), ...featured.map(renderFeatured)];
-      document.getElementById('combined-grid').innerHTML = combined.join('');
-      document.querySelectorAll('#combined-grid .rv').forEach(el => io.observe(el));
-      document.querySelectorAll('#combined-grid .lazy-video').forEach(el => videoIO.observe(el));
-    });
+  document.querySelectorAll('.lazy-video').forEach(el => videoIO.observe(el));
 </script>
 
 </body>
