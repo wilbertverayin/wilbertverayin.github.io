@@ -1,0 +1,1 @@
+function e(e){e.dialog({title:`PoofChat Pro`,message:`Multiple QR cards ("travel me", "bar me"), 30-day chats, photo messages and custom QR designs.<br><br><b>$2.99/mo</b> or <b>$9.99 lifetime</b>.<br><br><span class="text-muted">Coming soon.</span>`,html:!0,ok:{label:`OK`,unelevated:!0,class:`btn-poof`}})}export{e as t};
