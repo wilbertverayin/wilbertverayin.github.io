@@ -4,19 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Projects — Wilbert Verayin</title>
-  <meta name="description" content="13 years shipping scalable systems for fintech, SaaS, and AI products.">
+  <meta name="description" content="Fintech, SaaS, data and AI projects by Wilbert Verayin: what shipped, the role I played, and the measured impact.">
   <meta property="og:title" content="Projects — Wilbert Verayin">
-  <meta property="og:description" content="13 years shipping scalable systems for fintech, SaaS, and AI products.">
+  <meta property="og:description" content="Fintech, SaaS, data and AI projects by Wilbert Verayin: what shipped, the role I played, and the measured impact.">
   <meta property="og:image" content="https://wilbertverayin.com/assets/screenshots/wilbertverayin.png">
-  <meta property="og:url" content="https://wilbertverayin.com/projects">
+  <meta property="og:url" content="https://wilbertverayin.com/projects/">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://wilbertverayin.com/assets/screenshots/wilbertverayin.png">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
-  <link rel="preload" href="/data/projects.json" as="fetch" crossorigin="anonymous">
+  <link rel="canonical" href="https://wilbertverayin.com/projects/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
   <style>
     /* ── TOKENS ─────────────────────────────────────────── */
     :root {
@@ -203,9 +205,6 @@
     }
 
     /* ── PROJECTS GRID ───────────────────────────────────── */
-    /* reserve space until projects.json renders, so the Personal section does not shift */
-    #prof-grid:empty { min-height: 150vh; }
-
     .projects-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -466,6 +465,7 @@
 </nav>
 
 <div class="wrap">
+<main>
 
   <!-- ── PAGE HEADER ───────────────────────────────────── -->
   <header class="page-header">
@@ -477,15 +477,143 @@
   <!-- ── PROFESSIONAL WORK ──────────────────────────────── -->
   <section class="section" aria-label="Professional work">
     <h2 class="s-label">Professional</h2>
-    <div id="prof-grid" class="projects-grid"></div>
+    <div id="prof-grid" class="projects-grid"><!-- projects:professional -->
+      <div class="project-card rv">
+        <video class="project-visual lazy-video" data-src="/assets/videos/syncshift.mp4" poster="/assets/videos/syncshift-poster.webp" muted loop playsinline preload="none" aria-label="Dataspark demo"></video>
+        <div class="project-body">
+          <div class="project-hd">
+            <span class="project-name">Dataspark</span>
+            <span class="project-date">Sep 2025 – Present</span>
+          </div>
+          <p class="project-product">ETL and analytics platform for mid-market companies to replace manual reporting.</p>
+          <div class="project-signals"><div class="signal"><span class="signal-label">Role</span><span class="signal-value">Lead engineer — architecture, backend, frontend</span></div><div class="signal"><span class="signal-label">Impact</span><span class="signal-value metric">↑50% backend throughput · ↓50% data latency</span></div></div>
+          <div class="project-links"><a href="https://dataspark.nl" class="project-link" target="_blank" rel="noopener">dataspark.nl ↗</a></div>
+        </div>
+      </div>
+      <div class="project-card rv">
+        <img src="/assets/screenshots/freedom.webp" srcset="/assets/screenshots/freedom-640.webp 640w, /assets/screenshots/freedom.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="Freedom Family screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">
+        <div class="project-body">
+          <div class="project-hd">
+            <span class="project-name">Freedom Family</span>
+            <span class="project-date">Mar 2015 – Aug 2025</span>
+          </div>
+          <p class="project-product">Global publishing SaaS for content creators and media companies.</p>
+          <div class="project-signals"><div class="signal"><span class="signal-label">Role</span><span class="signal-value">SDE III — full stack, CI/CD, platform performance</span></div><div class="signal"><span class="signal-label">Impact</span><span class="signal-value metric">↓50% code review cycle · ↑30% page load score</span></div></div>
+          <div class="project-links"><a href="https://freedom.h.ki" class="project-link" target="_blank" rel="noopener">freedom.h.ki ↗</a></div>
+        </div>
+      </div>
+      <div class="project-card rv">
+        <img src="/assets/screenshots/heartbeat.webp" srcset="/assets/screenshots/heartbeat-640.webp 640w, /assets/screenshots/heartbeat.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="Heartbeat screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">
+        <div class="project-body">
+          <div class="project-hd">
+            <span class="project-name">Heartbeat</span>
+            <span class="project-date">Mar 2023 – Aug 2025</span>
+          </div>
+          <p class="project-product">Heartbeat lets you save and share your favorite YouTube moments, photos, writings, collecting the world’s memories, the best of humanity.</p>
+          <div class="project-signals"><div class="signal"><span class="signal-label">Role</span><span class="signal-value">SDE III — full stack, CI/CD, platform performance</span></div></div>
+          <div class="project-links"><a href="https://h.ki" class="project-link" target="_blank" rel="noopener">h.ki ↗</a></div>
+        </div>
+      </div>
+      <div class="project-card rv">
+        <img src="/assets/screenshots/billease.webp" srcset="/assets/screenshots/billease-640.webp 640w, /assets/screenshots/billease.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="Billease screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">
+        <div class="project-body">
+          <div class="project-hd">
+            <span class="project-name">Billease</span>
+            <span class="project-date">Sep 2022 – Mar 2023</span>
+          </div>
+          <p class="project-product">Buy-now-pay-later fintech app with 10M+ downloads serving the Filipino market.</p>
+          <div class="project-signals"><div class="signal"><span class="signal-label">Role</span><span class="signal-value">Senior Engineer — CRM, support tooling, API reliability</span></div><div class="signal"><span class="signal-label">Impact</span><span class="signal-value metric">↓30% support response time · 200+ agents served</span></div></div>
+          <div class="project-links"><a href="https://billease.com" class="project-link" target="_blank" rel="noopener">billease.com ↗</a></div>
+        </div>
+      </div>
+      <div class="project-card rv">
+        <img src="/assets/screenshots/contactout.webp" srcset="/assets/screenshots/contactout-640.webp 640w, /assets/screenshots/contactout.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="ContactOut screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">
+        <div class="project-body">
+          <div class="project-hd">
+            <span class="project-name">ContactOut</span>
+            <span class="project-date">Jan 2022 – Aug 2022</span>
+          </div>
+          <p class="project-product">Worlds most accurate email finder.</p>
+          <div class="project-signals"><div class="signal"><span class="signal-label">Role</span><span class="signal-value">Senior Engineer (Contract) — tracking, async workflows</span></div><div class="signal"><span class="signal-label">Impact</span><span class="signal-value metric">↑20% MTTR · ↓10% async workflow failures</span></div></div>
+          <div class="project-links"><a href="https://contactout.com" class="project-link" target="_blank" rel="noopener">contactout.com ↗</a></div>
+        </div>
+      </div>
+    <!-- /projects:professional --></div>
   </section>
 
   <!-- ── PERSONAL PROJECTS ───────────────────────────────── -->
   <section class="section" aria-label="Personal projects">
     <h2 class="s-label">Personal</h2>
-    <div id="personal-grid" class="projects-grid"></div>
+    <div id="personal-grid" class="projects-grid"><!-- projects:personal -->
+      <div class="project-card rv">
+        <img src="/assets/screenshots/visibleclinic.webp" srcset="/assets/screenshots/visibleclinic-640.webp 640w, /assets/screenshots/visibleclinic.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="Visible Clinic screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">
+        <div class="project-body">
+          <div class="project-hd">
+            <span class="project-name">Visible Clinic</span>
+          </div>
+          <p class="project-product">Done-for-you websites and patient tools for independent clinics in the Philippines. Fixed peso pricing, a lead form that emails each enquiry, and one subdomain per clinic, each shipped as a static site through GitHub Actions.</p>
+          <div class="project-signals"><div class="signal"><span class="signal-label">Role</span><span class="signal-value">Founder: offer, design, build and deployment for each clinic</span></div></div>
+          <div class="project-links"><span class="project-link muted">Coming soon</span></div>
+        </div>
+      </div>
+      <div class="project-card rv">
+        <img src="/assets/screenshots/eyetriage.webp" srcset="/assets/screenshots/eyetriage-640.webp 640w, /assets/screenshots/eyetriage.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="Eye Triage screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">
+        <div class="project-body">
+          <div class="project-hd">
+            <span class="project-name">Eye Triage</span>
+          </div>
+          <p class="project-product">Demo of an ophthalmology triage flow: a patient submits an eye photo and answers, and the doctor sees a prioritised queue. Labelled demo only, not for diagnosis.</p>
+          <div class="project-signals"><div class="signal"><span class="signal-label">Part of</span><span class="signal-value">Visible Clinic</span></div></div>
+          <div class="project-links"><a href="https://eyetriage.visibleclinic.com" class="project-link" target="_blank" rel="noopener">eyetriage.visibleclinic.com ↗</a></div>
+        </div>
+      </div>
+      <div class="project-card rv">
+        <img src="/assets/screenshots/onlinehpi.webp" srcset="/assets/screenshots/onlinehpi-640.webp 640w, /assets/screenshots/onlinehpi.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="OnlineHPI screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">
+        <div class="project-body">
+          <div class="project-hd">
+            <span class="project-name">OnlineHPI</span>
+          </div>
+          <p class="project-product">Guided patient intake for the history of present illness. It sends the patient to emergency care on red-flag answers, records consent, and gives the doctor a printable summary.</p>
+          <div class="project-signals"><div class="signal"><span class="signal-label">Part of</span><span class="signal-value">Visible Clinic</span></div></div>
+          <div class="project-links"><a href="https://onlinehpi.visibleclinic.com" class="project-link" target="_blank" rel="noopener">onlinehpi.visibleclinic.com ↗</a></div>
+        </div>
+      </div>
+      <div class="project-card rv">
+        <img src="/assets/screenshots/medcertgen.webp" srcset="/assets/screenshots/medcertgen-640.webp 640w, /assets/screenshots/medcertgen.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="Med Cert Gen screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">
+        <div class="project-body">
+          <div class="project-hd">
+            <span class="project-name">Med Cert Gen</span>
+          </div>
+          <p class="project-product">Medical certificate generator with QR codes built in the browser. Its verify page confirms a certificate without showing the diagnosis.</p>
+          <div class="project-signals"><div class="signal"><span class="signal-label">Part of</span><span class="signal-value">Visible Clinic</span></div></div>
+          <div class="project-links"><a href="https://medcertgen.visibleclinic.com" class="project-link" target="_blank" rel="noopener">medcertgen.visibleclinic.com ↗</a></div>
+        </div>
+      </div>
+      <div class="project-card rv">
+        <img src="/assets/screenshots/jomellapides.webp" srcset="/assets/screenshots/jomellapides-640.webp 640w, /assets/screenshots/jomellapides.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="Jomel Lapides screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">
+        <div class="project-body">
+          <div class="project-hd">
+            <span class="project-name">Jomel Lapides</span>
+          </div>
+          <p class="project-product">Practice site for an ophthalmologist, built from the Visible Clinic template, with a contact form that emails each enquiry. All content sits in one file, so the next clinic is a copy and an edit.</p>
+          <div class="project-signals"><div class="signal"><span class="signal-label">Part of</span><span class="signal-value">Visible Clinic</span></div></div>
+          <div class="project-links"><a href="https://jomellapides.visibleclinic.com" class="project-link" target="_blank" rel="noopener">jomellapides.visibleclinic.com ↗</a></div>
+        </div>
+      </div>
+      <div class="project-card rv">
+        <img src="/assets/screenshots/apiapps.webp" srcset="/assets/screenshots/apiapps-640.webp 640w, /assets/screenshots/apiapps.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="API Apps screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">
+        <div class="project-body">
+          <div class="project-hd">
+            <span class="project-name">API Apps</span>
+          </div>
+          <p class="project-product">100 single-file HTML tools built on free public APIs: no build step, no backend, no sign-up. A searchable gallery with a live preview of every app.</p>
+          <div class="project-links"><a href="https://wilbertverayin.com/apiapps/00-homepage/" class="project-link" target="_blank" rel="noopener">wilbertverayin.com/apiapps/00-homepage/ ↗</a></div>
+        </div>
+      </div>
+    <!-- /projects:personal --></div>
   </section>
 
+</main>
   <!-- ── FOOTER ─────────────────────────────────────────── -->
   <footer>
     <div class="ft-inner">
@@ -501,77 +629,23 @@
 </div>
 
 <script>
-  function stripProto(url) {
-    return url.replace(/^https?:\/\//, '');
-  }
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.06, rootMargin: '0px 0px -32px 0px' });
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
 
-  function visual(p) {
-    if (p.video) return `<video class="project-visual" src="${p.video}" autoplay muted loop playsinline aria-label="${p.name} demo"></video>`;
-    if (p.screenshot) return `<img src="${p.screenshot}" alt="${p.name} screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">`;
-    return '';
-  }
-
-  function chips(tech) {
-    return tech.map(t => `<span class="t-chip">${t}</span>`).join('');
-  }
-
-  function link(url) {
-    if (!url) return `<span class="project-link muted">Coming soon</span>`;
-    return `<a href="${url}" class="project-link" target="_blank" rel="noopener">${stripProto(url)} ↗</a>`;
-  }
-
-  function renderProfCard(p) {
-    const date = p.date ? `<span class="project-date">${p.date}</span>` : '';
-    const signals = [
-      p.role   ? `<div class="signal"><span class="signal-label">Role</span><span class="signal-value">${p.role}</span></div>` : '',
-      p.impact ? `<div class="signal"><span class="signal-label">Impact</span><span class="signal-value metric">${p.impact}</span></div>` : '',
-    ].join('');
-    return `
-      <div class="project-card rv">
-        ${visual(p)}
-        <div class="project-body">
-          <div class="project-hd">
-            <span class="project-name">${p.name}</span>
-            ${date}
-          </div>
-          <p class="project-product">${p.product}</p>
-          ${signals ? `<div class="project-signals">${signals}</div>` : ''}
-          <div class="project-links">${link(p.url)}</div>
-        </div>
-      </div>`;
-  }
-
-  function renderPersonalCard(p) {
-    const partOf = p.partOf ? `<div class="project-signals"><div class="signal"><span class="signal-label">Part of</span><span class="signal-value">${p.partOf}</span></div></div>` : '';
-    const role = p.role && !p.partOf ? `<div class="project-signals"><div class="signal"><span class="signal-label">Role</span><span class="signal-value">${p.role}</span></div></div>` : '';
-    return `
-      <div class="project-card rv">
-        ${visual(p)}
-        <div class="project-body">
-          <div class="project-hd">
-            <span class="project-name">${p.name}</span>
-          </div>
-          <p class="project-product">${p.product}</p>
-          ${partOf}${role}
-          <div class="project-links">${link(p.url)}</div>
-        </div>
-      </div>`;
-  }
-
-  function observe() {
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, { threshold: 0.06, rootMargin: '0px 0px -32px 0px' });
-    document.querySelectorAll('.rv').forEach(el => io.observe(el));
-  }
-
-  fetch('/data/projects.json')
-    .then(r => r.json())
-    .then(data => {
-      document.getElementById('prof-grid').innerHTML = data.professional.filter(p => !p.hidden).map(renderProfCard).join('');
-      document.getElementById('personal-grid').innerHTML = data.personal.map(renderPersonalCard).join('');
-      observe();
+  const videoIO = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting) {
+        if (!v.src) v.src = v.dataset.src;
+        v.play().catch(() => {});
+      } else if (v.src) {
+        v.pause();
+      }
     });
+  }, { rootMargin: '200px 0px' });
+  document.querySelectorAll('.lazy-video').forEach(el => videoIO.observe(el));
 </script>
 
 </body>
