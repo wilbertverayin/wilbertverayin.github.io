@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Wilbert Verayin — Resume</title>
+  <title>Wilbert Verayin | Resume</title>
   <meta name="description" content="Senior Full Stack Engineer · 13 years in fintech, SaaS, and AI products.">
-  <meta property="og:title" content="Wilbert Verayin — Resume">
+  <meta property="og:title" content="Wilbert Verayin | Resume">
   <meta property="og:description" content="Senior Full Stack Engineer · 13 years in fintech, SaaS, and AI products.">
-  <meta property="og:image" content="https://wilbertverayin.com/assets/screenshots/wilbertverayin.png">
+  <meta property="og:image" content="https://wilbertverayin.com/assets/screenshots/wilbertverayin.png?v=2">
   <meta property="og:url" content="https://wilbertverayin.com/resume/">
   <link rel="canonical" href="https://wilbertverayin.com/resume/">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://wilbertverayin.com/assets/screenshots/wilbertverayin.png">
+  <meta name="twitter:image" content="https://wilbertverayin.com/assets/screenshots/wilbertverayin.png?v=2">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -356,7 +356,7 @@
       z-index: 1;
     }
 
-    /* Current role — circle is always lit */
+    /* Current role: circle is always lit */
     .role:first-child::before {
       background: var(--color-accent);
       border-color: var(--color-accent);
@@ -802,8 +802,8 @@
     </div>
     <p class="hero-summary rv">
       <strong>13 years</strong> building scalable backend systems for fintech, SaaS, and data intelligence platforms.
-      Track record of owning systems <strong>end-to-end</strong> — from architecture and database design to backend and
-      frontend delivery — across distributed teams and <strong>solo engagements</strong>. Strong focus on performance
+      Track record of owning systems <strong>end-to-end</strong>, from architecture and database design to backend and
+      frontend delivery, across distributed teams and <strong>solo engagements</strong>. Strong focus on performance
       optimization, API design, and integrating <strong>AI capabilities</strong> into production products.
     </p>
     <div class="hero-cta rv">
@@ -817,13 +817,13 @@
     <h2 class="s-label">About</h2>
     <div class="about-body rv">
       <p>
-        I'm Wilbert — a senior software engineer who thrives at the intersection of <strong>backend engineering</strong>,
+        I'm Wilbert, a senior software engineer who thrives at the intersection of <strong>backend engineering</strong>,
         <strong>DevOps</strong>, and <strong>AI-assisted development</strong>. I've spent over a decade building systems
         that scale: from fintech platforms serving millions of users to data intelligence pipelines that replace
         manual spreadsheet workflows.
       </p>
       <p>
-        I care deeply about <strong>system design that lasts</strong> — clean APIs, reliable deployments, and code that
+        I care deeply about <strong>system design that lasts</strong>: clean APIs, reliable deployments, and code that
         future teammates can actually understand. Outside of shipping product, I mentor engineers and continuously
         explore how AI tooling can be woven into everyday development workflows.
       </p>
@@ -928,9 +928,9 @@
       <div class="edu-item rv">
         <div class="edu-school">Certifications</div>
         <div class="edu-certs">
-          <div class="edu-cert">CS50: Introduction to Computer Science — Harvard</div>
-          <div class="edu-cert">JavaScript Algorithms &amp; Data Structures — freeCodeCamp</div>
-          <div class="edu-cert">Python Programming — Coursera</div>
+          <div class="edu-cert">CS50: Introduction to Computer Science, Harvard</div>
+          <div class="edu-cert">JavaScript Algorithms &amp; Data Structures, freeCodeCamp</div>
+          <div class="edu-cert">Python Programming, Coursera</div>
         </div>
       </div>
 
@@ -989,7 +989,7 @@
 
   function renderExperience(roles) {
     return roles.map((r, i) => {
-      const sub = r.companySub ? ` — ${r.companySub}` : '';
+      const sub = r.companySub ? `, ${r.companySub}` : '';
       const note = r.note ? `<p class="role-note">${r.note}</p>` : '';
       const bullets = r.bullets.map(b => `<li>${b}</li>`).join('');
       const chips = r.tech.map(t => `<span class="t-chip">${t}</span>`).join('');

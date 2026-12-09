@@ -13,11 +13,11 @@
       "tech": ["Node.js", "Fastify", "GCP", "Terraform"]
     },
     {
-      "title": "Senior Full-stack Engineer — Product & AI",
+      "title": "Senior Full-stack Engineer, Product & AI",
       "company": "Dataspark",
       "companySub": "Distributed Data Intelligence",
       "date": "Sep 2025 – Present",
-      "note": "Sole engineer responsible for the full ETL platform — architecture decisions, technology selection, database design, backend, and frontend.",
+      "note": "Sole engineer responsible for the full ETL platform: architecture decisions, technology selection, database design, backend, and frontend.",
       "bullets": [
         "Increased backend throughput by 50% migrating serial data processing to parallel execution with regulated throttling (Node.js, Redis).",
         "Reduced data latency by 50% by redesigning ingestion and analytics pipelines and optimizing PostgreSQL queries.",
@@ -133,9 +133,9 @@
     {
       "school": "Certifications",
       "certs": [
-        "CS50: Introduction to Computer Science — Harvard",
-        "JavaScript Algorithms & Data Structures — freeCodeCamp",
-        "Python Programming — Coursera"
+        "CS50: Introduction to Computer Science, Harvard",
+        "JavaScript Algorithms & Data Structures, freeCodeCamp",
+        "Python Programming, Coursera"
       ]
     }
   ]

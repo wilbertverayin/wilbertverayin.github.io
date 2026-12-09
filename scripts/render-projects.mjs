@@ -31,12 +31,12 @@ function visual(p, cls) {
 }
 
 function homeLink(url) {
-  return url ? `<a href="${url}" class="project-link" target="_blank" rel="noopener">${esc(stripProto(url))} ↗</a>` : '';
+  return url ? `<a href="${url}" class="project-link card-link" target="_blank" rel="noopener">${esc(stripProto(url))} ↗</a>` : '';
 }
 
 function projectsLink(url) {
   if (!url) return '<span class="project-link muted">Coming soon</span>';
-  return `<a href="${url}" class="project-link" target="_blank" rel="noopener">${esc(stripProto(url))} ↗</a>`;
+  return `<a href="${url}" class="project-link card-link" target="_blank" rel="noopener">${esc(stripProto(url))} ↗</a>`;
 }
 
 function homeSub(name, body) {
@@ -47,9 +47,9 @@ function signal(label, value, extra = '') {
   return `<div class="signal"><span class="signal-label">${label}</span><span class="signal-value${extra}">${esc(value)}</span></div>`;
 }
 
-function card(visualEl, body) {
+function card(visualEl, body, url) {
   return `
-      <div class="project-card rv">
+      <div class="project-card rv${url ? ' has-link' : ''}">
         ${visualEl}
         <div class="project-body">${body}
         </div>
@@ -64,7 +64,7 @@ function homeProfessional(p) {
             ${homeLink(p.url)}
           </div>
           <p class="project-desc">${esc(p.product)}</p>
-          <div class="project-subs">${subs}</div>`);
+          <div class="project-subs">${subs}</div>`, p.url);
 }
 
 function homeFeatured(p) {
@@ -77,7 +77,7 @@ function homeFeatured(p) {
             ${homeLink(p.url)}
           </div>
           <p class="project-desc">${esc(p.product)}</p>${subs ? `
-          <div class="project-subs">${subs}</div>` : ''}`);
+          <div class="project-subs">${subs}</div>` : ''}`, p.url);
 }
 
 function professionalCard(p) {
@@ -89,7 +89,7 @@ function professionalCard(p) {
           </div>
           <p class="project-product">${esc(p.product)}</p>${signals ? `
           <div class="project-signals">${signals}</div>` : ''}
-          <div class="project-links">${projectsLink(p.url)}</div>`);
+          <div class="project-links">${projectsLink(p.url)}</div>`, p.url);
 }
 
 function personalCard(p) {
@@ -100,7 +100,7 @@ function personalCard(p) {
           </div>
           <p class="project-product">${esc(p.product)}</p>${sig ? `
           <div class="project-signals">${sig}</div>` : ''}
-          <div class="project-links">${projectsLink(p.url)}</div>`);
+          <div class="project-links">${projectsLink(p.url)}</div>`, p.url);
 }
 
 const visibleProfessional = data.professional.filter(p => !p.hidden);

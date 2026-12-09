@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Wilbert Verayin — Senior Full Stack Engineer</title>
+  <title>Wilbert Verayin | Senior Full Stack Engineer</title>
   <meta name="description" content="13 years shipping scalable systems for fintech, SaaS, and AI products.">
-  <meta property="og:title" content="Wilbert Verayin — Senior Full Stack Engineer">
+  <meta property="og:title" content="Wilbert Verayin | Senior Full Stack Engineer">
   <meta property="og:description" content="13 years shipping scalable systems for fintech, SaaS, and AI products.">
-  <meta property="og:image" content="https://wilbertverayin.com/assets/screenshots/wilbertverayin.png">
+  <meta property="og:image" content="https://wilbertverayin.com/assets/screenshots/wilbertverayin.png?v=2">
   <meta property="og:url" content="https://wilbertverayin.com/">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://wilbertverayin.com/assets/screenshots/wilbertverayin.png">
+  <meta name="twitter:image" content="https://wilbertverayin.com/assets/screenshots/wilbertverayin.png?v=2">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="canonical" href="https://wilbertverayin.com/">
   <script type="application/ld+json">
@@ -424,7 +424,7 @@
     /* ── WHAT I BUILD ────────────────────────────────────── */
     .build-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: var(--space-6);
     }
 
@@ -442,12 +442,6 @@
       background: var(--color-surface-2);
     }
 
-    .build-icon {
-      font-size: 1.5rem;
-      margin-bottom: var(--space-4);
-      display: block;
-    }
-
     .build-title {
       font-family: var(--font-mono);
       font-size: var(--text-sm);
@@ -460,6 +454,27 @@
       font-size: var(--text-sm);
       color: var(--color-muted);
       line-height: 1.7;
+    }
+
+    .build-proof {
+      margin-top: var(--space-4);
+      font-size: var(--text-sm);
+      color: var(--color-white);
+      line-height: 1.6;
+    }
+
+    .build-proof a {
+      color: var(--color-accent);
+      text-decoration: none;
+    }
+
+    .build-proof a:hover { text-decoration: underline; }
+
+    .build-stack {
+      margin-top: var(--space-3);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--color-muted);
     }
 
     /* ── PROJECTS ────────────────────────────────────────── */
@@ -698,6 +713,27 @@
     .rv:nth-child(3) { transition-delay: 120ms; }
     .rv:nth-child(4) { transition-delay: 180ms; }
 
+    /* whole card opens its main link; inner links stay clickable */
+    .project-card.has-link { position: relative; cursor: pointer; }
+    .project-card .card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+    .project-card .card-link:focus-visible { outline: none; }
+    .project-card.has-link:has(.card-link:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+    .project-card .project-sub a { position: relative; z-index: 2; }
+    .project-card.rv.in {
+      transition: border-color var(--dur-base) var(--ease-out),
+                  transform var(--dur-base) var(--ease-out),
+                  box-shadow var(--dur-base) var(--ease-out);
+      transition-delay: 0s;
+    }
+    .project-card.has-link.rv.in:hover {
+      transform: translateY(-4px);
+      border-color: var(--color-accent);
+      box-shadow: 0 12px 32px -12px oklch(82% 0.15 172 / 0.35);
+    }
+    .project-card.has-link:hover .project-name { color: var(--color-accent); }
+    .project-card img, .project-card video { transition: filter var(--dur-base) var(--ease-out); }
+    .project-card.has-link:hover img, .project-card.has-link:hover video { filter: brightness(1.08); }
+
     /* ── RESPONSIVE ──────────────────────────────────────── */
     @media (max-width: 768px) {
       .wrap { padding: 0 var(--space-5); }
@@ -772,51 +808,31 @@
     <div class="build-grid">
 
       <div class="build-card rv">
-        <span class="build-icon">⬡</span>
-        <div class="build-title">Backend Systems</div>
-        <p class="build-desc">
-          High-throughput APIs, event-driven architectures, and distributed services built to scale — Node.js, NestJS, Fastify, Python, PostgreSQL, Redis.
-        </p>
+        <div class="build-title">Data platforms</div>
+        <p class="build-desc">ETL and reporting that replace spreadsheet workflows for mid-market companies.</p>
+        <p class="build-proof"><a href="https://dataspark.nl" target="_blank" rel="noopener">Dataspark ↗</a>: ↑50% backend throughput, ↓50% data latency</p>
+        <p class="build-stack">TypeScript · Node.js · PostgreSQL · Redis · Azure SQL</p>
       </div>
 
       <div class="build-card rv">
-        <span class="build-icon">⇄</span>
-        <div class="build-title">Data Pipelines</div>
-        <p class="build-desc">
-          ETL platforms, ingestion pipelines, and analytics layers that replace manual spreadsheet workflows with self-serve data intelligence.
-        </p>
+        <div class="build-title">Product backends and apps</div>
+        <p class="build-desc">APIs, auth and the app on top, for fintech and SaaS teams.</p>
+        <p class="build-proof"><a href="/projects/">Billease</a>: ↓30% support response time, 200+ agents · <a href="/projects/">Freedom Family</a>: ↓50% code review cycle</p>
+        <p class="build-stack">Node.js · Python · Vue · React · GraphQL · AWS</p>
       </div>
 
       <div class="build-card rv">
-        <span class="build-icon">◈</span>
-        <div class="build-title">AI-integrated Products</div>
-        <p class="build-desc">
-          End-to-end products with AI woven in — vision models, LLM agents, and agentic workflows shipped to production.
-        </p>
+        <div class="build-title">AI features</div>
+        <p class="build-desc">Vision and LLM features with safety rails: red-flag exits, consent, and clear demo labels.</p>
+        <p class="build-proof"><a href="https://eyetriage.visibleclinic.com" target="_blank" rel="noopener">EyeTriage ↗</a> · <a href="https://onlinehpi.visibleclinic.com" target="_blank" rel="noopener">OnlineHPI ↗</a></p>
+        <p class="build-stack">Gemini · Groq · Next.js · TypeScript</p>
       </div>
 
       <div class="build-card rv">
-        <span class="build-icon">▦</span>
-        <div class="build-title">Full-Stack Web Apps</div>
-        <p class="build-desc">
-          Performant web applications with SSR, SEO optimization, and self-serve analytics dashboards — Vue (Quasar), React, Next.js, GraphQL.
-        </p>
-      </div>
-
-      <div class="build-card rv">
-        <span class="build-icon">✦</span>
-        <div class="build-title">Quality Websites</div>
-        <p class="build-desc">
-          Fast, polished websites with sharp design, clean code, and strong fundamentals — performance, accessibility, and SEO baked in from the start.
-        </p>
-      </div>
-
-      <div class="build-card rv">
-        <span class="build-icon">◎</span>
-        <div class="build-title">Security & Auth</div>
-        <p class="build-desc">
-          Enterprise-grade RBAC, SSO flows, and audit-grade permission systems — Auth0 integrations, multi-tenant access controls, and secure API design.
-        </p>
+        <div class="build-title">Websites</div>
+        <p class="build-desc">Fast clinic and business sites from one template, each live on its own subdomain.</p>
+        <p class="build-proof"><a href="https://visibleclinic.com" target="_blank" rel="noopener">Visible Clinic ↗</a> · <a href="https://jomellapides.visibleclinic.com" target="_blank" rel="noopener">Jomel Lapides ↗</a> · this site scores 100 on Lighthouse</p>
+        <p class="build-stack">Next.js · Vite · GSAP · GitHub Actions</p>
       </div>
 
     </div>
@@ -826,37 +842,37 @@
   <section id="work" class="section" aria-label="Work">
     <h2 class="s-label">Work</h2>
     <div id="combined-grid" class="projects-grid projects-grid--3"><!-- projects:home -->
-      <div class="project-card rv">
+      <div class="project-card rv has-link">
         <video class="project-video lazy-video" data-src="/assets/videos/syncshift.mp4" poster="/assets/videos/syncshift-poster.webp" muted loop playsinline preload="none" aria-label="Dataspark demo"></video>
         <div class="project-body">
           <div class="project-hd">
             <span class="project-name">Dataspark</span>
-            <a href="https://dataspark.nl" class="project-link" target="_blank" rel="noopener">dataspark.nl ↗</a>
+            <a href="https://dataspark.nl" class="project-link card-link" target="_blank" rel="noopener">dataspark.nl ↗</a>
           </div>
           <p class="project-desc">ETL and analytics platform for mid-market companies to replace manual reporting.</p>
-          <div class="project-subs"><div class="project-sub"><span class="project-sub-name">Role</span>Lead engineer — architecture, backend, frontend</div><div class="project-sub"><span class="project-sub-name">Impact</span>↑50% backend throughput · ↓50% data latency</div></div>
+          <div class="project-subs"><div class="project-sub"><span class="project-sub-name">Role</span>Lead engineer: architecture, backend, frontend</div><div class="project-sub"><span class="project-sub-name">Impact</span>↑50% backend throughput · ↓50% data latency</div></div>
         </div>
       </div>
-      <div class="project-card rv">
+      <div class="project-card rv has-link">
         <img src="/assets/screenshots/heartbeat.webp" srcset="/assets/screenshots/heartbeat-640.webp 640w, /assets/screenshots/heartbeat.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="Heartbeat screenshot" class="project-video" width="960" height="540" loading="lazy" decoding="async">
         <div class="project-body">
           <div class="project-hd">
             <span class="project-name">Heartbeat</span>
-            <a href="https://h.ki" class="project-link" target="_blank" rel="noopener">h.ki ↗</a>
+            <a href="https://h.ki" class="project-link card-link" target="_blank" rel="noopener">h.ki ↗</a>
           </div>
           <p class="project-desc">Heartbeat lets you save and share your favorite YouTube moments, photos, writings, collecting the world’s memories, the best of humanity.</p>
-          <div class="project-subs"><div class="project-sub"><span class="project-sub-name">Role</span>SDE III — full stack, CI/CD, platform performance</div></div>
+          <div class="project-subs"><div class="project-sub"><span class="project-sub-name">Role</span>SDE III: full stack, CI/CD, platform performance</div></div>
         </div>
       </div>
-      <div class="project-card rv">
+      <div class="project-card rv has-link">
         <img src="/assets/screenshots/visibleclinic.webp" srcset="/assets/screenshots/visibleclinic-640.webp 640w, /assets/screenshots/visibleclinic.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="Visible Clinic screenshot" class="project-video" width="960" height="540" loading="lazy" decoding="async">
         <div class="project-body">
           <div class="project-hd">
             <span class="project-name">Visible Clinic</span>
-            
+            <a href="https://visibleclinic.com" class="project-link card-link" target="_blank" rel="noopener">visibleclinic.com ↗</a>
           </div>
           <p class="project-desc">Done-for-you websites and patient tools for independent clinics in the Philippines. Fixed peso pricing, a lead form that emails each enquiry, and one subdomain per clinic, each shipped as a static site through GitHub Actions.</p>
-          <div class="project-subs"><div class="project-sub"><span class="project-sub-name">Eye Triage</span><a href="https://eyetriage.visibleclinic.com" target="_blank" rel="noopener">Triage flow demo ↗</a></div><div class="project-sub"><span class="project-sub-name">OnlineHPI</span><a href="https://onlinehpi.visibleclinic.com" target="_blank" rel="noopener">Patient intake with red-flag exits ↗</a></div><div class="project-sub"><span class="project-sub-name">Med Cert Gen</span><a href="https://medcertgen.visibleclinic.com" target="_blank" rel="noopener">Certificates with QR verification ↗</a></div></div>
+          <div class="project-subs"><div class="project-sub"><span class="project-sub-name">Eye Triage</span><a href="https://eyetriage.visibleclinic.com" target="_blank" rel="noopener">Triage flow demo ↗</a></div><div class="project-sub"><span class="project-sub-name">OnlineHPI</span><a href="https://onlinehpi.visibleclinic.com" target="_blank" rel="noopener">Patient intake with red-flag exits ↗</a></div><div class="project-sub"><span class="project-sub-name">ClearVision</span><a href="https://clearvisionlittlestars.visibleclinic.com" target="_blank" rel="noopener">Eye and pediatric clinic site ↗</a></div></div>
         </div>
       </div>
     <!-- /projects:home --></div>

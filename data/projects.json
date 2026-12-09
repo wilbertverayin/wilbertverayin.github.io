@@ -5,7 +5,7 @@
       "name": "Dataspark",
       "date": "Sep 2025 – Present",
       "product": "ETL and analytics platform for mid-market companies to replace manual reporting.",
-      "role": "Lead engineer — architecture, backend, frontend",
+      "role": "Lead engineer: architecture, backend, frontend",
       "impact": "↑50% backend throughput · ↓50% data latency",
       "tech": ["TypeScript", "Node.js", "Vue.js", "PostgreSQL", "Redis", "Azure SQL", "Docker"],
       "url": "https://dataspark.nl",
@@ -28,7 +28,7 @@
       "name": "Freedom Family",
       "date": "Mar 2015 – Aug 2025",
       "product": "Global publishing SaaS for content creators and media companies.",
-      "role": "SDE III — full stack, CI/CD, platform performance",
+      "role": "SDE III: full stack, CI/CD, platform performance",
       "impact": "↓50% code review cycle · ↑30% page load score",
       "tech": ["TypeScript", "Node.js", "GraphQL", "AWS (S3, ECS)", "Cloudflare", "GitHub Actions"],
       "url": "https://freedom.h.ki",
@@ -39,7 +39,7 @@
       "name": "Heartbeat",
       "date": "Mar 2023 – Aug 2025",
       "product": "Heartbeat lets you save and share your favorite YouTube moments, photos, writings, collecting the world’s memories, the best of humanity.",
-      "role": "SDE III — full stack, CI/CD, platform performance",
+      "role": "SDE III: full stack, CI/CD, platform performance",
       "impact": null,
       "tech": ["TypeScript", "Vue.js", "Node.js", "GCP"],
       "url": "https://h.ki",
@@ -50,19 +50,19 @@
       "name": "Billease",
       "date": "Sep 2022 – Mar 2023",
       "product": "Buy-now-pay-later fintech app with 10M+ downloads serving the Filipino market.",
-      "role": "Senior Engineer — CRM, support tooling, API reliability",
+      "role": "Senior Engineer: CRM, support tooling, API reliability",
       "impact": "↓30% support response time · 200+ agents served",
       "tech": ["Python", "Vue.js", "PostgreSQL", "Redis"],
-      "url": "https://billease.com",
+      "url": "https://billease.ph",
       "screenshot": "/assets/screenshots/billease.webp"
     },
     {
       "id": "contactout",
       "name": "ContactOut",
       "date": "Jan 2022 – Aug 2022",
-      "product": "Worlds most accurate email finder.",
-      "role": "Senior Engineer (Contract) — tracking, async workflows",
-      "impact": "↑20% MTTR · ↓10% async workflow failures",
+      "product": "World's most accurate email finder.",
+      "role": "Senior Engineer (Contract): tracking, async workflows",
+      "impact": "↓20% MTTR · ↓10% async workflow failures",
       "tech": ["React", "TypeScript", "PHP Laravel", "REST APIs"],
       "url": "https://contactout.com",
       "screenshot": "/assets/screenshots/contactout.webp"
@@ -76,19 +76,20 @@
       "role": "Founder: offer, design, build and deployment for each clinic",
       "tech": ["TypeScript", "Next.js", "Vite", "GSAP", "GitHub Actions", "GitHub Pages"],
       "screenshot": "/assets/screenshots/visibleclinic.webp",
+      "url": "https://visibleclinic.com",
       "featured": true,
       "subs": [
         { "name": "Eye Triage", "url": "https://eyetriage.visibleclinic.com", "desc": "Triage flow demo" },
         { "name": "OnlineHPI", "url": "https://onlinehpi.visibleclinic.com", "desc": "Patient intake with red-flag exits" },
-        { "name": "Med Cert Gen", "url": "https://medcertgen.visibleclinic.com", "desc": "Certificates with QR verification" }
+        { "name": "ClearVision", "url": "https://clearvisionlittlestars.visibleclinic.com", "desc": "Eye and pediatric clinic site" }
       ]
     },
     {
       "id": "eye-triage",
       "name": "Eye Triage",
       "partOf": "Visible Clinic",
-      "product": "Demo of an ophthalmology triage flow: a patient submits an eye photo and answers, and the doctor sees a prioritised queue. Labelled demo only, not for diagnosis.",
-      "tech": ["TypeScript", "Next.js", "GitHub Pages"],
+      "product": "Triage aid for health workers in rural Philippine communities: record the case, photograph the eye, and get one of three referral levels with the reasoning. Labelled demo only, not for diagnosis; no patient data is saved.",
+      "tech": ["TypeScript", "Next.js", "Gemini", "Groq", "Vercel"],
       "url": "https://eyetriage.visibleclinic.com",
       "screenshot": "/assets/screenshots/eyetriage.webp"
     },
@@ -102,13 +103,13 @@
       "screenshot": "/assets/screenshots/onlinehpi.webp"
     },
     {
-      "id": "med-cert-gen",
-      "name": "Med Cert Gen",
+      "id": "clearvision-little-stars",
+      "name": "ClearVision & Little Stars",
       "partOf": "Visible Clinic",
-      "product": "Medical certificate generator with QR codes built in the browser. Its verify page confirms a certificate without showing the diagnosis.",
-      "tech": ["TypeScript", "Next.js", "GitHub Pages"],
-      "url": "https://medcertgen.visibleclinic.com",
-      "screenshot": "/assets/screenshots/medcertgen.webp"
+      "product": "One-page site for an eye clinic and a pediatric clinic that share a building: doctors, an HTML calendar schedule and one-tap calling. All clinic content sits in one file, and booking buttons appear once a phone or email is set.",
+      "tech": ["TypeScript", "Next.js", "Tailwind CSS", "Motion", "GitHub Pages"],
+      "url": "https://clearvisionlittlestars.visibleclinic.com",
+      "screenshot": "/assets/screenshots/clearvisionlittlestars.webp"
     },
     {
       "id": "jomel-lapides",
