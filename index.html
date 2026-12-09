@@ -713,6 +713,27 @@
     .rv:nth-child(3) { transition-delay: 120ms; }
     .rv:nth-child(4) { transition-delay: 180ms; }
 
+    /* whole card opens its main link; inner links stay clickable */
+    .project-card.has-link { position: relative; cursor: pointer; }
+    .project-card .card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+    .project-card .card-link:focus-visible { outline: none; }
+    .project-card.has-link:has(.card-link:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+    .project-card .project-sub a { position: relative; z-index: 2; }
+    .project-card.rv.in {
+      transition: border-color var(--dur-base) var(--ease-out),
+                  transform var(--dur-base) var(--ease-out),
+                  box-shadow var(--dur-base) var(--ease-out);
+      transition-delay: 0s;
+    }
+    .project-card.has-link.rv.in:hover {
+      transform: translateY(-4px);
+      border-color: var(--color-accent);
+      box-shadow: 0 12px 32px -12px oklch(82% 0.15 172 / 0.35);
+    }
+    .project-card.has-link:hover .project-name { color: var(--color-accent); }
+    .project-card img, .project-card video { transition: filter var(--dur-base) var(--ease-out); }
+    .project-card.has-link:hover img, .project-card.has-link:hover video { filter: brightness(1.08); }
+
     /* ── RESPONSIVE ──────────────────────────────────────── */
     @media (max-width: 768px) {
       .wrap { padding: 0 var(--space-5); }
@@ -821,37 +842,37 @@
   <section id="work" class="section" aria-label="Work">
     <h2 class="s-label">Work</h2>
     <div id="combined-grid" class="projects-grid projects-grid--3"><!-- projects:home -->
-      <div class="project-card rv">
+      <div class="project-card rv has-link">
         <video class="project-video lazy-video" data-src="/assets/videos/syncshift.mp4" poster="/assets/videos/syncshift-poster.webp" muted loop playsinline preload="none" aria-label="Dataspark demo"></video>
         <div class="project-body">
           <div class="project-hd">
             <span class="project-name">Dataspark</span>
-            <a href="https://dataspark.nl" class="project-link" target="_blank" rel="noopener">dataspark.nl ↗</a>
+            <a href="https://dataspark.nl" class="project-link card-link" target="_blank" rel="noopener">dataspark.nl ↗</a>
           </div>
           <p class="project-desc">ETL and analytics platform for mid-market companies to replace manual reporting.</p>
           <div class="project-subs"><div class="project-sub"><span class="project-sub-name">Role</span>Lead engineer: architecture, backend, frontend</div><div class="project-sub"><span class="project-sub-name">Impact</span>↑50% backend throughput · ↓50% data latency</div></div>
         </div>
       </div>
-      <div class="project-card rv">
+      <div class="project-card rv has-link">
         <img src="/assets/screenshots/heartbeat.webp" srcset="/assets/screenshots/heartbeat-640.webp 640w, /assets/screenshots/heartbeat.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="Heartbeat screenshot" class="project-video" width="960" height="540" loading="lazy" decoding="async">
         <div class="project-body">
           <div class="project-hd">
             <span class="project-name">Heartbeat</span>
-            <a href="https://h.ki" class="project-link" target="_blank" rel="noopener">h.ki ↗</a>
+            <a href="https://h.ki" class="project-link card-link" target="_blank" rel="noopener">h.ki ↗</a>
           </div>
           <p class="project-desc">Heartbeat lets you save and share your favorite YouTube moments, photos, writings, collecting the world’s memories, the best of humanity.</p>
           <div class="project-subs"><div class="project-sub"><span class="project-sub-name">Role</span>SDE III: full stack, CI/CD, platform performance</div></div>
         </div>
       </div>
-      <div class="project-card rv">
+      <div class="project-card rv has-link">
         <img src="/assets/screenshots/visibleclinic.webp" srcset="/assets/screenshots/visibleclinic-640.webp 640w, /assets/screenshots/visibleclinic.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="Visible Clinic screenshot" class="project-video" width="960" height="540" loading="lazy" decoding="async">
         <div class="project-body">
           <div class="project-hd">
             <span class="project-name">Visible Clinic</span>
-            <a href="https://visibleclinic.com" class="project-link" target="_blank" rel="noopener">visibleclinic.com ↗</a>
+            <a href="https://visibleclinic.com" class="project-link card-link" target="_blank" rel="noopener">visibleclinic.com ↗</a>
           </div>
           <p class="project-desc">Done-for-you websites and patient tools for independent clinics in the Philippines. Fixed peso pricing, a lead form that emails each enquiry, and one subdomain per clinic, each shipped as a static site through GitHub Actions.</p>
-          <div class="project-subs"><div class="project-sub"><span class="project-sub-name">Eye Triage</span><a href="https://eyetriage.visibleclinic.com" target="_blank" rel="noopener">Triage flow demo ↗</a></div><div class="project-sub"><span class="project-sub-name">OnlineHPI</span><a href="https://onlinehpi.visibleclinic.com" target="_blank" rel="noopener">Patient intake with red-flag exits ↗</a></div><div class="project-sub"><span class="project-sub-name">Med Cert Gen</span><a href="https://medcertgen.visibleclinic.com" target="_blank" rel="noopener">Certificates with QR verification ↗</a></div></div>
+          <div class="project-subs"><div class="project-sub"><span class="project-sub-name">Eye Triage</span><a href="https://eyetriage.visibleclinic.com" target="_blank" rel="noopener">Triage flow demo ↗</a></div><div class="project-sub"><span class="project-sub-name">OnlineHPI</span><a href="https://onlinehpi.visibleclinic.com" target="_blank" rel="noopener">Patient intake with red-flag exits ↗</a></div><div class="project-sub"><span class="project-sub-name">ClearVision</span><a href="https://clearvisionlittlestars.visibleclinic.com" target="_blank" rel="noopener">Eye and pediatric clinic site ↗</a></div></div>
         </div>
       </div>
     <!-- /projects:home --></div>

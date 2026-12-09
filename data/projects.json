@@ -81,7 +81,7 @@
       "subs": [
         { "name": "Eye Triage", "url": "https://eyetriage.visibleclinic.com", "desc": "Triage flow demo" },
         { "name": "OnlineHPI", "url": "https://onlinehpi.visibleclinic.com", "desc": "Patient intake with red-flag exits" },
-        { "name": "Med Cert Gen", "url": "https://medcertgen.visibleclinic.com", "desc": "Certificates with QR verification" }
+        { "name": "ClearVision", "url": "https://clearvisionlittlestars.visibleclinic.com", "desc": "Eye and pediatric clinic site" }
       ]
     },
     {
@@ -103,13 +103,13 @@
       "screenshot": "/assets/screenshots/onlinehpi.webp"
     },
     {
-      "id": "med-cert-gen",
-      "name": "Med Cert Gen",
+      "id": "clearvision-little-stars",
+      "name": "ClearVision & Little Stars",
       "partOf": "Visible Clinic",
-      "product": "Medical certificate generator with QR codes built in the browser. Its verify page confirms a certificate without showing the diagnosis.",
-      "tech": ["TypeScript", "Next.js", "GitHub Pages"],
-      "url": "https://medcertgen.visibleclinic.com",
-      "screenshot": "/assets/screenshots/medcertgen.webp"
+      "product": "One-page site for an eye clinic and a pediatric clinic that share a building: doctors, an HTML calendar schedule and one-tap calling. All clinic content sits in one file, and booking buttons appear once a phone or email is set.",
+      "tech": ["TypeScript", "Next.js", "Tailwind CSS", "Motion", "GitHub Pages"],
+      "url": "https://clearvisionlittlestars.visibleclinic.com",
+      "screenshot": "/assets/screenshots/clearvisionlittlestars.webp"
     },
     {
       "id": "jomel-lapides",

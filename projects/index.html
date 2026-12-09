@@ -433,6 +433,27 @@
     .rv:nth-child(3) { transition-delay: 120ms; }
     .rv:nth-child(4) { transition-delay: 180ms; }
 
+    /* whole card opens its main link; inner links stay clickable */
+    .project-card.has-link { position: relative; cursor: pointer; }
+    .project-card .card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+    .project-card .card-link:focus-visible { outline: none; }
+    .project-card.has-link:has(.card-link:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+    .project-card .project-sub a { position: relative; z-index: 2; }
+    .project-card.rv.in {
+      transition: border-color var(--dur-base) var(--ease-out),
+                  transform var(--dur-base) var(--ease-out),
+                  box-shadow var(--dur-base) var(--ease-out);
+      transition-delay: 0s;
+    }
+    .project-card.has-link.rv.in:hover {
+      transform: translateY(-4px);
+      border-color: var(--color-accent);
+      box-shadow: 0 12px 32px -12px oklch(82% 0.15 172 / 0.35);
+    }
+    .project-card.has-link:hover .project-name { color: var(--color-accent); }
+    .project-card img, .project-card video { transition: filter var(--dur-base) var(--ease-out); }
+    .project-card.has-link:hover img, .project-card.has-link:hover video { filter: brightness(1.08); }
+
     /* ── RESPONSIVE ──────────────────────────────────────── */
     @media (max-width: 768px) {
       .wrap { padding: 0 var(--space-5); }
@@ -478,7 +499,7 @@
   <section class="section" aria-label="Professional work">
     <h2 class="s-label">Professional</h2>
     <div id="prof-grid" class="projects-grid"><!-- projects:professional -->
-      <div class="project-card rv">
+      <div class="project-card rv has-link">
         <video class="project-visual lazy-video" data-src="/assets/videos/syncshift.mp4" poster="/assets/videos/syncshift-poster.webp" muted loop playsinline preload="none" aria-label="Dataspark demo"></video>
         <div class="project-body">
           <div class="project-hd">
@@ -487,10 +508,10 @@
           </div>
           <p class="project-product">ETL and analytics platform for mid-market companies to replace manual reporting.</p>
           <div class="project-signals"><div class="signal"><span class="signal-label">Role</span><span class="signal-value">Lead engineer: architecture, backend, frontend</span></div><div class="signal"><span class="signal-label">Impact</span><span class="signal-value metric">↑50% backend throughput · ↓50% data latency</span></div></div>
-          <div class="project-links"><a href="https://dataspark.nl" class="project-link" target="_blank" rel="noopener">dataspark.nl ↗</a></div>
+          <div class="project-links"><a href="https://dataspark.nl" class="project-link card-link" target="_blank" rel="noopener">dataspark.nl ↗</a></div>
         </div>
       </div>
-      <div class="project-card rv">
+      <div class="project-card rv has-link">
         <img src="/assets/screenshots/freedom.webp" srcset="/assets/screenshots/freedom-640.webp 640w, /assets/screenshots/freedom.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="Freedom Family screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">
         <div class="project-body">
           <div class="project-hd">
@@ -499,10 +520,10 @@
           </div>
           <p class="project-product">Global publishing SaaS for content creators and media companies.</p>
           <div class="project-signals"><div class="signal"><span class="signal-label">Role</span><span class="signal-value">SDE III: full stack, CI/CD, platform performance</span></div><div class="signal"><span class="signal-label">Impact</span><span class="signal-value metric">↓50% code review cycle · ↑30% page load score</span></div></div>
-          <div class="project-links"><a href="https://freedom.h.ki" class="project-link" target="_blank" rel="noopener">freedom.h.ki ↗</a></div>
+          <div class="project-links"><a href="https://freedom.h.ki" class="project-link card-link" target="_blank" rel="noopener">freedom.h.ki ↗</a></div>
         </div>
       </div>
-      <div class="project-card rv">
+      <div class="project-card rv has-link">
         <img src="/assets/screenshots/heartbeat.webp" srcset="/assets/screenshots/heartbeat-640.webp 640w, /assets/screenshots/heartbeat.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="Heartbeat screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">
         <div class="project-body">
           <div class="project-hd">
@@ -511,10 +532,10 @@
           </div>
           <p class="project-product">Heartbeat lets you save and share your favorite YouTube moments, photos, writings, collecting the world’s memories, the best of humanity.</p>
           <div class="project-signals"><div class="signal"><span class="signal-label">Role</span><span class="signal-value">SDE III: full stack, CI/CD, platform performance</span></div></div>
-          <div class="project-links"><a href="https://h.ki" class="project-link" target="_blank" rel="noopener">h.ki ↗</a></div>
+          <div class="project-links"><a href="https://h.ki" class="project-link card-link" target="_blank" rel="noopener">h.ki ↗</a></div>
         </div>
       </div>
-      <div class="project-card rv">
+      <div class="project-card rv has-link">
         <img src="/assets/screenshots/billease.webp" srcset="/assets/screenshots/billease-640.webp 640w, /assets/screenshots/billease.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="Billease screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">
         <div class="project-body">
           <div class="project-hd">
@@ -523,10 +544,10 @@
           </div>
           <p class="project-product">Buy-now-pay-later fintech app with 10M+ downloads serving the Filipino market.</p>
           <div class="project-signals"><div class="signal"><span class="signal-label">Role</span><span class="signal-value">Senior Engineer: CRM, support tooling, API reliability</span></div><div class="signal"><span class="signal-label">Impact</span><span class="signal-value metric">↓30% support response time · 200+ agents served</span></div></div>
-          <div class="project-links"><a href="https://billease.ph" class="project-link" target="_blank" rel="noopener">billease.ph ↗</a></div>
+          <div class="project-links"><a href="https://billease.ph" class="project-link card-link" target="_blank" rel="noopener">billease.ph ↗</a></div>
         </div>
       </div>
-      <div class="project-card rv">
+      <div class="project-card rv has-link">
         <img src="/assets/screenshots/contactout.webp" srcset="/assets/screenshots/contactout-640.webp 640w, /assets/screenshots/contactout.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="ContactOut screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">
         <div class="project-body">
           <div class="project-hd">
@@ -535,7 +556,7 @@
           </div>
           <p class="project-product">World's most accurate email finder.</p>
           <div class="project-signals"><div class="signal"><span class="signal-label">Role</span><span class="signal-value">Senior Engineer (Contract): tracking, async workflows</span></div><div class="signal"><span class="signal-label">Impact</span><span class="signal-value metric">↓20% MTTR · ↓10% async workflow failures</span></div></div>
-          <div class="project-links"><a href="https://contactout.com" class="project-link" target="_blank" rel="noopener">contactout.com ↗</a></div>
+          <div class="project-links"><a href="https://contactout.com" class="project-link card-link" target="_blank" rel="noopener">contactout.com ↗</a></div>
         </div>
       </div>
     <!-- /projects:professional --></div>
@@ -545,7 +566,7 @@
   <section class="section" aria-label="Personal projects">
     <h2 class="s-label">Personal</h2>
     <div id="personal-grid" class="projects-grid"><!-- projects:personal -->
-      <div class="project-card rv">
+      <div class="project-card rv has-link">
         <img src="/assets/screenshots/visibleclinic.webp" srcset="/assets/screenshots/visibleclinic-640.webp 640w, /assets/screenshots/visibleclinic.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="Visible Clinic screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">
         <div class="project-body">
           <div class="project-hd">
@@ -553,10 +574,10 @@
           </div>
           <p class="project-product">Done-for-you websites and patient tools for independent clinics in the Philippines. Fixed peso pricing, a lead form that emails each enquiry, and one subdomain per clinic, each shipped as a static site through GitHub Actions.</p>
           <div class="project-signals"><div class="signal"><span class="signal-label">Role</span><span class="signal-value">Founder: offer, design, build and deployment for each clinic</span></div></div>
-          <div class="project-links"><a href="https://visibleclinic.com" class="project-link" target="_blank" rel="noopener">visibleclinic.com ↗</a></div>
+          <div class="project-links"><a href="https://visibleclinic.com" class="project-link card-link" target="_blank" rel="noopener">visibleclinic.com ↗</a></div>
         </div>
       </div>
-      <div class="project-card rv">
+      <div class="project-card rv has-link">
         <img src="/assets/screenshots/eyetriage.webp" srcset="/assets/screenshots/eyetriage-640.webp 640w, /assets/screenshots/eyetriage.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="Eye Triage screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">
         <div class="project-body">
           <div class="project-hd">
@@ -564,10 +585,10 @@
           </div>
           <p class="project-product">Triage aid for health workers in rural Philippine communities: record the case, photograph the eye, and get one of three referral levels with the reasoning. Labelled demo only, not for diagnosis; no patient data is saved.</p>
           <div class="project-signals"><div class="signal"><span class="signal-label">Part of</span><span class="signal-value">Visible Clinic</span></div></div>
-          <div class="project-links"><a href="https://eyetriage.visibleclinic.com" class="project-link" target="_blank" rel="noopener">eyetriage.visibleclinic.com ↗</a></div>
+          <div class="project-links"><a href="https://eyetriage.visibleclinic.com" class="project-link card-link" target="_blank" rel="noopener">eyetriage.visibleclinic.com ↗</a></div>
         </div>
       </div>
-      <div class="project-card rv">
+      <div class="project-card rv has-link">
         <img src="/assets/screenshots/onlinehpi.webp" srcset="/assets/screenshots/onlinehpi-640.webp 640w, /assets/screenshots/onlinehpi.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="OnlineHPI screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">
         <div class="project-body">
           <div class="project-hd">
@@ -575,21 +596,21 @@
           </div>
           <p class="project-product">Guided patient intake for the history of present illness. It sends the patient to emergency care on red-flag answers, records consent, and gives the doctor a printable summary.</p>
           <div class="project-signals"><div class="signal"><span class="signal-label">Part of</span><span class="signal-value">Visible Clinic</span></div></div>
-          <div class="project-links"><a href="https://onlinehpi.visibleclinic.com" class="project-link" target="_blank" rel="noopener">onlinehpi.visibleclinic.com ↗</a></div>
+          <div class="project-links"><a href="https://onlinehpi.visibleclinic.com" class="project-link card-link" target="_blank" rel="noopener">onlinehpi.visibleclinic.com ↗</a></div>
         </div>
       </div>
-      <div class="project-card rv">
-        <img src="/assets/screenshots/medcertgen.webp" srcset="/assets/screenshots/medcertgen-640.webp 640w, /assets/screenshots/medcertgen.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="Med Cert Gen screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">
+      <div class="project-card rv has-link">
+        <img src="/assets/screenshots/clearvisionlittlestars.webp" srcset="/assets/screenshots/clearvisionlittlestars-640.webp 640w, /assets/screenshots/clearvisionlittlestars.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="ClearVision &amp; Little Stars screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">
         <div class="project-body">
           <div class="project-hd">
-            <span class="project-name">Med Cert Gen</span>
+            <span class="project-name">ClearVision &amp; Little Stars</span>
           </div>
-          <p class="project-product">Medical certificate generator with QR codes built in the browser. Its verify page confirms a certificate without showing the diagnosis.</p>
+          <p class="project-product">One-page site for an eye clinic and a pediatric clinic that share a building: doctors, an HTML calendar schedule and one-tap calling. All clinic content sits in one file, and booking buttons appear once a phone or email is set.</p>
           <div class="project-signals"><div class="signal"><span class="signal-label">Part of</span><span class="signal-value">Visible Clinic</span></div></div>
-          <div class="project-links"><a href="https://medcertgen.visibleclinic.com" class="project-link" target="_blank" rel="noopener">medcertgen.visibleclinic.com ↗</a></div>
+          <div class="project-links"><a href="https://clearvisionlittlestars.visibleclinic.com" class="project-link card-link" target="_blank" rel="noopener">clearvisionlittlestars.visibleclinic.com ↗</a></div>
         </div>
       </div>
-      <div class="project-card rv">
+      <div class="project-card rv has-link">
         <img src="/assets/screenshots/jomellapides.webp" srcset="/assets/screenshots/jomellapides-640.webp 640w, /assets/screenshots/jomellapides.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="Jomel Lapides screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">
         <div class="project-body">
           <div class="project-hd">
@@ -597,17 +618,17 @@
           </div>
           <p class="project-product">Practice site for an ophthalmologist, built from the Visible Clinic template, with a contact form that emails each enquiry. All content sits in one file, so the next clinic is a copy and an edit.</p>
           <div class="project-signals"><div class="signal"><span class="signal-label">Part of</span><span class="signal-value">Visible Clinic</span></div></div>
-          <div class="project-links"><a href="https://jomellapides.visibleclinic.com" class="project-link" target="_blank" rel="noopener">jomellapides.visibleclinic.com ↗</a></div>
+          <div class="project-links"><a href="https://jomellapides.visibleclinic.com" class="project-link card-link" target="_blank" rel="noopener">jomellapides.visibleclinic.com ↗</a></div>
         </div>
       </div>
-      <div class="project-card rv">
+      <div class="project-card rv has-link">
         <img src="/assets/screenshots/apiapps.webp" srcset="/assets/screenshots/apiapps-640.webp 640w, /assets/screenshots/apiapps.webp 960w" sizes="(max-width: 768px) 100vw, 360px" alt="API Apps screenshot" class="project-visual" width="960" height="540" loading="lazy" decoding="async">
         <div class="project-body">
           <div class="project-hd">
             <span class="project-name">API Apps</span>
           </div>
           <p class="project-product">100 single-file HTML tools built on free public APIs: no build step, no backend, no sign-up. A searchable gallery with a live preview of every app.</p>
-          <div class="project-links"><a href="https://wilbertverayin.com/apiapps/00-homepage/" class="project-link" target="_blank" rel="noopener">wilbertverayin.com/apiapps/00-homepage/ ↗</a></div>
+          <div class="project-links"><a href="https://wilbertverayin.com/apiapps/00-homepage/" class="project-link card-link" target="_blank" rel="noopener">wilbertverayin.com/apiapps/00-homepage/ ↗</a></div>
         </div>
       </div>
     <!-- /projects:personal --></div>
