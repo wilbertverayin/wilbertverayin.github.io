@@ -1,0 +1,1 @@
+function e(e,t){t&&console.error(`[PoofChat]`,t),e.notify({message:`Couldn’t reach PoofChat. Check your connection and try again.`,icon:`wifi_off`,color:`grey-9`})}export{e as t};
