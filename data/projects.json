@@ -88,8 +88,8 @@
       "id": "eye-triage",
       "name": "Eye Triage",
       "partOf": "Visible Clinic",
-      "product": "Demo of an ophthalmology triage flow: a patient submits an eye photo and answers, and the doctor sees a prioritised queue. Labelled demo only, not for diagnosis.",
-      "tech": ["TypeScript", "Next.js", "GitHub Pages"],
+      "product": "Triage aid for health workers in rural Philippine communities: record the case, photograph the eye, and get one of three referral levels with the reasoning. Labelled demo only, not for diagnosis; no patient data is saved.",
+      "tech": ["TypeScript", "Next.js", "Gemini", "Groq", "Vercel"],
       "url": "https://eyetriage.visibleclinic.com",
       "screenshot": "/assets/screenshots/eyetriage.webp"
     },
