@@ -133,7 +133,7 @@
       "name": "MedStaff Connect",
       "product": "Job board for Philippine clinics to post locum, on-call and reliever shifts for physicians. A front-end demo with seeded sample data: dashboard, post a job, find candidates and messages. No real clinics or listings.",
       "role": "Solo build: design and front end",
-      "tech": ["TypeScript", "Next.js", "Tailwind CSS", "Firebase"],
+      "tech": ["TypeScript", "Next.js", "Tailwind CSS"],
       "url": "https://medstaff-connect.visibleclinic.com",
       "screenshot": "/assets/screenshots/medstaff-connect.webp"
     }
