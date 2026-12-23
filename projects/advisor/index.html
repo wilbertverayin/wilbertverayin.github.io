@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Advisor · one piece of advice at a time</title>
+  <meta name="description" content="A random piece of advice whenever you need one. Small, calm and free. Made by Wilbert Verayin.">
+  <meta name="theme-color" content="#f6f1e9">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:title" content="Advisor">
+  <meta property="og:description" content="A random piece of advice whenever you need one.">
+  <meta property="og:url" content="https://wilbertverayin.com/projects/advisor/">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://api.adviceslip.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,350;9..144,450&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="wordmark" href="./">Advisor</a>
+    <a class="byline" href="https://wilbertverayin.com/">by Wilbert Verayin</a>
+  </header>
+
+  <main class="stage">
+    <p class="slip" id="slip" aria-hidden="true">&nbsp;</p>
+    <figure class="advice" aria-busy="true">
+      <blockquote id="advice" aria-live="polite">Finding you some advice…</blockquote>
+    </figure>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="next" type="button">Another one</button>
+      <button class="btn btn-quiet" id="copy" type="button">Copy link</button>
+      <span class="hint" aria-hidden="true">or press <kbd>Space</kbd></span>
+    </div>
+
+    <section class="earlier" id="earlier" hidden aria-labelledby="earlier-title">
+      <h2 id="earlier-title">Earlier this visit</h2>
+      <ol id="earlier-list"></ol>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Advice from <a href="https://api.adviceslip.com/">Advice Slip</a>.</p>
+    <nav aria-label="Wilbert elsewhere">
+      <a href="https://www.linkedin.com/in/wilbertverayin/">LinkedIn</a>
+      <a href="https://github.com/wilbertverayin">GitHub</a>
+      <a href="https://twitter.com/wilbertverayin">X</a>
+    </nav>
+  </footer>
+</body>
+</html>
