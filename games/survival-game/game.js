@@ -23,6 +23,9 @@ if (BOOST.prep) {
   meta.items = Object.keys(STARTERS);
   saveMeta();
 }
+const canRename = typeof useNames === 'function';
+let theirs = canRename && (store.get('moth-names') ?? document.body.dataset.names) === '1';
+if (canRename) useNames(theirs);
 const classLevel = id => meta.lv[id] || 1;
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
@@ -36,11 +39,12 @@ const FOES = {
 const growth = t => (1 + t / 200) ** 1.6 * Math.exp((t / 255) ** 1.6);
 const need = l => Math.max(2, Math.round((5 + l * 2.8 + l * l * .08) / BOOST.xp));
 
+const SHOCK = 640;
 let G, ST, P, W, H, S, state = 'title', acc = 0, last = 0, stick = null, seen = [];
 const keys = {};
 
 const fresh = () => ({ v: 3, t: 0, x: 0, y: 0, dx: 0, dy: 0, ang: 0, face: 1, walk: 0, still: 0, hp: 100, hurt: 0, lvl: 1, xp: 0, kills: 0, spawn: 0, shake: 0, uid: 1,
-  own: { bolt: 1 }, br: {}, fus: [], gone: [], pas: {}, knk: [], items: [], charges: 0, lives: 0, me: null, saves: 5, full: 5, quick: false, ench: {}, passed: [], ults: [], back: null, hour: 0, swaps: 0, purse: 0, orbs: 0, stack: 0, cells: 0, paid: 0, black: 0, extra: 0, list: 0, tally: 0, nexus: '', casts: {}, note: null,
+  own: { bolt: 1 }, br: {}, fus: [], gone: [], pas: {}, knk: [], items: [], charges: 0, lives: 0, me: null, saves: 5, full: 5, peak: 1, ench: {}, passed: [], ults: [], back: null, hour: 0, swaps: 0, purse: 0, orbs: 0, stack: 0, cells: 0, paid: 0, black: 0, extra: 0, list: 0, tally: 0, nexus: '', casts: {}, note: null,
   cd: {}, q: [], foes: [], shots: [], zones: [], booms: [], rays: [], drops: [], fx: [], pend: [], offer: null, won: false,
   sa: 0, sh: 0, cl: 0, ci: 0, ward: 0, frenzy: 0, greed: 0, sap: 0, cold: 0, white: 0, next: { orb: 0, chest: 25, rune: 40, elite: 60, boss: 180, shop: 150, relic: 270, holy: 45 } });
 
@@ -255,7 +259,7 @@ const GO = {
     const loose = fused('discharge');
     let a = seek ? aimAt(target(i)) : rand(0, TAU);
     if (fused('breath')) a = G.ang + rand(-.45, .45);
-    for (let k = 0; k <= again; k++) shot('shock', G.x, G.y, k ? rand(0, TAU) : a, 290, { jag: [], r: 11 * v.z, dmg: v.dmg, t: again ? 1.6 : loose ? .6 : 1, p: FOREVER, end: loose ? 62 * v.z : 0, scatter: loose ? 4 : 0, line: up('heart') ? 1 : 0, chain: br('shock', 'chain') && !again ? fused('heart') ? 3 : Math.ceil(rand(0, 3)) : 0 });
+    for (let k = 0; k <= again; k++) shot('shock', G.x, G.y, k ? rand(0, TAU) : a, SHOCK, { jag: [], r: 11 * v.z, dmg: v.dmg, t: again ? .8 : loose ? .3 : .6, p: FOREVER, end: loose ? 62 * v.z : 0, scatter: loose ? 4 : 0, line: up('heart') ? 1 : 0, chain: br('shock', 'chain') && !again ? fused('heart') ? 3 : Math.ceil(rand(0, 3)) : 0 });
   },
   energy(i, n, v) {
     const burst = br('energy', 'burst'), react = fused('reaction'), wide = burst || react || fused('spray');
@@ -285,9 +289,14 @@ const GO = {
     const total = P.spirit.n + 1, [x, y] = flies()[i % Math.max(1, Math.min(total, 9))] || [G.x, G.y], e = target(i % 3), queen = br('spirit', 'queen');
     if (!e && !queen) return;
     const a = queen ? i * 2.4 : Math.atan2(e.y - y, e.x - x);
-    if (br('spirit', 'blade')) { ray('spirit', a, 13 * v.z, v.dmg * (up('sword') && Math.random() < .125 * (1 + Math.min(1, ST.crit)) ? 5 : 1), { x, y, t: .16, len: fused('sword') ? 260 : 170, look: 'blade' }); return; }
+    if (e && br('spirit', 'blade')) {
+      const dmg = v.dmg * (up('sword') && Math.random() < .125 * (1 + Math.min(1, ST.crit)) ? 5 : 1), sword = fused('sword'), to = sword ? any(seen) : e, dir = Math.atan2(to.y - y, to.x - x);
+      ray('spirit', dir, 13 * v.z, dmg, { x, y, t: .2, len: sword ? Math.hypot(to.x - x, to.y - y) + 14 : Math.hypot(W, H), look: 'blade' });
+      if (sword) for (let k = 0; k < 5; k++) { const b = dir + k * TAU * .4, d = 26 * v.z; boom('spirit', to.x + Math.cos(b) * d, to.y + Math.sin(b) * d, 34 * v.z, dmg * .15, { wait: .08 + k * .05, look: 'slash', a: b + 1.2 }); }
+      return;
+    }
     const fast = fused('spear');
-    shot('spirit', x, y, a, fast ? 620 : 380, { img: 'shot', z: v.z, r: 7 * v.z, dmg: v.dmg, t: fast ? 1.5 : .9, p: FOREVER });
+    shot('spirit', x, y, a, fast ? 620 : 380, { img: 'shot', z: v.z, r: 7 * v.z, dmg: v.dmg, t: Math.hypot(W, H) / (fast ? 620 : 380), p: FOREVER });
   },
   ray(i, n, v) {
     if (fused('genocide')) { ray('ray', aimAt(target(0)), 12, v.dmg * 4 * n * v.z, { t: v.dur, fol: 1, spin: 8, every: .3 }); return; }
@@ -581,11 +590,12 @@ const topLevel = () => MAX_LEVEL + ST.cap;
 function levelUp() {
   if (G.lvl >= topLevel()) return;
   G.lvl++;
-  if (G.quick) G.quick = false; else G.saves = G.full;
+  G.pend.push('level');
+  if (G.lvl <= G.peak) return refresh();
+  G.peak = G.lvl; G.saves = G.full;
   if (FUSE_AT.includes(G.lvl)) { G.charges++; G.note = { text: 'You can fuse two spells', t: G.t + 5 }; }
   if (rule('digger') && G.lvl % 15 === 0) strew('chest', 120, 240);
   if (ST.wake) { heal(ST.max * ST.wake); boom('nova', G.x, G.y, 120, 1500, { look: 'white', push: 200 }); }
-  G.pend.push('level');
   refresh();
 }
 function rune(k) {
@@ -633,6 +643,13 @@ function moveFoes(dt) {
     if (d < e.r + 11 * ST.body && e.stop <= 0) { e.near = (e.near || 0) + dt; if (!rule('wraith') || e.near > .3) hurtBy(e, f); } else e.near = 0;
   }
 }
+const onScreen = s => Math.abs(s.x - G.x) < W / 2 - 16 && Math.abs(s.y - G.y) < H / 2 - 16;
+function leap(s) {
+  const heart = fused('heart'), split = heart && !up('heart'), k = split ? .8 : 1, count = heart ? split ? 2 : 1 : s.chain;
+  const far = e => Math.hypot(e.x - s.x, e.y - s.y) + (s.hit[e.id] ? 1e4 : 0), marks = near(s.x, s.y, 210).sort((a, b) => far(a) - far(b));
+  G.fx.push({ k: 'white', id: s.id, x: s.x, y: s.y, r: 16, t: .2, life: .2 });
+  for (let i = 0; i < count; i++) shot(s.id, s.x, s.y, marks[i] ? Math.atan2(marks[i].y - s.y, marks[i].x - s.x) : Math.atan2(G.y - s.y, G.x - s.x) + rand(-1.2, 1.2), SHOCK, { jag: [], r: s.r * k, dmg: s.dmg * k, t: .3, p: FOREVER, chain: heart ? s.chain - 1 : 0 });
+}
 function moveShots(dt) {
   for (const s of G.shots) {
     s.t -= dt;
@@ -651,15 +668,16 @@ function moveShots(dt) {
       s.hit[e.id] = 1;
       if (s.id === 'fire' && rule('direct')) strike(e, s.dmg * .5, 'fire');
       if (s.boom) boom(s.id, s.x, s.y, s.boom, s.dmg, { again: s.again, swell: 1.35, look: s.again ? 'gas' : 'fire' });
-      else { if (s.freeze) chill(e, s.freeze); if (!e.boss && !(s.id === 'flame' && up('inferno'))) { e.kx += s.vx * .12; e.ky += s.vy * .12; } strike(e, s.dmg * k, s.id); }
-      if (s.chain > 0) { const two = fused('heart') && !up('heart'), k = two ? .8 : 1; for (const o of near(s.x, s.y, 150).filter(o => !s.hit[o.id]).slice(0, two ? 2 : 1)) shot(s.id, s.x, s.y, Math.atan2(o.y - s.y, o.x - s.x), two ? 520 : 330, { jag: [], r: s.r * k, dmg: s.dmg * k, t: .5, p: FOREVER, chain: s.chain - 1, hit: { [e.id]: 1 } }); s.chain = 0; }
+      else { if (s.freeze) chill(e, s.freeze); if (!e.boss && !(s.id === 'flame' && up('inferno'))) { const push = s.jag ? .055 : .12; e.kx += s.vx * push; e.ky += s.vy * push; } strike(e, s.dmg * k, s.id); }
       if (s.p-- <= 0) { s.t = -1; s.end = 0; break; }
     }
+    if (s.chain && (s.t <= 0 || !onScreen(s))) { s.t = 0; leap(s); }
     if (s.t <= 0 && s.back === 1) { s.back = 2; s.t = 3; s.hit = {}; }
     if (s.t <= 0 && s.t > -1 && s.split) for (const d of [-.6, .6]) shot(s.id, s.x, s.y, s.a + d, 300, { img: s.img, r: s.r, z: s.z, dmg: s.dmg, t: .25, p: FOREVER, end: s.end, split: s.split - 1 });
-    if (s.t <= 0 && s.t > -1) for (let k = 0; k < (s.scatter || 0); k++) shot(s.id, s.x, s.y, rand(0, TAU), 330, { jag: [], r: s.r * .8, dmg: s.dmg * .5, t: .4, p: FOREVER });
+    if (s.t <= 0 && s.t > -1) for (let k = 0; k < (s.scatter || 0); k++) shot(s.id, s.x, s.y, rand(0, TAU), SHOCK, { jag: [], r: s.r * .8, dmg: s.dmg * .5, t: .22, p: FOREVER });
     if (s.t <= 0 && s.t > -1 && (s.end || s.boom && s.fol)) boom(s.id, s.x, s.y, s.end || s.boom, s.dmg * (s.endM || (s.id === 'energy' ? 2 : 1)), { look: s.id === 'energy' ? 'pollen' : 'fire' });
   }
+  for (const s of G.shots) if (s.t <= 0 && s.jag && G.fx.length < 130) G.fx.push({ k: 'arc', id: s.id, path: s.jag, t: .16, life: .16 });
   G.shots = G.shots.filter(s => s.t > 0);
 }
 function moveZones(dt) {
@@ -700,7 +718,7 @@ function moveZones(dt) {
       if (b.push) shove(e, b.x, b.y, b.push);
       if (inside || b.halo) strike(e, b.dmg * (inside ? 1 : .5), b.id);
     }
-    if (G.fx.length < 160) G.fx.push({ k: b.look || 'fire', x: b.x, y: b.y, r: b.r, t: .34, life: .34, id: b.id });
+    if (G.fx.length < 160) G.fx.push({ k: b.look || 'fire', x: b.x, y: b.y, r: b.r, t: .34, life: .34, id: b.id, a: b.a });
     if (b.crater) zone('meteor', b.x, b.y, b.r * .8, { dmg: b.dmg * .125, t: 3, tick: .5, look: 'wax' });
     if (b.again) G.booms.push({ ...b, wait: .22, again: b.again - 1, r: b.r * (b.swell || 1) });
   }
@@ -845,7 +863,7 @@ function take(i) {
   if (o.k === 'nexus') G.nexus = o.id;
   if (o.k === 'swap') { G.swaps--; G.pend.unshift('chest'); }
   if (o.k === 'fork') { (G.br[o.id] ??= []).push(o.b); G.back = null; }
-  if (o.k === 'save') { G.saves--; G.quick = ST.spare >= 1; G.xp += need(G.lvl) * Math.min(1, ST.spare); }
+  if (o.k === 'save') { G.saves--; G.lvl--; G.xp += need(G.lvl) * Math.min(1, ST.spare); }
   if (o.k === 'fuse') { if (o.extra) G.pend.unshift('level'); const f = FUSIONS[o.id]; G.fus.push(o.id); G.charges--; perks(f[6]._ || {}); if (f[3] !== 'all') { delete G.own[f[3]]; delete G.br[f[3]]; delete G.pas[f[3]]; delete G.ench[f[3]]; G.gone.push(f[3]); G.q = G.q.filter(q => q.id !== f[3]); } }
   if (o.k === 'wait') G.passed = canFuse();
   refresh();
@@ -909,7 +927,7 @@ function card(o) {
   if (o.k === 'fuse') { const f = FUSIONS[o.id]; return [f[0], `${both(f[5], say(f[6], f[1]))}. ${f[3] === 'all' ? '' : `Uses up ${(SPELLS[f[3]]?.name || PASSIVES[f[3]][0])}`}`, partPic(f[1]), 'Fusion', ULTS[o.id] ? suits(o.id) ? `Becomes ${ULTS[o.id][0]} at level ${ULT_AT}` : `Ultimate ${ULTS[o.id][0]} needs ${ultNeeds(o.id)}` : '']; }
   if (o.k === 'leave') return ['Walk on', `You have ${G.purse} mana to spend`];
   if (o.k === 'swap') return ['Swap these', `${G.swaps} left`];
-  return o.k === 'save' ? ['Take mana', `Skip this and start the next level ${Math.round(Math.min(1, ST.spare) * 100)}% full. ${G.saves} left, refilled every level`] : ['Not yet', 'It stays among your choices at every level'];
+  return o.k === 'save' ? ['Take mana', `Skip this and go back to level ${G.lvl - 1}, with ${Math.round(Math.min(1, ST.spare) * 100)}% of the mana to try again. ${G.saves} left for this level`] : ['Not yet', 'It stays among your choices at every level'];
 }
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
 const TINTS = ['#ffffff', '#ffffff', '#7fd0ff', '#d08cff', '#ff9d3c', '#ffd21e'];
@@ -1041,7 +1059,32 @@ function resize() {
 const put = (img, x, y, sx = 1, sy = sx) => cx.drawImage(img, x - img.w * sx / 2, y - img.h * sy / 2, img.w * sx, img.h * sy);
 function spin(img, x, y, a, sx = 1, sy = 1) { cx.save(); cx.translate(x, y); cx.rotate(a); cx.scale(sx, sy); put(img, 0, 0); cx.restore(); }
 const ringOf = (x, y, r, c, w) => { cx.strokeStyle = c; cx.lineWidth = w; cx.beginPath(); cx.arc(x, y, Math.max(0, r), 0, TAU); cx.stroke(); };
-const LOOKS = { fire: 'pot', star: 'star', gas: 'gasBurst', pollen: 'gasBurst', hail: 'frostBurst', frost: 'frostBurst', pulse: 'frostBurst', bolt: 'burst', white: 'burst' };
+const TINT = { bolt: '#6fc6ff', fire: '#ff6a1e', shock: '#7fb8ff', energy: '#c8ff3c', flame: '#ff6a1e', wave: '#5ff0ea', spirit: '#8fdcf4', sat: '#ffe07a', ray: '#ffd97a', flash: '#ffeaa0', hail: '#9ae4ff', thunder: '#9fc4ff', meteor: '#ff7a12', nova: '#8fe6ff', cyclone: '#dfe8ea' };
+const TRAIL = { spark: [46, .7], shot: [64, .55], pot: [58, 1.5], pollen: [44, .8] };
+const tint = id => P[id]?.hue || TINT[id] || '#ffffff';
+const wash = (name, id) => dyes[name + tint(id)] ??= dyed(ART[name], tint(id));
+const lit = draw => { cx.globalCompositeOperation = 'lighter'; draw(); cx.globalCompositeOperation = 'source-over'; };
+const trace = path => { cx.beginPath(); for (let i = 0; i < path.length; i += 2) cx.lineTo(path[i], path[i + 1]); };
+function spark(path, id, q = 1) {
+  cx.lineJoin = cx.lineCap = 'round';
+  lit(() => { cx.strokeStyle = tint(id) + '48'; cx.lineWidth = 11 * q; trace(path); cx.stroke(); });
+  cx.strokeStyle = tint(id); cx.lineWidth = 4 * q; cx.stroke();
+  cx.lineWidth = 1.5 * q; cx.beginPath();
+  for (let i = 6; i < path.length - 4; i += 8) { const n = Math.sin(path[i] * 12.9 + path[i + 1]) * 9, m = Math.cos(path[i + 1] * 7.3) * 9; cx.moveTo(path[i], path[i + 1]); cx.lineTo(path[i] + n, path[i + 1] + m); cx.lineTo(path[i] + n * 1.3 + m * .7, path[i + 1] + m * 1.3 - n * .5); }
+  cx.stroke();
+  cx.strokeStyle = '#ffffff'; cx.lineWidth = 1.8 * q; trace(path); cx.stroke();
+}
+function beam(r) {
+  const blade = r.look === 'blade', k = blade ? Math.min(1, r.t / r.life * 1.6) : Math.min(1, r.t / r.life * 2.5) * (1 + Math.sin(G.t * 50 + r.a) * .08);
+  cx.save(); cx.translate(r.x, r.y); cx.rotate(r.a);
+  const lens = w => { cx.beginPath(); if (blade) { cx.moveTo(0, 0); cx.quadraticCurveTo(r.len * .6, -w * 1.5, r.len, 0); cx.quadraticCurveTo(r.len * .6, w * .5, 0, 0); } else { cx.moveTo(0, 0); cx.lineTo(16, -w / 2); cx.lineTo(r.len, -w / 2); cx.lineTo(r.len, w / 2); cx.lineTo(16, w / 2); } cx.closePath(); cx.fill(); };
+  lit(() => { cx.fillStyle = tint(r.id) + '38'; lens(r.w * 3.4 * k); cx.fillStyle = tint(r.id) + '60'; lens(r.w * 2.2 * k); });
+  cx.fillStyle = tint(r.id); lens(r.w * 1.3 * k);
+  cx.fillStyle = '#ffffff'; lens(r.w * .7 * k);
+  if (!blade) lit(() => put(wash('mote', r.id), 0, 0, r.w * .34 * k));
+  cx.restore();
+}
+const LOOKS = { fire: ['blast', .42], star: ['blast', .42], gas: ['gasBurst', .42], pollen: ['gasBurst', .42], hail: ['frostBurst', .42], frost: ['rime', .45], pulse: ['rime', .45], bolt: ['burst', .42], white: ['burst', .42] };
 
 const MARKS = { chest: '#ffffff', black: '#ff3b2a', relic: '#ff3b2a', shop: '#ffd21e' };
 function drawGround() {
@@ -1100,14 +1143,15 @@ function draw(now) {
   else if (on('zone') && !(fused('destroyer') && G.t % 10 > 3)) crackle(G.x, G.y, 62 * stats('zone').z, T);
   for (const z of G.zones) {
     cx.globalAlpha = Math.min(1, z.t * 1.5) * .85;
-    if (z.look === 'dust') spin(dye('dust', z.id), z.x, z.y, T * 9, z.r / 36, z.r / 36);
+    if (z.look === 'dust') { spin(dye('dust', z.id), z.x, z.y, T * 9, z.r / 36, z.r / 36); spin(dye('dust', z.id), z.x, z.y - z.r * .12, T * 14 + 1, z.r / 58, z.r / 58); }
     else put(dye('pool', z.id), z.x, z.y, z.r / 36 * (1 + Math.sin(T * 9 + z.x) * .04), z.r / 36 * .85);
   }
   cx.globalAlpha = 1;
   for (const m of G.drops) put(ART[m.k === 'mana' || m.k === 'cell' ? m.k + m.v : m.k], m.x, m.y + Math.sin(T * 4 + m.x) * 2, m.k in { ward: 1, frenzy: 1, greed: 1, cleanse: 1, curse: 1 } ? 1.1 + Math.sin(T * 5) * .12 : 1);
   for (const b of G.booms) if (b.wait > 0 && (b.look === 'star' || b.look === 'hail')) {
     dot(cx, '#00000040', b.x, b.y, b.r * .8, b.r * .5);
-    const h = b.wait * 520; b.look === 'star' ? spin(dye('star', b.id), b.x + h * .35, b.y - h, T * 6, b.r / 22, b.r / 22) : put(dye('hailstone', b.id), b.x, b.y - h, Math.max(.7, b.r / 28));
+    const h = b.wait * 520; if (b.look === 'star') { const z = b.r / 22, x = b.x + h * .35, y = b.y - h; lit(() => spin(wash('streak', b.id), x + z * 11, y - z * 32, 1.906, z * .95, z * 1.9)); spin(dye('star', b.id), x, y, T * 6, z * .8, z * .8); }
+    else { const z = Math.max(.7, b.r / 28); lit(() => spin(wash('streak', b.id), b.x, b.y - h - 24 * z, TAU / 4, z * .7, z * .6)); put(dye('hailstone', b.id), b.x, b.y - h, z); }
   }
   for (const e of G.foes) if (Math.abs(e.x - G.x) < W / 2 + 70 && Math.abs(e.y - G.y) < H / 2 + 70) drawFoe(e, T);
 
@@ -1125,18 +1169,20 @@ function draw(now) {
     bar(G.y + 28, 4, 1, '#000000'); bar(G.y + 28, 4, G.hp / ST.max, G.hp < ST.max * .35 ? '#ff2a1a' : '#38c91e'); if (G.extra > 0) bar(G.y + 33, 3, G.extra / ST.max, '#8fe6ff');
   }
   if (on('spirit')) for (const [x, y] of flies()) put(dye('flies', 'spirit'), x, y, .8);
-  if (on('sat')) for (const [x, y, r, , cold] of moons()) { if (fused('soul')) spin(dye('shot', 'sat'), x, y, Math.atan2(y - G.y, x - G.x) + 1.2, r / 7, r / 5); else put(dye('paper', 'sat'), x, y, r / 14); if (cold) dot(cx, '#8fe6ff60', x, y, r); }
+  if (on('sat')) for (const [x, y, r, , cold] of moons()) { const d = Math.hypot(x - G.x, y - G.y), a0 = Math.atan2(y - G.y, x - G.x); lit(() => { for (let k = 1; k < 5; k++) { cx.globalAlpha = .3 - k * .055; put(wash('mote', 'sat'), G.x + Math.cos(a0 - k * .11) * d, G.y + Math.sin(a0 - k * .11) * d, r / 6 * (1 - k * .13)); } cx.globalAlpha = 1; }); if (fused('soul')) spin(dye('shot', 'sat'), x, y, Math.atan2(y - G.y, x - G.x) + 1.2, r / 7, r / 5); else put(dye('paper', 'sat'), x, y, r / 14); if (cold) dot(cx, '#8fe6ff60', x, y, r); }
 
   for (const s of G.shots) {
     if (Math.abs(s.x - G.x) > W / 2 + 90 || Math.abs(s.y - G.y) > H / 2 + 90) continue;
-    if (s.jag) { cx.beginPath(); for (let i = 0; i < s.jag.length; i += 2) cx.lineTo(s.jag[i], s.jag[i + 1]); cx.strokeStyle = (P[s.id].hue || '#ffffff') + (P[s.id].hue ? 'a0' : '50'); cx.lineWidth = 6; cx.stroke(); cx.strokeStyle = '#ffffff'; cx.lineWidth = 1.8; cx.stroke(); }
-    else if (s.wide) { cx.save(); cx.translate(s.x, s.y); cx.rotate(s.a); cx.globalAlpha = .8; cx.fillStyle = P[s.id].hue ? P[s.id].hue + 'b0' : '#fff2a860'; cx.beginPath(); cx.ellipse(-20, 0, 34, s.wide, 0, 0, TAU); cx.fill(); cx.fillStyle = '#ffffff'; cx.beginPath(); cx.ellipse(-4, 0, 13, s.wide * (s.core || .7), 0, 0, TAU); cx.fill(); cx.restore(); }
-    else { if (s.img === 'puff') cx.globalAlpha = Math.min(1, s.t * 3); spin(dye(s.img, s.id), s.x, s.y, s.img === 'spark' ? T * 14 : s.spin ? T * s.spin : s.fol ? 0 : s.a, s.z || 1, s.z || 1); cx.globalAlpha = 1; }
+    if (s.jag) spark(s.jag, s.id);
+    else if (s.wide) { const z = s.wide / 42; lit(() => { cx.globalAlpha = .35; spin(wash('sickle', s.id), s.x - Math.cos(s.a) * 30, s.y - Math.sin(s.a) * 30, s.a, 1.5, z * .9); cx.globalAlpha = 1; }); if (!s.only) spin(wash('sickle', s.id), s.x, s.y, s.a, 1.2, z); if (s.core) spin(ART.sickle, s.x + 5, s.y, s.a, 1.2, z * Math.max(.25, s.core)); }
+    else {
+      const tail = G.shots.length < 220 && TRAIL[s.img], z = s.z || 1;
+      if (tail) { const a = Math.atan2(s.vy, s.vx), long = tail[0] * z / 80; lit(() => spin(wash('streak', s.id), s.x - Math.cos(a) * 34 * long, s.y - Math.sin(a) * 34 * long, a, long, tail[1] * z)); }
+      if (s.img === 'puff') cx.globalAlpha = Math.min(1, s.t * 3); spin(dye(s.img, s.id), s.x, s.y, s.img === 'spark' ? T * 14 : s.spin ? T * s.spin : s.fol ? 0 : s.a, s.z || 1, s.z || 1); cx.globalAlpha = 1; }
   }
   cx.lineCap = 'round';
   for (const r of G.rays) {
-    const k = Math.min(1, r.t / r.life * 2.5), ex = r.x + Math.cos(r.a) * r.len, ey = r.y + Math.sin(r.a) * r.len;
-    for (const [c, w] of P[r.id].hue ? [[P[r.id].hue + '90', 1.7], ['#ffffff', .45]] : [['#e8c86a50', 1.6], ['#fff2c0', .55]]) { cx.strokeStyle = c; cx.lineWidth = r.w * w * k; cx.beginPath(); cx.moveTo(r.x, r.y); cx.lineTo(ex, ey); cx.stroke(); }
+    beam(r);
   }
 
   const dawn = G.won ? 0 : Math.max(0, (G.t - RUN + 45) / 45);
@@ -1149,14 +1195,17 @@ function draw(now) {
 
   cx.textAlign = 'center';
   for (const f of G.fx) {
-    const q = f.t / f.life, c = LOOKS[f.k];
+    const q = f.t / f.life;
     cx.globalAlpha = Math.min(1, q * 1.6);
     if (f.k === 'num') { cx.font = `${f.c ? 19 : 14}px Macondo,Georgia,serif`; cx.lineWidth = 3; cx.strokeStyle = '#000000b0'; cx.fillStyle = f.c ? '#ffd21e' : '#ffffff'; cx.strokeText(f.n, f.x, f.y - (1 - q) * 16); cx.fillText(f.n, f.x, f.y - (1 - q) * 16); }
     else if (f.k === 'dust') { cx.strokeStyle = '#ffffff'; cx.lineWidth = 1.6; cx.beginPath(); cx.moveTo(f.x, f.y); cx.lineTo(f.x - f.vx * .11, f.y - f.vy * .11); cx.stroke(); }
+    else if (f.k === 'arc') spark(f.path, f.id, q);
+    else if (f.k === 'slash') { cx.globalAlpha = Math.min(1, q * 1.5); const z = f.r / 40; spin(wash('sickle', f.id), f.x, f.y, f.a + (1 - q) * 1.1, z, z * 1.15); }
     else {
-      const img = f.id ? dye(LOOKS[f.k], f.id) : ART[LOOKS[f.k]], hot = f.k === 'fire' || f.k === 'star', k = f.r * (1 - q * q * .5) / (img.w * (hot ? .3 : .42));
-      cx.globalAlpha = q * (hot ? .85 : 1); put(img, f.x, f.y, k);
-      if (f.k === 'bolt') { zig(f.x, f.y, 14, 13); cx.strokeStyle = (f.id && P[f.id].hue || '#ffffff') + '80'; cx.lineWidth = 7 * q; cx.stroke(); cx.strokeStyle = '#ffffff'; cx.lineWidth = 2.2; cx.stroke(); }
+      const [name, part] = LOOKS[f.k], img = f.id ? dye(name, f.id) : ART[name], k = f.r * (1 - q * q * .5) / (img.w * part);
+      cx.globalAlpha = Math.min(1, q * 1.2);
+      if (name === 'blast') { spin(img, f.x, f.y, f.x, k, k); if (!calm) lit(() => ringOf(f.x, f.y, f.r * (1.15 - q * q * .8), tint(f.id) + '90', 5 * q)); } else put(img, f.x, f.y, k);
+      if (f.k === 'bolt') { lit(() => { zig(f.x, f.y, 14, 13); cx.strokeStyle = tint(f.id) + '50'; cx.lineWidth = 20 * q; cx.stroke(); }); cx.strokeStyle = tint(f.id); cx.lineWidth = 7 * q; cx.stroke(); cx.strokeStyle = '#ffffff'; cx.lineWidth = 3; cx.stroke(); ringOf(f.x, f.y, f.r * (1.1 - q * .6), tint(f.id), 2.5 * q); }
     }
   }
   cx.globalAlpha = 1;
@@ -1166,7 +1215,32 @@ function draw(now) {
   }
   if (state === 'play' && (stick || coarse.matches)) drawPad(W / innerWidth);
 }
+const GEAR = ['potion', 'force', 'leaf', 'meat', 'holy', 'pandora', 'push', 'stop', 'spear', 'desp', 'bell', 'circuit', 'roster'];
+const COUNT = { bell: () => G.orbs, circuit: () => G.stack, roster: () => G.list };
+const LIVE = { cloak: () => G.cl > 0, circle: ringOn, desp: () => G.hour > 0, force: () => G.ward > 0, roster: () => G.list > 0 };
+let chips = {}, chipKey = '';
+function gauges() {
+  const list = Object.keys(G.own).filter(on).map(id => ({ id, art: 'i_' + id, left: SPELLS[id].cd && !(id === 'shield' && G.sh >= shieldMax()) && !(id === 'circle' && fused('perpetual')) ? G.cd[id] || 0 : 0, n: id === 'shield' && !fused('photon') ? G.sh : undefined }));
+  for (const k of GEAR) if (rule(k)) list.push({ id: k, art: 'x_' + Object.keys(ITEMS).find(i => ITEMS[i][2].rule === k), left: ((k === 'force' ? G.cd.force : G.cd['r' + k]) || 0) - G.t, n: COUNT[k]?.() });
+  if (ST.revive > G.lives) list.push({ id: 'lives', art: 'x_heart', left: 0, n: ST.revive - G.lives });
+  const key = list.map(c => c.id + shade(c.art)).join();
+  if (key !== chipKey) {
+    chipKey = key; chips = {};
+    $('gauges').replaceChildren(...list.map(c => { const box = el('div'), b = el('b'); box.append(pic(c.art), el('i'), b); chips[c.id] = { box, b, full: 0, last: 0, part: -1 }; return box; }));
+  }
+  for (const { id, left, n } of list) {
+    const c = chips[id];
+    if (left > c.last + .02) c.full = left;
+    c.last = Math.max(0, left);
+    const part = c.full ? Math.round(c.last / c.full * 50) / 50 : 0;
+    if (part !== c.part) c.box.style.setProperty('--left', c.part = part);
+    if (n !== c.n) c.b.textContent = (c.n = n) ?? '';
+    c.box.classList.toggle('live', !!LIVE[id]?.());
+  }
+  $('mana').textContent = Math.floor(G.purse); $('cells').textContent = Math.floor(G.cells);
+}
 function hud() {
+  if (state === 'play' || state === 'pick') gauges();
   $('clock').textContent = mmss(G.t);
   $('lvl').textContent = `Level ${G.lvl}${G.lvl >= topLevel() ? ' max' : ''}`;
   $('notice').textContent = G.note && G.t < G.note.t ? G.note.text : '';
@@ -1238,14 +1312,17 @@ $('prepare').onclick = $('prepare2').onclick = showPrep;
 $('done').onclick = () => setState(back);
 for (const b of document.querySelectorAll('#tabs button')) b.onclick = () => { tab = b.dataset.tab; showPrep(); $('prep').scrollTop = 0; };
 $('resume').onclick = $('onward').onclick = () => { wakeAudio(); G.pend.length ? nextOffer() : setState('play'); };
+const showNames = () => { for (const b of [$('names'), $('names2')]) { b.hidden = !canRename; b.textContent = theirs ? 'Use our own names' : 'Use Magic Survival names'; } };
+for (const id of ['names', 'names2']) $(id).onclick = () => { theirs = !theirs; store.set('moth-names', theirs ? '1' : '0'); useNames(theirs); showNames(); if (state === 'pause') showBuild(); };
 const showMute = () => { $('waves').style.display = muted ? 'none' : ''; };
 $('mute').onclick = () => { muted = !muted; store.set('moth-muted', muted ? '1' : '0'); showMute(); wakeAudio(); };
 
 function start(saved) {
-  resize(); showMute();
+  $('mana').before(pic('mana1', '#7fbcff')); $('cells').before(pic('cell1', '#ffffff'));
+  resize(); showMute(); showNames();
   const best = +store.get('moth-best') || 0;
   if (best) $('note').textContent = `Best night: ${mmss(best)}`;
-  if (saved?.v === 3 && saved.hp > 0 && saved.t > 0) { G = saved; recalc(); if (G.offer) showOffer(); else { showBuild(); setState('pause'); } }
+  if (saved?.v === 3 && saved.hp > 0 && saved.t > 0) { G = { ...fresh(), peak: saved.lvl, ...saved }; recalc(); if (G.offer) showOffer(); else { showBuild(); setState('pause'); } }
   else {
     G = fresh(); recalc();
     const cast = ['moth', 'moth', 'dragon', 'moth', 'beetle', 'spider', 'wasp'];

@@ -54,6 +54,9 @@ const HERD = Object.fromEntries(Object.entries(BREED).map(([kind, [r, arms, n, t
 
 const figure = 'M4-24L7-13L14-10L6-9L6-5L9 2L13 14L8 12L7 18L3 14L0 19L-3 14L-9 18L-8 12L-15 13L-8 4L-5-5L-5-8L-12-8L-3-13z';
 const fireball = w => sprite(w, w, g => { shine(g, w / 2, '#ff3c00c0'); dot(g, '#ff4a12', 0, 0, w * .3); dot(g, '#ff9a2e', 0, 0, w * .245); dot(g, '#ffe98c', 0, 0, w * .18); });
+const ragged = (g, seed, n, inner, outer, color) => { const R = seeded(seed); g.fillStyle = color; g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i / n / 2 * TAU, d = i % 2 ? inner * (.85 + R() * .3) : outer * (.7 + R() * .3); g.lineTo(Math.cos(a) * d, Math.sin(a) * d); } g.closePath(); g.fill(); };
+const blaze = (w, seed) => sprite(w, w, g => { const r = w / 2; shine(g, r, '#ff3c00b0'); ragged(g, seed, 15, r * .52, r * .92, '#e8380c'); ragged(g, seed + 1, 13, r * .4, r * .72, '#ff8a1e'); ragged(g, seed + 2, 11, r * .24, r * .5, '#ffe98c'); });
+const sickle = 'M-14-44Q30-22 30 0Q30 22-14 44Q13 20 13 0Q13-20-14-44z', edge = 'M-10-41Q29-21 29 0Q29 21-10 41Q20 20 20 0Q20-20-10-41z';
 const orb = (w, a, b) => sprite(w, w, g => { shine(g, w / 2, a + 'c0'); dot(g, a, 0, 0, w / 4); dot(g, b, 0, 0, w / 9); });
 const box = (body, edge, halo) => sprite(44, 44, g => { dot(g, halo + '30', 0, 0, 21); line(g, halo + '90', 1.4, 'M0-19A19 19 0 1 1-.1-19'); fill(g, edge, 'M0-15L11 0L0 15L-11 0z'); fill(g, body, 'M0-11L8 0L0 11L-8 0z'); });
 const spikes = color => sprite(80, 80, g => {
@@ -75,8 +78,17 @@ const ART = {
   mana1: orb(17, '#3f9dff', '#ffffff'), mana4: orb(23, '#ff9320', '#ffffff'), mana15: orb(32, '#ff3b6b', '#ffffff'), life: sprite(34, 34, g => { shine(g, 17, '#ff2a4ac0'); const h = 'M0 10Q-13 0-9-6Q-4-11 0-5Q4-11 9-6Q13 0 0 10z'; line(g, '#ffffff', 3.4, h); fill(g, '#ff1f43', h); fill(g, '#ffffff', 'M-6-5Q-4-7-3-4Q-5-3-6-1Q-8-3-6-5z'); }),
   ward: orb(34, '#8fe6ff', '#ffffff'), frenzy: orb(34, '#ff2a1a', '#ffd0a0'), greed: orb(34, '#ffd21e', '#ffffff'), cleanse: orb(34, '#ffffff', '#ffffff'),
   chest: box('#ffffff', '#000000', '#ffffff'), black: box('#000000', '#ff3b2a', '#ff3b2a'),
-  pot: fireball(34), star: fireball(46), puff: fireball(38),
-  dust: sprite(80, 80, g => { for (let i = 0; i < 4; i++) { g.save(); g.rotate(i * TAU / 4); spiral(g, i % 2 ? '#ffffffb0' : '#c9d4d8a0', 2.6, .8, 37); g.restore(); } specks(g, 4, 36, 60, ['#ffffff', '#dfe8ea', '#000000']); }),
+  pot: blaze(36, 3), star: sprite(60, 60, g => { shine(g, 30, '#ff3c00c0'); ragged(g, 31, 16, 17, 26, '#ff7a12'); ragged(g, 32, 12, 14, 19, '#ffd63c'); ragged(g, 33, 10, 11, 14, '#5a1c08'); specks(g, 34, 10, 22, ['#ff9a2e', '#000000']); }),
+  puff: sprite(48, 38, g => { shine(g, 19, '#ff3c0090'); fill(g, '#ff4a12', 'M-12 0Q-10-12 2-12Q8-14 21-9Q15-5 22-1Q15 3 20 9Q8 13 1 12Q-10 12-12 0z'); fill(g, '#ff9a2e', 'M-9 0Q-7-8 2-8Q8-8 14-4Q9 0 15 5Q6 9 1 8Q-7 8-9 0z'); fill(g, '#ffe98c', 'M-6 0Q-4-5 2-5Q8-2 6 0Q8 3 1 5Q-4 5-6 0z'); }),
+  blast: blaze(120, 41), streak: sprite(80, 16, g => { const f = g.createLinearGradient(-40, 0, 40, 0); f.addColorStop(0, '#ffffff00'); f.addColorStop(.7, '#ffffff30'); f.addColorStop(1, '#ffffff90'); fill(g, f, 'M-40 0Q20-7 36-7Q40-6 40 0Q40 6 36 7Q20 7-40 0z'); }),
+  sickle: sprite(76, 96, g => { g.save(); g.shadowColor = '#ffffff'; g.shadowBlur = 22; fill(g, '#dfe8eac0', sickle); g.restore(); fill(g, '#ffffff', edge); }),
+  rime: sprite(180, 180, g => {
+    const R = seeded(77), f = g.createRadialGradient(0, 0, 30, 0, 0, 84);
+    f.addColorStop(0, '#8fe6ff00'); f.addColorStop(1, '#8fe6ff70'); dot(g, f, 0, 0, 84);
+    for (let i = 0; i < 44; i++) { g.save(); g.rotate(i * TAU / 44 + R() * .1); g.translate(0, -70 - R() * 8); const h = 8 + R() * 11, w = 2 + R() * 2.4; fill(g, i % 3 ? '#8fe6ff' : '#ffffff', `M0-${h}L${w} 0L0 ${h * .7}L-${w} 0z`); g.restore(); }
+    bramble(g, 78, 66, 9, '#c9f3ffb0', 1.8);
+  }),
+  dust: sprite(80, 80, g => { shine(g, 38, '#dfe8ea70'); for (let i = 0; i < 3; i++) { g.save(); g.rotate(i * TAU / 3 + .5); spiral(g, '#5d666a90', 5, .7, 36); g.restore(); } for (let i = 0; i < 4; i++) { g.save(); g.rotate(i * TAU / 4); spiral(g, i % 2 ? '#ffffffb0' : '#c9d4d8a0', 2.6, .8, 37); g.restore(); } specks(g, 4, 36, 60, ['#ffffff', '#dfe8ea', '#000000']); }),
   pollen: sprite(24, 24, g => { shine(g, 12, '#b6ff2ec0'); dot(g, '#c8ff3c', 0, 0, 5.5); dot(g, '#ffffff', 0, 0, 2.6); }),
   hailstone: sprite(26, 26, g => { shine(g, 13, '#9ae4ff90'); fill(g, '#d8f5ff', 'M0-13L4-2L2 13L-2 13L-4-2z'); fill(g, '#ffffff', 'M0-13L1.4-2L0 12L-1.4-2z'); }),
   drop: sprite(56, 60, g => { line(g, '#26c9d860', 14, 'M-2-28Q8-14 8 0Q8 14-2 28'); line(g, '#5ff0ea', 6, 'M2-28Q13-14 13 0Q13 14 2 28'); line(g, '#ffffff', 2, 'M5-27Q16-13 16 0Q16 13 5 27'); specks(g, 6, 24, 26, ['#ffffff', '#5ff0ea']); }),
