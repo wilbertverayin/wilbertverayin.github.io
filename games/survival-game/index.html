@@ -26,6 +26,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:-8px}
 button:active{color:var(--gold)}
 button:disabled{filter:brightness(.45);cursor:default}
 #fuse{color:var(--fuse)}
+#names,#names2{min-height:44px;padding:8px 20px;font-size:18px}
 #play,#resume,#onward,#again{color:var(--cyan)}
 #hud{position:fixed;inset:0;pointer-events:none}
 #xp{height:9px;background:#1c1c1c}
@@ -36,6 +37,16 @@ button:disabled{filter:brightness(.45);cursor:default}
 #tools{justify-self:end;display:flex;pointer-events:auto}
 #tools button{width:44px;min-height:44px;padding:0;background:none;clip-path:none;display:grid;place-items:center}
 #tools svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:square}
+#coins,#gauges{display:flex;flex-wrap:wrap;align-items:center;margin:6px 12px 0;opacity:.6}
+#coins{gap:4px;font-size:18px;line-height:1;text-shadow:0 0 3px #000,0 0 2px #000;font-variant-numeric:tabular-nums}
+#coins canvas{width:20px;height:20px}
+#coins span{margin-right:12px}
+#gauges{gap:5px}
+#gauges div{position:relative;width:34px;height:34px;padding:4px;border-radius:50%;background:#00000080}
+#gauges canvas{display:block;width:26px;height:26px}
+#gauges i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#00000090 calc(var(--left,0)*1turn),#0000 0)}
+#gauges .live{box-shadow:0 0 0 2px var(--cyan)}
+#gauges b{position:absolute;right:-2px;bottom:-4px;font-size:17px;line-height:1;text-shadow:0 0 3px #000,0 0 2px #000,0 0 2px #000}
 #notice{margin:14px 16px 0;font-size:21px;text-align:center;color:var(--gold);text-shadow:0 0 4px #000,0 0 2px #000}
 .panel{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;gap:16px;padding:20px 16px;text-align:center;background:#000000b3;overflow:auto;touch-action:pan-y}
 .panel::before,.panel::after{content:"";margin:auto}
@@ -44,7 +55,7 @@ button:disabled{filter:brightness(.45);cursor:default}
 #title>div{display:grid;gap:14px;justify-items:center;max-width:40em}
 #title p,#end p{font-size:20px}
 body[data-s=title] #title,body[data-s=pick] #pick,body[data-s=pause] #pause,body[data-s=over] #end,body[data-s=won] #end,body[data-s=prep] #prep{display:flex}
-body:not([data-s=play]) #notice,body[data-s=title] #hud,body[data-s=prep] #hud{display:none}
+body:not([data-s=play]) :is(#notice,#coins,#gauges),body[data-s=title] #hud,body[data-s=prep] #hud{display:none}
 #plevel{color:var(--gold);font-size:20px}
 #pick[data-fuse=true] h2{color:var(--fuse)}
 #cards{display:grid;gap:12px;width:min(100%,480px)}
@@ -98,7 +109,7 @@ body:not([data-s=play]) #notice,body[data-s=title] #hud,body[data-s=prep] #hud{d
 #note{font-size:17px;color:var(--gold)}
 </style>
 </head>
-<body data-s="title">
+<body data-s="title" data-names="0">
 <canvas id="view" aria-label="Game area. Drag to walk."></canvas>
 
 <div id="hud">
@@ -111,15 +122,17 @@ body:not([data-s=play]) #notice,body[data-s=title] #hud,body[data-s=prep] #hud{d
       <button id="hold" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
     </span>
   </div>
+  <div id="coins"><span id="mana" aria-label="Mana to spend">0</span><span id="cells" aria-label="Cells">0</span></div>
+  <div id="gauges" aria-hidden="true"></div>
   <p id="notice" role="status"></p>
 </div>
 
 <section class="panel" id="title">
   <div><h1>Survival Game</h1><p>You are alone out here, and the dark has started to move.</p></div>
-  <div><div class="go"><button id="play">Start</button><button id="prepare" class="quiet">Prepare</button></div><p>Drag the pad, or anywhere on the screen, to walk. Spells cast themselves. Last twelve minutes and the sun comes up.</p><p id="note"></p></div>
+  <div><div class="go"><button id="play">Start</button><button id="prepare" class="quiet">Prepare</button></div><button id="names"></button><p>Drag the pad, or anywhere on the screen, to walk. Spells cast themselves. Last twelve minutes and the sun comes up.</p><p id="note"></p></div>
 </section>
 <section class="panel" id="pick"><p id="plevel"></p><h2 id="ptitle"></h2><div id="cards"></div></section>
-<section class="panel" id="pause"><h2>Paused</h2><button id="resume">Keep walking</button><button id="fuse">Fuse two spells</button><div id="build"></div></section>
+<section class="panel" id="pause"><h2>Paused</h2><button id="resume">Keep walking</button><button id="fuse">Fuse two spells</button><button id="names2"></button><div id="build"></div></section>
 <section class="panel" id="end"><h2 id="verdict"></h2><p id="score"></p><div class="acts"><button id="onward">Keep going</button><button id="again">Try another night</button><button id="prepare2" class="quiet">Prepare</button></div></section>
 <section class="panel" id="prep">
   <header>
@@ -130,6 +143,7 @@ body:not([data-s=play]) #notice,body[data-s=title] #hud,body[data-s=prep] #hud{d
 </section>
 
 <script src="data.js"></script>
+<script src="names.js"></script>
 <script src="art.js"></script>
 <script src="icons.js"></script>
 <script src="game.js"></script>
