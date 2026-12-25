@@ -1,7 +1,7 @@
 {
 const $ = id => document.getElementById(id);
 const cv = $('view'), cx = cv.getContext('2d');
-const FUSE_AT = [25, 50, 75];
+const FUSIONS_A_NIGHT = 3, OLD_FUSE_LEVELS = [25, 50, 75];
 const RUN = 720, DT = 1 / 60, MAX_FOES = 240, MAX_LEVEL = 150, FOREVER = 1e9;
 const rand = (a, b) => a + Math.random() * (b - a);
 const any = list => list[Math.floor(Math.random() * list.length)];
@@ -12,6 +12,18 @@ const store = {
   set(k, v) { kept[k] = v; try { localStorage.setItem(k, v); } catch {} },
 };
 const PAD = 58, coarse = matchMedia('(pointer: coarse)');
+const HARD = [
+  { name: 'Easy', hp: .65, dmg: .6, many: .8, speed: .92 },
+  { name: 'Medium', hp: 1, dmg: 1, many: 1, speed: 1 },
+  { name: 'Hard', hp: 3, dmg: 2, many: 1.4, speed: 1.12 },
+  { name: 'Nightmare', hp: 9, dmg: 3.5, many: 1.9, speed: 1.3 },
+  { name: 'Doom', hp: 25, dmg: 6, many: 2.5, speed: 1.6 },
+];
+const opts = { look: 'ink', hard: 1, spells: 1, pad: .6 };
+try { Object.assign(opts, JSON.parse(store.get('moth-settings')) || {}); } catch {}
+if (!THEMES[opts.look]) opts.look = 'ink';
+if (!HARD[opts.hard]) opts.hard = 1;
+const bestKey = hard => hard === 1 ? 'moth-best' : `moth-best-${hard}`;
 const BOOST = { prep: true, xp: 3, walk: 1.3 };
 const meta = { cells: 0, cls: 'wizard', lv: {}, item: 'free', items: ['free'], res: {} };
 try { Object.assign(meta, JSON.parse(store.get('moth-meta')) || {}); } catch {}
@@ -25,7 +37,6 @@ if (BOOST.prep) {
 }
 const canRename = typeof useNames === 'function';
 let theirs = canRename && (store.get('moth-names') ?? document.body.dataset.names) === '1';
-if (canRename) useNames(theirs);
 const classLevel = id => meta.lv[id] || 1;
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
@@ -39,12 +50,12 @@ const FOES = {
 const growth = t => (1 + t / 200) ** 1.6 * Math.exp((t / 255) ** 1.6);
 const need = l => Math.max(2, Math.round((5 + l * 2.8 + l * l * .08) / BOOST.xp));
 
-const SHOCK = 640;
+const SHOCK = 640, FLASH = 1500;
 let G, ST, P, W, H, S, state = 'title', acc = 0, last = 0, stick = null, seen = [];
 const keys = {};
 
-const fresh = () => ({ v: 3, t: 0, x: 0, y: 0, dx: 0, dy: 0, ang: 0, face: 1, walk: 0, still: 0, hp: 100, hurt: 0, lvl: 1, xp: 0, kills: 0, spawn: 0, shake: 0, uid: 1,
-  own: { bolt: 1 }, br: {}, fus: [], gone: [], pas: {}, knk: [], items: [], charges: 0, lives: 0, me: null, saves: 5, full: 5, peak: 1, ench: {}, passed: [], ults: [], back: null, hour: 0, swaps: 0, purse: 0, orbs: 0, stack: 0, cells: 0, paid: 0, black: 0, extra: 0, list: 0, tally: 0, nexus: '', casts: {}, note: null,
+const fresh = () => ({ v: 4, t: 0, x: 0, y: 0, dx: 0, dy: 0, ang: TAU / 4, face: 1, walk: 0, still: 0, hp: 100, hurt: 0, lvl: 1, xp: 0, kills: 0, spawn: 0, shake: 0, uid: 1,
+  own: { bolt: 1 }, br: {}, fus: [], gone: [], pas: {}, knk: [], items: [], charges: FUSIONS_A_NIGHT, lives: 0, me: null, saves: 5, full: 5, peak: 1, easiest: opts.hard, round: null, rounds: 0, thorns: [], ench: {}, passed: [], ults: [], back: null, hour: 0, swaps: 0, purse: 0, orbs: 0, stack: 0, cells: 0, paid: 0, black: 0, extra: 0, list: 0, tally: 0, nexus: '', casts: {}, note: null,
   cd: {}, q: [], foes: [], shots: [], zones: [], booms: [], rays: [], drops: [], fx: [], pend: [], offer: null, won: false,
   sa: 0, sh: 0, cl: 0, ci: 0, ward: 0, frenzy: 0, greed: 0, sap: 0, cold: 0, white: 0, next: { orb: 0, chest: 25, rune: 40, elite: 60, boss: 180, shop: 150, relic: 270, holy: 45 } });
 
@@ -278,11 +289,14 @@ const GO = {
   },
   wave(i, n, v) {
     if (fused('glacium')) { shot('wave', G.x, G.y, i / n * TAU, 250, { img: 'drop', z: v.z, r: 22 * v.z, dmg: v.dmg, t: Math.hypot(W, H) / 500, p: FOREVER, freeze: .9 }); return; }
-    const R = Math.hypot(W, H) / 2 + 30, gap = 34 * v.z * (br('wave', 'flood') ? 1.5 : 1), side2 = up('deluge') ? 6 : fused('deluge') ? 2 : 0, side = (i - (n - 1) / 2) * gap;
+    const R = Math.hypot(W, H) / 2 + 30, gap = 34 * v.z * (br('wave', 'flood') ? 1.5 : 1), side2 = up('deluge') ? 6 : fused('deluge') ? 2 : 0, side = (i - (n - 1) / 2) * gap, clump = side2 ? 2 : 4;
     const dirs = br('wave', 'cross') ? [0, 1, 2, 3].map(k => TAU / 8 + k * TAU / 4) : br('wave', 'tide') ? [G.ang] : [TAU / 8];
     for (const a of dirs) for (let k = -side2; k <= side2; k++) {
       const b = br('wave', 'tide') || fused('phoenix') ? 90 + Math.abs(k) * 45 : R;
-      shot('wave', G.x - Math.cos(a) * b - Math.sin(a) * side, G.y - Math.sin(a) * b + Math.cos(a) * side, a, 250, { img: 'drop', z: v.z, r: 22 * v.z, dmg: v.dmg, t: (b + R) / 250, p: FOREVER, freeze: br('wave', 'cross') ? .9 : 0, trail: fused('phoenix') ? .25 : 0 });
+      for (let j = 0; j < clump; j++) {
+        const off = side * 1.7 + rand(-.9, .9) * gap * 1.7, d = b + rand(0, 230);
+        shot('wave', G.x - Math.cos(a) * d - Math.sin(a) * off, G.y - Math.sin(a) * d + Math.cos(a) * off, a, 250 * rand(.9, 1.12), { img: 'drop', z: .62 * v.z, thin: .55, r: 14 * v.z, dmg: v.dmg / clump * 2.1, t: (d + R) / 250, p: FOREVER, freeze: br('wave', 'cross') ? .9 : 0, trail: fused('phoenix') ? .5 : 0 });
+      }
     }
   },
   spirit(i, n, v) {
@@ -319,8 +333,8 @@ const GO = {
   },
   flash(i, n, v) {
     const many = br('flash', 'many'), rake = br('flash', 'rake'), mid = i - (n - 1) / 2, w = 80 * v.z;
-    const send = (x, y, a) => shot('flash', x, y, a, 460, { wide: w, r: 24, dmg: v.dmg, t: 1.9, p: FOREVER, core: br('flash', 'core') ? (fused('exidium') ? .4 : .2) : 0 });
-    if (fused('brandish')) { const a = i / n * TAU; shot('flash', G.x, G.y, a, 460, { wide: w, r: 24, dmg: v.dmg, t: 1.1, p: FOREVER, core: .2, only: 1 }); return; }
+    const send = (x, y, a) => shot('flash', x, y, a, FLASH, { wide: w, r: 24, dmg: v.dmg, t: 874 / FLASH, p: FOREVER, core: br('flash', 'core') ? (fused('exidium') ? .4 : .2) : 0 });
+    if (fused('brandish')) { const a = i / n * TAU; shot('flash', G.x, G.y, a, FLASH, { wide: w, r: 24, dmg: v.dmg, t: 506 / FLASH, p: FOREVER, core: .2, only: 1 }); return; }
     if (rake) { const s = spot(), a = rand(0, TAU); for (const k of [-1, 0, 1]) send(s.x - Math.sin(a) * k * w * 1.6 - Math.cos(a) * 200, s.y + Math.cos(a) * k * w * 1.6 - Math.sin(a) * 200, a); return; }
     const a = G.ang + (many ? mid * .22 : 0);
     send(G.x - Math.cos(a) * 60, G.y - Math.sin(a) * 60, a);
@@ -452,7 +466,7 @@ function castAll(dt) {
     }
   }
 }
-function wipe() { for (const e of G.foes) if (inView(e)) { if (e.boss || e.elite) wound(e, e.max * .3); else if (e.hp > 0) { e.hp = 0; G.kills++; puff(e); } } }
+function wipe() { G.thorns = []; for (const e of G.foes) if (inView(e)) { if (e.boss || e.elite) wound(e, e.max * .3); else if (e.hp > 0) { e.hp = 0; G.kills++; puff(e); } } }
 
 /* ---------- damage ---------- */
 const chill = (e, t) => { if (!e.boss) { if (rule('moon')) e.slow = .9; e.stop = Math.max(e.stop, t); e.ice = 1; } };
@@ -505,6 +519,7 @@ function fell(e) {
   if (hasSet('deadeye') && G.hour <= 0) G.cd.rdesp = G.t + (G.cd.rdesp - G.t) * .998;
   if (rule('wolf') && G.kills % 2500 === 0) G.frenzy = 8 * ST.rune;
   if (rule('roster') && G.list <= 0 && ++G.tally >= 100) { G.tally = 0; G.list = 50; }
+  if (e.boss && G.round && !G.foes.some(o => o.boss && o.hp > 0)) { G.note = { text: `Boss round ${G.round.n} cleared`, t: G.t + 5 }; G.round = null; G.thorns = []; }
   if (e.boss) { drop('black', e.x, e.y); drop('chest', e.x + 45, e.y); drop('cell', e.x - 45, e.y, 25); G.white = .35; }
   else if (e.curse) { if (!G.foes.some(o => o.curse && o.hp > 0)) drop('chest', e.x, e.y); }
   else if (e.elite) { drop('chest', e.x, e.y); drop('cell', e.x + 30, e.y, 5); }
@@ -523,7 +538,7 @@ function hurtBy(e, f) {
     return;
   }
   if (ST.rules.force && G.t >= (G.cd.force || 0)) { G.cd.force = G.t + 60 * ST.gear; G.ward = 3; return; }
-  let dmg = f.dmg * (e.boss ? 1.6 : e.elite ? 1.3 : 1) * (1 + G.t / 300) * ST.taken;
+  let dmg = f.dmg * (e.boss ? 1.6 : e.elite ? 1.3 : 1) * (1 + G.t / 300) * ST.taken * HARD[opts.hard].dmg;
   if (ST.rules.cap) dmg = Math.min(dmg, ST.max * .3);
   if (rule('mshield')) dmg *= 1 - .5 * manaBar();
   const soaked = Math.min(G.extra, dmg);
@@ -537,17 +552,47 @@ function spawnFoe(rank, kind, wavelet) {
   const t = G.t, open = Object.entries(FOES).filter(([, f]) => f.from <= t);
   if (!kind) { let roll = Math.random() * open.reduce((a, [, f]) => a + f.w, 0); kind = open.find(([, f]) => (roll -= f.w) <= 0)?.[0] || 'moth'; }
   const f = FOES[kind], a = Math.random() * TAU, d = Math.hypot(W, H) / 2 + 30, big = (rank === 'boss' ? 2.7 : rank === 'elite' ? 1.65 : 1) * (hasSet('wonder') ? .91 : 1) * (rank && rule('toy') ? .85 : 1), wave = rank === 'boss' || wavelet;
-  const hp = f.hp * growth(t) * ST.foeHp * (G.sap > 0 ? 1 - .4 * G.sap / 20 : 1) * (rank === 'boss' ? 45 : rank === 'elite' ? 16 : 1) * (rank ? ST.eliteHp : 1) * (wave ? ST.bossHp : ST.foeUp) * (f.r > 18 ? ST.bigHp : 1);
+  const hp = f.hp * growth(t) * HARD[opts.hard].hp * ST.foeHp * (G.sap > 0 ? 1 - .4 * G.sap / 20 : 1) * (rank === 'boss' ? 45 : rank === 'elite' ? 16 : 1) * (rank ? ST.eliteHp : 1) * (wave ? ST.bossHp : ST.foeUp) * (f.r > 18 ? ST.bigHp : 1);
   G.foes.push({ kind, id: G.uid++, x: G.x + Math.cos(a) * d, y: G.y + Math.sin(a) * d, hp, max: hp, r: f.r * big, big, boss: rank === 'boss', wave, elite: rank === 'elite', xp: f.xp * (rank === 'boss' ? 60 : rank ? 15 : 1),
     kx: 0, ky: 0, flash: 0, stop: 0, sat: 0, born: t, p: Math.random() * TAU });
 }
+const ROUND_EVERY = 180, ROUND_LASTS = 60, BOSSES = ['moth', 'beetle', 'wasp'];
+function startRound() {
+  const n = ++G.rounds, many = Math.ceil(n / 3);
+  for (let i = 0; i < many; i++) spawnFoe('boss', BOSSES[(n - 1 + i) % 3]);
+  for (let i = 0; i < 8 + G.t / 30; i++) spawnFoe(0, 'spider', 1);
+  G.round = { n, until: G.t + ROUND_LASTS };
+  G.shake = .4;
+}
+const thorn = (e, a, v) => { if (G.thorns.length < 160) G.thorns.push({ x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 5 }); };
+const ATTACKS = {
+  moth: { every: 3.4, warn: .7, go(e) { const n = 10 + Math.min(12, G.rounds * 2), turn = rand(0, TAU); for (let i = 0; i < n; i++) thorn(e, turn + i / n * TAU, 120); } },
+  beetle: { every: 4.2, warn: .9, aim: 1, go(e) { e.rush = .8; } },
+  wasp: { every: 2.8, warn: .5, aim: 1, go(e) { for (let i = -2; i <= 2; i++) thorn(e, e.dir + i * .22, 185); if ((e.turns = (e.turns || 0) + 1) % 3 === 0) for (let i = 0; i < 4; i++) spawnFoe(0, 'wasp', 1); } },
+};
+function bossMove(e, dt) {
+  const act = ATTACKS[e.kind];
+  if (e.rush > 0) { e.rush -= dt; e.x += Math.cos(e.dir) * 430 * dt; e.y += Math.sin(e.dir) * 430 * dt; return true; }
+  if (e.warn > 0) { e.warn -= dt; if (e.warn <= 0) act.go(e); return true; }
+  if ((e.next = (e.next ?? 2.5) - dt) <= 0 && inView(e)) { e.next = act.every; e.warn = act.warn; e.dir = Math.atan2(G.y - e.y, G.x - e.x); }
+  return false;
+}
+function moveThorns(dt) {
+  for (const s of G.thorns) {
+    s.t -= dt; s.x += s.vx * dt; s.y += s.vy * dt;
+    if (Math.hypot(s.x - G.x, s.y - G.y) < 6 + 10 * ST.body) { s.t = 0; hurtBy({}, { dmg: 10 }); }
+  }
+  G.thorns = G.thorns.filter(s => s.t > 0);
+}
 const RUNES = ['ward', 'frenzy', 'greed', 'cleanse', 'curse'];
 function schedule(dt) {
-  G.spawn += dt * Math.min(18, 1.7 + G.t / 60 * 1.45);
+  G.spawn += dt * Math.min(18, 1.7 + G.t / 60 * 1.45) * HARD[opts.hard].many * (G.round ? .35 : 1);
   while (G.spawn > 1) { G.spawn--; if (G.foes.length < MAX_FOES) spawnFoe(); }
   const n = G.next, t = G.t;
   if (t >= n.elite) { n.elite += 45; spawnFoe('elite'); }
-  if (t >= n.boss) { n.boss += 180; spawnFoe('boss', any(['moth', 'beetle', 'wasp'])); for (let i = 0; i < 8 + G.t / 30; i++) spawnFoe(0, 'spider', 1); }
+  if (t >= n.boss - 5 && n.boss !== n.told) { n.told = n.boss; G.note = { text: `Boss round ${G.rounds + 1} is coming`, t: t + 5 }; beep(110, 80, .8, .07, 'sawtooth'); }
+  if (t >= n.boss) { n.boss += ROUND_EVERY; startRound(); }
+  if (G.round && t >= G.round.until) G.round = null;
   if (t >= n.chest) { n.chest += 50 / ST.boxes; strew('chest', 220, 380); }
   if (t >= n.relic) { n.relic += 270; strew('relic', 260, 420); }
   if (t >= n.shop) { n.shop += 210; G.drops = G.drops.filter(m => m.k !== 'shop'); strew('shop', 200, 300); }
@@ -557,6 +602,7 @@ function schedule(dt) {
   if (t >= n.orb) { n.orb += .5 / ST.orbs; const r = Math.random(); r < .035 * ST.luck ? strew('life', 120, 420) : strew('mana', 90, 420, r > .96 ? 15 : r > .78 || rule('single') ? 4 : 1); }
 }
 function step(dt) {
+  G.easiest = Math.min(G.easiest, opts.hard);
   G.t += dt; G.hurt -= dt; G.ward -= dt; G.frenzy -= dt; G.greed -= dt; G.sap -= dt; G.cold -= dt;
   G.shake = Math.max(0, G.shake - dt); G.white = Math.max(0, G.white - dt);
   const moving = G.dx || G.dy, v = 114 * BOOST.walk * ST.speed * (G.cl > 0 ? 1.35 : 1) * (G.frenzy > 0 ? 1.25 : 1);
@@ -573,6 +619,7 @@ function step(dt) {
   castAll(dt);
   itemRules(dt);
   moveFoes(dt);
+  moveThorns(dt);
   moveShots(dt);
   moveZones(dt);
   moveRest(dt);
@@ -593,7 +640,6 @@ function levelUp() {
   G.pend.push('level');
   if (G.lvl <= G.peak) return refresh();
   G.peak = G.lvl; G.saves = G.full;
-  if (FUSE_AT.includes(G.lvl)) { G.charges++; G.note = { text: 'You can fuse two spells', t: G.t + 5 }; }
   if (rule('digger') && G.lvl % 15 === 0) strew('chest', 120, 240);
   if (ST.wake) { heal(ST.max * ST.wake); boom('nova', G.x, G.y, 120, 1500, { look: 'white', push: 200 }); }
   refresh();
@@ -624,15 +670,16 @@ function moveFoes(dt) {
     const f = FOES[e.kind];
     let dx = G.x - e.x, dy = G.y - e.y;
     const d = Math.hypot(dx, dy) || 1;
-    if (d > far && !e.boss) { e.x = G.x + dx * .8; e.y = G.y + dy * .8; continue; }
+    if (d > far) { e.x = G.x + dx * .8; e.y = G.y + dy * .8; continue; }
     dx /= d; dy /= d;
     e.flash -= dt; e.sat -= dt;
     e.x += e.kx * dt; e.y += e.ky * dt; e.kx *= .9; e.ky *= .9;
-    if (e.stop > 0) { e.stop -= dt; if (e.stop <= 0) e.ice = 0; }
+    if (e.boss && bossMove(e, dt)) {}
+    else if (e.stop > 0) { e.stop -= dt; if (e.stop <= 0) e.ice = 0; }
     else {
       const wob = e.kind === 'moth' ? Math.sin(G.t * 3 + e.p) * .5 : 0;
       const beat = e.kind === 'dragon' ? (Math.sin(G.t * 2.2 + e.p) > 0 ? 1.45 : .3) : e.kind === 'wasp' ? (Math.sin(G.t * 1.6 + e.p) > .6 ? (e.boss ? 1.7 : 2.6) : .6) : 1;
-      const v = f.speed * beat * crawl * (e.slow || 1) * (1 + Math.min(.45, G.t / 1600)) * (e.boss ? 1.15 : 1);
+      const v = f.speed * beat * crawl * (e.slow || 1) * (1 + Math.min(.45, G.t / 1600)) * (e.boss ? 1.15 : 1) * HARD[opts.hard].speed;
       e.x += (dx - dy * wob) * v * dt; e.y += (dy + dx * wob) * v * dt;
     }
     const c = grid.get(Math.floor(e.x / CELL) * 73856093 + Math.floor(e.y / CELL));
@@ -731,13 +778,14 @@ const pickup = {
   ward() { G.ward = 8 * ST.rune; }, frenzy() { G.frenzy = 8 * ST.rune; }, cleanse() { G.white = .5; wipe(); },
   greed() { G.greed = 5 * ST.rune; for (const m of G.drops) if (m.k === 'mana' && m.v < 15) m.pull = 260; },
 };
+const RUNE_DOES = { ward: 'nothing can hurt you', frenzy: 'stronger and faster', greed: 'mana flies to you', cleanse: 'the field is cleared', curse: 'beat the giants for a box', fruit: 'half your health back' };
 function moveRest(dt) {
   const reach = 46 * ST.pick * (G.greed > 0 ? 3 : 1);
   for (const m of G.drops) {
     const dx = G.x - m.x, dy = G.y - m.y, d = Math.hypot(dx, dy) || 1, light = m.k === 'mana' || m.k === 'life' || m.k === 'cell';
     if (light && d < reach) m.pull = Math.max(m.pull, 110);
     if (m.pull) { m.pull += 520 * dt; m.x += dx / d * Math.min(m.pull * dt, d); m.y += dy / d * Math.min(m.pull * dt, d); }
-    if (d < (light ? 16 : 26)) { m.got = 1; pickup[m.k](m); if (!light) beep(420, 880, .25, .05); }
+    if (d < (light ? 16 : 26)) { m.got = 1; pickup[m.k](m); if (m.k in RUNE_DOES && !(G.note && G.t < G.note.t)) G.note = { text: `${runeName(m.k)}: ${RUNE_DOES[m.k]}`, t: G.t + 3 }; if (!light) beep(420, 880, .25, .05); }
     else if (light && d > 900) m.got = 1;
   }
   for (const f of G.fx) { f.t -= dt; if (f.k === 'dust') { f.x += f.vx * dt; f.y += f.vy * dt; } }
@@ -767,7 +815,7 @@ const routes = (id, shape) => Object.keys(FUSIONS).filter(stillOpen).flatMap(f =
 }).sort((x, y) => y.has - x.has);
 function wanted() {
   const out = new Set();
-  if (G.charges || G.lvl < FUSE_AT.at(-1)) for (const f of Object.keys(FUSIONS).filter(stillOpen)) { const [, a, fa, b, fb] = FUSIONS[f]; if (ready(a, fa) !== ready(b, fb)) out.add(ready(a, fa) ? b : a); }
+  if (G.charges) for (const f of Object.keys(FUSIONS).filter(stillOpen)) { const [, a, fa, b, fb] = FUSIONS[f]; if (ready(a, fa) !== ready(b, fb)) out.add(ready(a, fa) ? b : a); }
   return out;
 }
 function levelPool() {
@@ -922,19 +970,23 @@ function card(o) {
   if (o.k === 'back') return ['Back', 'Choose something else instead'];
   if (o.k === 'pas') { const [n, max, a, b] = PASSIVES[o.id], p = G.pas[o.id] || 0; return [`${n} ${p + 1}`, say(p < max ? a : b), 'x_' + o.id, 'Passive']; }
   if (o.k === 'knk') return [KNACKS[o.id][0], say(KNACKS[o.id][1]), 'x_' + o.id, 'Special'];
-  if (o.k === 'item' || o.k === 'buy') { const [t, n, m] = ITEMS[o.id]; return [n, say(m), 'x_' + o.id, o.k === 'buy' ? o.price ? `${o.price} mana${o.sale ? ', on sale' : ''}` : 'Free' : TIERS[t], setHint(o.id)]; }
+  if (o.k === 'item' || o.k === 'buy') { const [, n, m] = ITEMS[o.id]; return [n, say(m), 'x_' + o.id, o.k === 'buy' ? o.price ? `${o.price} mana${o.sale ? ', on sale' : ''}` : 'Free' : '', setHint(o.id)]; }
   if (o.k === 'nexus') return [SPELLS[o.id].name, `+${hasSet('conflux') ? 360 : 240}% damage`, 'i_' + o.id];
   if (o.k === 'fuse') { const f = FUSIONS[o.id]; return [f[0], `${both(f[5], say(f[6], f[1]))}. ${f[3] === 'all' ? '' : `Uses up ${(SPELLS[f[3]]?.name || PASSIVES[f[3]][0])}`}`, partPic(f[1]), 'Fusion', ULTS[o.id] ? suits(o.id) ? `Becomes ${ULTS[o.id][0]} at level ${ULT_AT}` : `Ultimate ${ULTS[o.id][0]} needs ${ultNeeds(o.id)}` : '']; }
   if (o.k === 'leave') return ['Walk on', `You have ${G.purse} mana to spend`];
   if (o.k === 'swap') return ['Swap these', `${G.swaps} left`];
   return o.k === 'save' ? ['Take mana', `Skip this and go back to level ${G.lvl - 1}, with ${Math.round(Math.min(1, ST.spare) * 100)}% of the mana to try again. ${G.saves} left for this level`] : ['Not yet', 'It stays among your choices at every level'];
 }
-const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = dress(text); if (cls) e.className = cls; return e; };
 const TINTS = ['#ffffff', '#ffffff', '#7fd0ff', '#d08cff', '#ff9d3c', '#ffd21e'];
-const shade = name => { const id = name.slice(2); return name[0] === 'i' ? P?.[id]?.hue || '#ffffff' : ITEMS[id] ? TINTS[ITEMS[id][0]] : PASSIVES[id] ? '#a5e08c' : '#ffd21e'; };
+const SPELL_INK = { bolt: '#6fc6ff', fire: '#ff6a1e', thunder: '#ffe04a', shock: '#7fb8ff', meteor: '#ff8a2a', cyclone: '#cfdde2', energy: '#b9f02e', flame: '#ff5a1e', hail: '#9ae4ff', wave: '#3fdcd8', spirit: '#8fdcf4', sat: '#ffe07a', lava: '#ff4a1e', ray: '#ffc94a', zone: '#a9b8ff', nova: '#8fe6ff', flash: '#fff0a0', shield: '#7fd0ff', cloak: '#b79cff', circle: '#5fd0f0', purge: '#ffd98a' };
+const spellInk = name => LOOK === 'ink' && SPELL_INK[name.slice(2)] || '#ffffff';
+const shade = name => { const id = name.slice(2); return name[0] === 'i' ? P?.[id]?.hue || spellInk(name) : ITEMS[id] ? '#e4e0d4' : PASSIVES[id] ? '#a5e08c' : '#ffd21e'; };
+const rankOf = id => ITEMS[id][0], rankTag = id => { const e = el('small', TIERS[rankOf(id)], 'rank'); e.style.color = TINTS[rankOf(id)]; return e; };
+const ranked = (h, id) => { h.style.color = TINTS[rankOf(id)]; h.append(rankTag(id)); return h; };
 const hueOf = (id, b) => HUES[Object.keys(FORKS[id].find(g => b in g)).indexOf(b)];
 const inks = {}, dyes = {};
-const dye = (name, id) => { const c = P[id].hue; return c ? dyes[name + c] ??= dyed(ART[name], c) : ART[name]; };
+const dye = (name, id) => { const c = P[id].hue; return c ? dyes[LOOK + name + c] ??= recolour(name, c) : ART[name]; };
 function pathway(o) {
   if (!['spell', 'ench', 'pas', 'fork'].includes(o.k)) return null;
   const list = routes(o.id, o.b);
@@ -948,15 +1000,19 @@ function pathway(o) {
   }));
   return box;
 }
-const pic = (name, tint = shade(name)) => { const c = el('canvas'), a = inks[name + tint] ??= inked(ART[name], tint); c.width = c.height = 60; c.getContext('2d').drawImage(a, 0, 0); return c; };
+const pic = (name, tint = shade(name)) => { const c = el('canvas'), a = inks[LOOK + name + tint] ??= skinPicture(name, tint) || inked(ART[name], name[0] === 'x' ? undefined : tint); c.width = a.width; c.height = a.height; c.getContext('2d').drawImage(a, 0, 0); return c; };
 function showOffer() {
-  $('ptitle').textContent = G.offer.title;
+  $('ptitle').textContent = dress(G.offer.title);
   $('plevel').textContent = `Current level: ${G.lvl}`;
   $('pick').dataset.fuse = G.offer.opts.some(o => o.k === 'wait');
   $('cards').replaceChildren(...G.offer.opts.map((o, i) => {
     const [name, text, art, tag, hint] = card(o), b = el('button'), d = el('div'), h = el('b', name);
+    if (o.k === 'item') ranked(h, o.id);
+    if (o.k === 'buy') h.style.color = TINTS[rankOf(o.id)];
     if (tag) h.append(el('small', tag));
-    d.append(h, el('span', text));
+    d.append(h);
+    if (o.k === 'buy') d.append(rankTag(o.id));
+    d.append(el('span', text));
     if (hint) d.append(el('span', hint, hint[0] === 'C' ? 'syn full' : 'syn'));
     const ways = pathway(o);
     if (ways) d.append(ways);
@@ -971,33 +1027,52 @@ function showOffer() {
   setState('pick');
   $('pick').scrollTop = 0;
 }
+let part = 'stats';
+const BUILD = {
+  stats() {
+    const rows = [
+      ['Health', `${Math.ceil(G.hp)} of ${Math.round(ST.max)}`], ['Health a second', pct(ST.regen / 100)], ['Damage taken', pct(ST.taken)], ['Dodge', pct(Math.min(.6, ST.evade))],
+      ['Attack', pct(ST.atk * boost() * ST.all)], ['Critical chance', pct(ST.crit)], ['Critical damage', pct(ST.critM)], ['Fused spell damage', pct(ST.fus)],
+      ['Spell size', pct(ST.size)], ['Spell duration', pct(ST.dur)], ['Cooldowns', pct(ST.cd)], ['Walking speed', pct(ST.speed)], ['Pickup range', pct(ST.pick)], ['Mana gained', pct(ST.mana)],
+      ['Enemies defeated', G.kills], ['Boss rounds met', G.rounds], ['Mana to spend', Math.floor(G.purse)], ['Cells', Math.floor(G.cells)], ['Difficulty', HARD[opts.hard].name],
+    ], list = el('dl');
+    list.append(...rows.map(([name, value]) => { const d = el('div'); d.append(el('dt', name), el('dd', value)); return d; }));
+    return [list];
+  },
+  spells() {
+    const spells = Object.keys(G.own).map(id => { const v = stats(id), f = G.fus.find(k => FUSIONS[k][1] === id), n = (G.br[id] || []).map(b => forkOf(id, b)[0]).join(', ');
+      return buildRow('i_' + id, f ? up(f) ? `${ULTS[f][0]}, ultimate` : FUSIONS[f][0] : `${SPELLS[id].name} ${G.own[id]}${G.ench[id] ? ` +${G.ench[id]}` : ''}`, [n, GO[id] || id === 'sat' || id === 'zone' ? `${short(v.dmg * power)} damage` : '', v.n > 1 ? `count ${v.n}` : '', v.cd ? `every ${v.cd.toFixed(1)}\u00a0s` : ''].filter(Boolean).join(', ')); });
+    const progress = f => { const [, a, fa, b, fb] = FUSIONS[f]; return [[a, fa], [b, fb]].reduce((n, [id, s]) => n + (ready(id, s) ? 3 : G.own[id] || G.pas[id] ? 1 : 0), 0); };
+    const plans = Object.keys(FUSIONS).filter(stillOpen).sort((a, b) => progress(b) - progress(a)).map(f => { const [name, a, fa, b, fb] = FUSIONS[f]; return buildRow(partPic(a), name, [[a, fa], [b, fb]].map(([id, s]) => [partName(id, s), partState(id, s)].filter(Boolean).join(', ')).join(' + ')); });
+    return [...group('Spells', spells),
+      ...group('Fused minds', G.fus.filter(f => !SPELLS[FUSIONS[f][1]]).map(f => buildRow(partPic(FUSIONS[f][1]), FUSIONS[f][0], FUSIONS[f][5]))),
+      ...group('Passives', [...Object.keys(G.pas).map(id => buildRow('x_' + id, `${PASSIVES[id][0]} ${G.pas[id]}`, say(PASSIVES[id][2]))), ...G.knk.map(id => buildRow('x_' + id, KNACKS[id][0], say(KNACKS[id][1])))]),
+      ...group(`Fusions, ${G.charges ? `${G.charges} left to make` : 'none left to make'}`, plans)];
+  },
+  items: () => G.items.length ? group('', G.items.map(id => buildRow('x_' + id, ITEMS[id][1], say(ITEMS[id][2]), id))) : [el('p', 'No items yet. Boxes and the merchant have them.')],
+  synergy() {
+    const close = Object.keys(SETS).filter(k => owned(k) && !made(k)).sort((a, b) => goal(a) - owned(a) - goal(b) + owned(b));
+    const needs = k => { const l = lacking(k).map(i => ITEMS[i][1]), n = goal(k) - owned(k); return n < l.length ? `${n} of ${l.join(', ')}` : l.join(' and '); };
+    const rows = [...group('Active', ST.sets.map(k => buildRow('x_' + SETS[k][1][0], SETS[k][0], both(say(SETS[k][2]), SETS[k][3])))),
+      ...group('Started', close.map(k => buildRow('x_' + lacking(k)[0], `${SETS[k][0]} ${owned(k)} of ${goal(k)}`, `${both(say(SETS[k][2]), SETS[k][3])}. Needs ${needs(k)}`)))];
+    return rows.length ? rows : [el('p', 'No synergies yet. Matching items start one.')];
+  },
+};
+const buildRow = (art, name, text, item) => { const li = el('li'), d = el('div'), h = el('b', name); if (item) ranked(h, item); d.append(h, el('span', text)); li.append(pic(art), d); return li; };
+const group = (title, rows) => { if (!rows.length) return []; const u = el('ul'); u.append(...rows); return title ? [el('h3', title), u] : [u]; };
 function showBuild() {
   $('fuse').hidden = !(G.charges && canFuse().length);
-  const row = (art, name, text) => { const r = el('li'); r.append(pic(art), (() => { const d = el('div'); d.append(el('b', name), el('span', text)); return d; })()); return r; };
-  const part = (title, rows) => { if (!rows.length) return []; const u = el('ul'); u.append(...rows); return [el('h3', title), u]; };
-  const spells = Object.keys(G.own).map(id => { const v = stats(id), f = G.fus.find(k => FUSIONS[k][1] === id), n = (G.br[id] || []).map(b => forkOf(id, b)[0]).join(', ');
-    return row('i_' + id, f ? up(f) ? `${ULTS[f][0]}, ultimate` : FUSIONS[f][0] : `${SPELLS[id].name} ${G.own[id]}${G.ench[id] ? ` +${G.ench[id]}` : ''}`, [n, GO[id] || id === 'sat' || id === 'zone' ? `${short(v.dmg * power)} damage` : '', v.n > 1 ? `count ${v.n}` : '', v.cd ? `every ${v.cd.toFixed(1)}\u00a0s` : ''].filter(Boolean).join(', ')); });
-  const near2 = f => { const [, a, fa, b, fb] = FUSIONS[f]; return [[a, fa], [b, fb]].reduce((n, [id, s]) => n + (ready(id, s) ? 3 : G.own[id] || G.pas[id] ? 1 : 0), 0); };
-  const plans = Object.keys(FUSIONS).filter(stillOpen).sort((a, b) => near2(b) - near2(a)).map(f => { const [name, a, fa, b, fb] = FUSIONS[f]; return row(partPic(a), name, [[a, fa], [b, fb]].map(([id, s]) => [partName(id, s), partState(id, s)].filter(Boolean).join(', ')).join(' + ')); });
-  const next = FUSE_AT.find(l => l > G.lvl), left = G.charges ? `${G.charges} ready to use` : next ? `next one at level ${next}` : 'none left';
-  const close = Object.keys(SETS).filter(k => owned(k) && !made(k)).sort((a, b) => goal(a) - owned(a) - goal(b) + owned(b));
-  const needs = k => { const l = lacking(k).map(i => ITEMS[i][1]), n = goal(k) - owned(k); return n < l.length ? `${n} of ${l.join(', ')}` : l.join(' and '); };
-  $('build').replaceChildren(
-    el('p', `Attack ${pct(ST.atk * boost() * ST.all)}, critical ${pct(ST.crit)} for ${pct(ST.critM)}, health ${Math.ceil(G.hp)} of ${Math.round(ST.max)}, ${G.kills} enemies defeated, ${G.purse} mana to spend, ${G.cells} cells`),
-    ...part('Spells', spells), ...part('Items', G.items.map(id => row('x_' + id, ITEMS[id][1], say(ITEMS[id][2])))),
-    ...part('Synergies', [...ST.sets.map(k => row('x_' + SETS[k][1][0], SETS[k][0], both(say(SETS[k][2]), SETS[k][3]))), ...close.map(k => row('x_' + lacking(k)[0], `${SETS[k][0]} ${owned(k)} of ${goal(k)}`, `${both(say(SETS[k][2]), SETS[k][3])}. Needs ${needs(k)}`))]),
-    ...part('Fused minds', G.fus.filter(f => !SPELLS[FUSIONS[f][1]]).map(f => row(partPic(FUSIONS[f][1]), FUSIONS[f][0], FUSIONS[f][5]))),
-    ...part('Passives', [...Object.keys(G.pas).map(id => row('x_' + id, `${PASSIVES[id][0]} ${G.pas[id]}`, say(PASSIVES[id][2]))), ...G.knk.map(id => row('x_' + id, KNACKS[id][0], say(KNACKS[id][1])))]),
-    ...part(`Fusions, ${left}`, plans));
+  for (const b of document.querySelectorAll('#parts button')) b.setAttribute('aria-selected', b.dataset.part === part);
+  $('build').replaceChildren(...BUILD[part]());
 }
 $('fuse').onclick = () => { G.passed = []; nextOffer(); };
 function finish(how) {
-  const secs = Math.floor(G.t), best = Math.max(secs, +store.get('moth-best') || 0);
-  store.set('moth-best', best);
+  const secs = Math.floor(G.t), best = Math.max(secs, +store.get(bestKey(G.easiest)) || 0);
+  store.set(bestKey(G.easiest), best);
   const earned = Math.floor((G.cells + G.kills / 20) * (rule('spacetime') ? 1.24 : 1)) - G.paid;
   G.paid += earned; meta.cells += earned; saveMeta();
   $('verdict').textContent = how === 'won' ? 'You survived the night' : 'You fell';
-  $('score').textContent = `You lasted ${mmss(secs)}, reached level ${G.lvl} and defeated ${G.kills} enemies. You brought back ${earned} cells. Best night: ${mmss(best)}.`;
+  $('score').textContent = dress(`You lasted ${mmss(secs)}, reached level ${G.lvl} and defeated ${G.kills} enemies. You brought back ${earned} cells. Best night on ${HARD[G.easiest].name}: ${mmss(best)}.`);
   $('onward').hidden = how !== 'won';
   setState(how);
   beep(how === 'won' ? 500 : 300, how === 'won' ? 1100 : 60, .7, .08);
@@ -1007,29 +1082,63 @@ function setState(s) { state = s; document.body.dataset.s = s; stick = null; acc
 /* ---------- preparing for the night ---------- */
 let tab = 'class', back = 'title';
 function spend(cost, done) { if (meta.cells < cost) return; meta.cells -= cost; done(); saveMeta(); showPrep(); }
-function prepRow({ art, name, side, text, chosen, choose, cost, buy, verb }) {
+function prepRow({ art, name, side, item, text, chosen, choose, cost, buy, verb }) {
   const r = el('li'), d = el('div'), h = el('b', name), acts = el('div', undefined, 'acts');
+  if (item) ranked(h, item);
   if (side) h.append(el('small', side));
   d.append(h, el('span', text));
   if (choose) { const b = el('button', chosen ? 'Chosen' : 'Choose'); b.setAttribute('aria-pressed', !!chosen); b.onclick = () => { choose(); saveMeta(); showPrep(); }; acts.append(b); }
   if (buy) { const b = el('button', `${verb}, ${cost} cells`, 'buy'); b.disabled = meta.cells < cost; b.onclick = () => spend(cost, buy); acts.append(b); }
-  d.append(acts); r.append(pic(art, art[0] === 'i' ? '#ffffff' : undefined), d);
+  d.append(acts); r.append(pic(art, art[0] === 'i' ? spellInk(art) : undefined), d);
   if (chosen) r.className = 'chosen';
   return r;
 }
 const ultsOf = test => { const list = Object.keys(ULTS).filter(f => test(ULTS[f])); return list.length ? `. Ultimate with first item ${ITEMS[ULTS[list[0]][2]][1]}: ${list.map(f => `${ULTS[f][0]} from ${FUSIONS[f][0]}`).join(', ')}` : ''; };
 const PREP = {
   class: () => Object.entries(CLASSES).map(([id, [name, art, levels]]) => { const l = classLevel(id); return prepRow({ art, name, side: `Level ${l}`, text: both(levels.slice(0, l).map(m => say(m)).join('. '), l < 5 ? `Next: ${say(levels[l])}${l === 4 ? ', for every class' : ''}` : '') + ultsOf(u => u[1] === id), chosen: meta.cls === id, choose: () => { meta.cls = id; }, ...(l < 5 && { verb: 'Level up', cost: CLASS_COST[l], buy: () => { meta.lv[id] = l + 1; } }) }); }),
-  item: () => Object.entries(STARTERS).map(([id, m]) => { const own = meta.items.includes(id); return prepRow({ art: 'x_' + id, name: ITEMS[id][1], text: both(say(ITEMS[id][2]), own ? '' : `Unlocking adds ${say(m)} for good`) + ultsOf(u => u[2] === id && !u[1]), chosen: meta.item === id, ...(own ? { choose: () => { meta.item = id; } } : { verb: 'Unlock', cost: STARTER_COST, buy: () => { meta.items.push(id); } }) }); }),
+  item: () => Object.entries(STARTERS).map(([id, m]) => { const own = meta.items.includes(id); return prepRow({ art: 'x_' + id, item: id, name: ITEMS[id][1], text: both(say(ITEMS[id][2]), own ? '' : `Unlocking adds ${say(m)} for good`) + ultsOf(u => u[2] === id && !u[1]), chosen: meta.item === id, ...(own ? { choose: () => { meta.item = id; } } : { verb: 'Unlock', cost: STARTER_COST, buy: () => { meta.items.push(id); } }) }); }),
   synergy: () => Object.values(SETS).map(([name, ids, m, note]) => prepRow({ art: 'x_' + ids[0], name, side: `${ids.length} items`, text: `${both(say(m), note)}. Needs ${ids.map(i => ITEMS[i][1]).join(', ')}` })),
   research: () => Object.entries(RESEARCH).map(([id, [name, art, max, m]]) => { const l = meta.res[id] || 0, at = n => say(Object.fromEntries(Object.entries(m).map(([k, v]) => [k, Array.isArray(v) ? v[n - 1] : v * n]))); return prepRow({ art, name, side: `${l} of ${max}`, text: l < max ? `${l ? `${at(l)}. ` : ''}Next: ${at(l + 1)}` : at(l), ...(l < max && { verb: 'Research', cost: researchCost(l), buy: () => { meta.res[id] = l + 1; } }) }); }),
 };
 function showPrep() {
-  $('wallet').textContent = `${meta.cells} cells`;
+  $('wallet').textContent = dress(`${meta.cells} cells`);
   for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-selected', b.dataset.tab === tab);
   $('shelf').replaceChildren(...PREP[tab]());
   if (state !== 'prep') { back = state; setState('prep'); }
 }
+
+/* ---------- settings ---------- */
+let from = 'title';
+const onTitle = () => state === 'title' || state === 'settings' && from === 'title';
+const saveOpts = () => store.set('moth-settings', JSON.stringify(opts));
+function applyOpts() {
+  document.body.style.setProperty('--dim', opts.pad);
+  const best = +store.get(bestKey(opts.hard)) || 0;
+  $('note').textContent = `${HARD[opts.hard].name} night${best ? `, best ${mmss(best)}` : ''}`;
+}
+function applyLook(id) {
+  useTheme(id, theirs); showNames(); chipKey = '';
+  for (const [k, art, tint] of [['mana', 'mana1', '#7fbcff'], ['cells', 'cell1', '#1fe0b0']]) { if ($(k).previousElementSibling?.tagName === 'CANVAS') $(k).previousElementSibling.remove(); $(k).before(pic(art, tint)); }
+}
+function swatch(id) {
+  const c = el('canvas'), g = c.getContext('2d'), t = THEMES[id], { hero, herd } = themeArt(id);
+  c.width = 260; c.height = 150; g.scale(2, 2);
+  g.fillStyle = t.tint; g.fillRect(0, 0, 130, 75);
+  const place = (img, x, y) => g.drawImage(img, x - img.w / 2, y - img.h / 2, img.w, img.h);
+  place(herd.moth[0].ink, 24, 24); place(herd.beetle[0].ink, 100, 42); place(herd.spider[0].ink, 28, 56); place(hero, 63, 38);
+  return c;
+}
+function showSettings() {
+  const choice = (chosen, act, ...inside) => { const b = el('button'); b.setAttribute('aria-pressed', chosen); b.append(...inside); b.onclick = () => { act(); saveOpts(); applyOpts(); showSettings(); }; return b; };
+  $('looks').replaceChildren(...Object.keys(THEMES).map(id => choice(opts.look === id, () => { opts.look = id; applyLook(id); }, swatch(id), el('span', THEMES[id].name))));
+  $('hards').replaceChildren(...HARD.map((h, i) => choice(opts.hard === i, () => { opts.hard = i; }, h.name)));
+  for (const k of ['spells', 'pad']) { $('o-' + k).value = Math.round(opts[k] * 100); $('v-' + k).textContent = pct(opts[k]); }
+  if (state !== 'settings') { from = state; setState('settings'); }
+}
+function closeSettings() { if (from === 'pause') showBuild(); setState(from); }
+for (const k of ['spells', 'pad']) $('o-' + k).oninput = e => { opts[k] = e.target.value / 100; $('v-' + k).textContent = pct(opts[k]); saveOpts(); applyOpts(); };
+$('settings').onclick = $('settings2').onclick = showSettings;
+$('closeSettings').onclick = closeSettings;
 
 /* ---------- sound ---------- */
 let audio, muted = store.get('moth-muted') === '1', lastBeep = 0;
@@ -1059,28 +1168,39 @@ function resize() {
 const put = (img, x, y, sx = 1, sy = sx) => cx.drawImage(img, x - img.w * sx / 2, y - img.h * sy / 2, img.w * sx, img.h * sy);
 function spin(img, x, y, a, sx = 1, sy = 1) { cx.save(); cx.translate(x, y); cx.rotate(a); cx.scale(sx, sy); put(img, 0, 0); cx.restore(); }
 const ringOf = (x, y, r, c, w) => { cx.strokeStyle = c; cx.lineWidth = w; cx.beginPath(); cx.arc(x, y, Math.max(0, r), 0, TAU); cx.stroke(); };
-const TINT = { bolt: '#6fc6ff', fire: '#ff6a1e', shock: '#7fb8ff', energy: '#c8ff3c', flame: '#ff6a1e', wave: '#5ff0ea', spirit: '#8fdcf4', sat: '#ffe07a', ray: '#ffd97a', flash: '#ffeaa0', hail: '#9ae4ff', thunder: '#9fc4ff', meteor: '#ff7a12', nova: '#8fe6ff', cyclone: '#dfe8ea' };
+const TINT = { bolt: '#6fc6ff', fire: '#ff6a1e', shock: '#dce8ff', energy: '#c8ff3c', flame: '#ff6a1e', wave: '#5ff0ea', spirit: '#8fdcf4', sat: '#ffe07a', ray: '#ffd97a', flash: '#ffeaa0', hail: '#9ae4ff', thunder: '#e4ecff', meteor: '#ff7a12', nova: '#8fe6ff', cyclone: '#dfe8ea' };
 const TRAIL = { spark: [46, .7], shot: [64, .55], pot: [58, 1.5], pollen: [44, .8] };
-const tint = id => P[id]?.hue || TINT[id] || '#ffffff';
-const wash = (name, id) => dyes[name + tint(id)] ??= dyed(ART[name], tint(id));
+const tint = id => P[id]?.hue || (AIR[LOOK]?.tint || TINT)[id] || '#ffffff';
+const wash = (name, id) => dyes[LOOK + name + tint(id)] ??= dyed(ART[name], tint(id));
+const slice = id => LOOK === 'ink' ? wash('sickle', id) : dye('sickle', id);
 const lit = draw => { cx.globalCompositeOperation = 'lighter'; draw(); cx.globalCompositeOperation = 'source-over'; };
 const trace = path => { cx.beginPath(); for (let i = 0; i < path.length; i += 2) cx.lineTo(path[i], path[i + 1]); };
+function jagged(path) {
+  const out = [path[0], path[1]];
+  for (let i = 2; i < path.length; i += 2) {
+    const [x, y, u, v] = [path[i - 2], path[i - 1], path[i], path[i + 1]], n = Math.max(1, Math.round(Math.hypot(u - x, v - y) / 8));
+    for (let k = 1; k <= n; k++) { const off = k < n ? Math.sin(k * 91.7 + u * 3.1 + v * 1.7) * .32 : 0; out.push(x + (u - x) * k / n - (v - y) / n * off, y + (v - y) * k / n + (u - x) / n * off); }
+  }
+  return out;
+}
 function spark(path, id, q = 1) {
-  cx.lineJoin = cx.lineCap = 'round';
-  lit(() => { cx.strokeStyle = tint(id) + '48'; cx.lineWidth = 11 * q; trace(path); cx.stroke(); });
-  cx.strokeStyle = tint(id); cx.lineWidth = 4 * q; cx.stroke();
-  cx.lineWidth = 1.5 * q; cx.beginPath();
-  for (let i = 6; i < path.length - 4; i += 8) { const n = Math.sin(path[i] * 12.9 + path[i + 1]) * 9, m = Math.cos(path[i + 1] * 7.3) * 9; cx.moveTo(path[i], path[i + 1]); cx.lineTo(path[i] + n, path[i + 1] + m); cx.lineTo(path[i] + n * 1.3 + m * .7, path[i + 1] + m * 1.3 - n * .5); }
+  if (AIR[LOOK]) { trace(path); return cord(cx, tint(id), 2.6 * q); }
+  cx.lineJoin = cx.lineCap = 'round'; path = jagged(path);
+  lit(() => { cx.strokeStyle = tint(id) + '1c'; cx.lineWidth = 9 * q; trace(path); cx.stroke(); });
+  cx.strokeStyle = tint(id); cx.lineWidth = 2.6 * q; cx.stroke();
+  cx.lineWidth = q; cx.beginPath();
+  for (let i = 6; i < path.length - 4; i += 18) { const n = Math.sin(path[i] * 12.9 + path[i + 1]) * 13, m = Math.cos(path[i + 1] * 7.3) * 13; cx.moveTo(path[i], path[i + 1]); cx.lineTo(path[i] + n, path[i + 1] + m); cx.lineTo(path[i] + n * 1.3 + m * .7, path[i + 1] + m * 1.3 - n * .5); }
   cx.stroke();
-  cx.strokeStyle = '#ffffff'; cx.lineWidth = 1.8 * q; trace(path); cx.stroke();
+  cx.strokeStyle = '#ffffff'; cx.lineWidth = 1.7 * q; trace(path); cx.stroke();
 }
 function beam(r) {
   const blade = r.look === 'blade', k = blade ? Math.min(1, r.t / r.life * 1.6) : Math.min(1, r.t / r.life * 2.5) * (1 + Math.sin(G.t * 50 + r.a) * .08);
   cx.save(); cx.translate(r.x, r.y); cx.rotate(r.a);
   const lens = w => { cx.beginPath(); if (blade) { cx.moveTo(0, 0); cx.quadraticCurveTo(r.len * .6, -w * 1.5, r.len, 0); cx.quadraticCurveTo(r.len * .6, w * .5, 0, 0); } else { cx.moveTo(0, 0); cx.lineTo(16, -w / 2); cx.lineTo(r.len, -w / 2); cx.lineTo(r.len, w / 2); cx.lineTo(16, w / 2); } cx.closePath(); cx.fill(); };
+  if (AIR[LOOK]) { paintBeam(cx, tint(r.id), r.w * k, r.len, G.t, (w, shape) => { if (!shape) return lens(w); const p = new Path2D(); p.rect(0, -w / 2, r.len, w); return p; }); cx.restore(); return; }
   lit(() => { cx.fillStyle = tint(r.id) + '38'; lens(r.w * 3.4 * k); cx.fillStyle = tint(r.id) + '60'; lens(r.w * 2.2 * k); });
-  cx.fillStyle = tint(r.id); lens(r.w * 1.3 * k);
-  cx.fillStyle = '#ffffff'; lens(r.w * .7 * k);
+  cx.fillStyle = tint(r.id); lens(r.w * 1.1 * k);
+  cx.fillStyle = '#ffffff'; lens(r.w * .5 * k);
   if (!blade) lit(() => put(wash('mote', r.id), 0, 0, r.w * .34 * k));
   cx.restore();
 }
@@ -1094,13 +1214,23 @@ function drawGround() {
 }
 const zig = (x, y, n, w) => { cx.beginPath(); for (let j = 0; j <= n; j++) cx.lineTo(x + (j < n ? Math.sin(j * 127.1 + Math.round(x) * 3.7) * w : 0), y - (n - j) * 34); };
 function crackle(x, y, r, T, seed = 0) {
-  const hue = P.zone.hue || '#6fb8ff', beat = Math.floor(T * (calm ? 3 : 12)), R = seeded(beat * 31 + seed);
-  const bolt = (list, w) => { for (const [c, k] of [[hue + '70', w * 3.2], [hue, w * 1.5], ['#ffffff', w * .6]]) { cx.strokeStyle = c; cx.lineWidth = k; cx.beginPath(); for (const p of list) cx.lineTo(...p); cx.stroke(); } };
+  const hue = P.zone.hue || AIR[LOOK]?.tint.zone || '#f4f4f0', beat = Math.floor(T * (calm ? 3 : 12)), R = seeded(beat * 31 + seed);
+  const bolt = (list, w) => { cx.beginPath(); for (const p of list) cx.lineTo(...p); cord(cx, hue, w); };
   const at = (a, d) => [x + Math.cos(a) * d, y + Math.sin(a) * d];
+  cx.lineJoin = 'round';
+  if (!AIR[LOOK]) {
+    cx.lineCap = 'butt';
+    for (const [w, dash, wild] of [[1.7, [9, 2, 3, 3], .1], [.9, [2, 4, 6, 5], .2]]) {
+      cx.strokeStyle = hue; cx.lineWidth = w; cx.setLineDash(dash); cx.lineDashOffset = beat * 5; cx.beginPath();
+      for (let i = 0, n = Math.round(r * .9); i < n; i++) cx.lineTo(...at(i / n * TAU, r * (1 - wild / 2 + R() * wild)));
+      cx.closePath(); cx.stroke();
+    }
+    cx.setLineDash([]); cx.lineCap = 'round';
+    return;
+  }
   const f = cx.createRadialGradient(x, y, r * .3, x, y, r);
   f.addColorStop(0, hue + '00'); f.addColorStop(1, hue + '38');
   dot(cx, f, x, y, r);
-  cx.lineJoin = 'round';
   const steps = Math.max(30, Math.min(64, Math.round(r / 3.5))), edge = Array.from({ length: steps }, (_, i) => at(i / steps * TAU, r * (.93 + R() * .1)));
   bolt([...edge, edge[0]], 1.5);
   for (let k = 0; k < 5; k++) {
@@ -1115,7 +1245,7 @@ function drawPad(k) {
   const dx = stick ? (stick.x - stick.ox) * k : 0, dy = stick ? (stick.y - stick.oy) * k : 0, m = Math.max(1, Math.hypot(dx, dy) / R);
   cx.save();
   cx.setTransform(S, 0, 0, S, 0, 0);
-  cx.globalAlpha = stick ? 1 : .6;
+  cx.globalAlpha = stick ? Math.min(1, opts.pad * 1.7) : opts.pad;
   dot(cx, '#00000048', ox, oy, R);
   cx.strokeStyle = '#ffffff70'; cx.lineWidth = 2; cx.beginPath(); cx.arc(ox, oy, R, 0, TAU); cx.stroke();
   for (let q = 0; q < 4; q++) { cx.save(); cx.translate(ox, oy); cx.rotate(q * TAU / 4); cx.translate(R - 10 * k, 0); cx.scale(k, k); fill(cx, '#ffffffb0', 'M5 0L-4-6L-4 6z'); cx.restore(); }
@@ -1123,96 +1253,134 @@ function drawPad(k) {
   cx.restore();
 }
 function drawFoe(e, T) {
-  const herd = HERD[e.kind], F = e.stop > 0 ? 0 : T, beat = Math.sin(F * 8 + e.p * 5) * .07, look = herd[Math.floor(Math.abs(e.p) * 7) % herd.length][e.flash > 0 ? 'hit' : e.ice ? 'ice' : 'ink'];
+  const herd = HERD[e.kind], F = e.stop > 0 ? 0 : T, beat = Math.sin(F * 8 + e.p * 5) * .07, look = (e.big > 1.6 && herd.big || herd[Math.floor(Math.abs(e.p) * 7) % herd.length])[e.flash > 0 ? 'hit' : e.ice ? 'ice' : 'ink'];
   dot(cx, '#00000038', e.x, e.y + look.w * .4 * e.big, e.r * .85, 4 * e.big);
   if (e.elite || e.boss) dot(cx, e.boss ? '#ff1a0a40' : '#ffffff26', e.x, e.y, e.r * 1.9);
-  put(look, e.x, e.y, (1 + beat) * e.big, (1 - beat) * e.big);
+  if (e.warn > 0) {
+    const act = ATTACKS[e.kind], left = e.warn / act.warn;
+    if (act.aim) { cx.strokeStyle = '#ff2a1a80'; cx.lineWidth = e.kind === 'beetle' ? e.r * 1.6 : 6; cx.lineCap = 'butt'; cx.beginPath(); cx.moveTo(e.x, e.y); cx.lineTo(e.x + Math.cos(e.dir) * 340 * (1 - left), e.y + Math.sin(e.dir) * 340 * (1 - left)); cx.stroke(); }
+    ringOf(e.x, e.y, e.r * (1.1 + left), '#ff2a1a', 4);
+  }
+  put(look, e.x, e.y, (1 + beat) * e.big * (THEME.turn?.includes(e.kind) && e.x > G.x ? -1 : 1), (1 - beat) * e.big);
   if ((e.elite || e.boss) && e.max) { const w = e.r * 2; cx.fillStyle = '#000000'; cx.fillRect(e.x - w / 2, e.y - e.r * 1.5 - 4, w, 5); cx.fillStyle = '#ff2a1a'; cx.fillRect(e.x - w / 2 + 1, e.y - e.r * 1.5 - 3, (w - 2) * Math.max(0, e.hp / e.max), 3); }
 }
+let veil = 1;
+const fade = v => { cx.globalAlpha = veil = v; };
+function edgeMark(m, color) {
+  const dx = m.x - G.x, dy = m.y - G.y, k = Math.min((W / 2 - 24) / Math.abs(dx || 1), (H / 2 - 90) / Math.abs(dy || 1));
+  if (k < 1) { cx.save(); cx.translate(G.x + dx * k, G.y + dy * k); cx.rotate(Math.atan2(dy, dx)); fill(cx, color, 'M12 0L-7-9L-3 0L-7 9z'); cx.restore(); }
+}
+const heroView = () => Math.abs(Math.cos(G.ang)) > .5 ? 'side' : Math.sin(G.ang) < 0 ? 'back' : 'front';
+let scene;
+function drawScene(T) {
+  const top = $('play').getBoundingClientRect().top, floor = Math.round(top ? Math.min(.6, top / innerHeight - .025) * H : scene?.floor ?? H * .6);
+  if (scene?.w !== W || scene.h !== H || scene.floor !== floor) scene = THEME.scene(W, H, floor);
+  put(scene, W / 2, H / 2);
+  const crowd = Math.round(W / 26);
+  for (let i = 0; i < crowd; i++) {
+    const x = (i + .5) / crowd * W, off = Math.abs(x - W / 2), herd = HERD[i % 5 === 3 ? 'wasp' : 'moth'];
+    if (off > 58) put(herd[i % herd.length].ink, x, scene.hill(x) - 7 + i * 7 % 9 + (calm ? 0 : Math.sin(T * 2 + i) * 1.5), .8 + i * 3 % 5 * .14);
+  }
+  put(ART.views.side, W / 2, scene.hill(W / 2) - 27, 1.6);
+}
 function draw(now) {
-  const T = state === 'title' ? now / 1000 : G.t, jolt = calm ? 0 : G.shake * 18, play = state === 'play';
+  veil = 1;
+  const T = onTitle() ? now / 1000 : G.t, jolt = calm ? 0 : G.shake * 18, play = state === 'play';
   cx.setTransform(S, 0, 0, S, 0, 0);
-  cx.globalAlpha = 1; cx.fillStyle = '#000000'; cx.fillRect(0, 0, W, H);
+  cx.globalAlpha = veil; cx.fillStyle = '#000000'; cx.fillRect(0, 0, W, H);
+  if (onTitle() && THEME.scene) return drawScene(T);
   cx.translate(W / 2 - G.x + rand(-jolt, jolt), H / 2 - G.y + rand(-jolt, jolt));
   drawGround();
   put(ART.halo, G.x, G.y + 4, 1.15 + Math.sin(T * 5) * .02);
 
-  if (rule('excal') && state !== 'title') ringOf(G.x, G.y, auraSize(), '#fff2a8a0', 2);
+  fade(opts.spells);
+  if (rule('excal') && !onTitle()) ringOf(G.x, G.y, auraSize(), '#fff2a8a0', 2);
   if (ringOn()) spin(dye('sigil', 'circle'), G.x, G.y, T * .25, .62 + Math.sin(T * 3) * .015, .62 + Math.sin(T * 3) * .015);
   if (on('zone') && fused('calibrate')) hums().forEach(([x, y, r], k) => crackle(x, y, r, T, k * 7));
   else if (on('zone') && !(fused('destroyer') && G.t % 10 > 3)) crackle(G.x, G.y, 62 * stats('zone').z, T);
   for (const z of G.zones) {
-    cx.globalAlpha = Math.min(1, z.t * 1.5) * .85;
+    cx.globalAlpha = veil * Math.min(1, z.t * 1.5) * .85;
     if (z.look === 'dust') { spin(dye('dust', z.id), z.x, z.y, T * 9, z.r / 36, z.r / 36); spin(dye('dust', z.id), z.x, z.y - z.r * .12, T * 14 + 1, z.r / 58, z.r / 58); }
     else put(dye('pool', z.id), z.x, z.y, z.r / 36 * (1 + Math.sin(T * 9 + z.x) * .04), z.r / 36 * .85);
   }
-  cx.globalAlpha = 1;
+  cx.globalAlpha = veil;
+  fade(1);
   for (const m of G.drops) put(ART[m.k === 'mana' || m.k === 'cell' ? m.k + m.v : m.k], m.x, m.y + Math.sin(T * 4 + m.x) * 2, m.k in { ward: 1, frenzy: 1, greed: 1, cleanse: 1, curse: 1 } ? 1.1 + Math.sin(T * 5) * .12 : 1);
+  fade(opts.spells);
   for (const b of G.booms) if (b.wait > 0 && (b.look === 'star' || b.look === 'hail')) {
     dot(cx, '#00000040', b.x, b.y, b.r * .8, b.r * .5);
     const h = b.wait * 520; if (b.look === 'star') { const z = b.r / 22, x = b.x + h * .35, y = b.y - h; lit(() => spin(wash('streak', b.id), x + z * 11, y - z * 32, 1.906, z * .95, z * 1.9)); spin(dye('star', b.id), x, y, T * 6, z * .8, z * .8); }
     else { const z = Math.max(.7, b.r / 28); lit(() => spin(wash('streak', b.id), b.x, b.y - h - 24 * z, TAU / 4, z * .7, z * .6)); put(dye('hailstone', b.id), b.x, b.y - h, z); }
   }
+  fade(1);
   for (const e of G.foes) if (Math.abs(e.x - G.x) < W / 2 + 70 && Math.abs(e.y - G.y) < H / 2 + 70) drawFoe(e, T);
 
-  if (br('bolt', 'twins')) { cx.globalAlpha = .5; for (const [x, y] of twins()) put(ART.keeper, x, y, .7); }
+  if (br('bolt', 'twins')) { cx.globalAlpha = veil * .5; for (const [x, y] of twins()) put(ART.keeper, x, y, .7); }
   cx.globalAlpha = G.cl > 0 ? .4 : play && G.hurt > 0 && Math.floor(G.hurt * 16) % 2 ? .45 : 1;
   dot(cx, '#00000040', G.x, G.y + 21, 11, 3.5);
-  spin(ART.keeper, G.x, G.y + Math.abs(Math.sin(G.walk)) * -3 + Math.sin(T * 2.4) * .8, Math.sin(G.walk) * .07, G.face);
-  cx.globalAlpha = .6;
+  const bob = G.y + Math.abs(Math.sin(G.walk)) * -3 + Math.sin(T * 2.4) * .8, view = heroView();
+  if (ART.views) spin(ART.views[view], G.x, bob, Math.sin(G.walk) * .07 + (view === 'side' && (G.dx || G.dy) ? G.face * .08 : 0), view === 'side' ? G.face : 1);
+  else spin(ART.keeper, G.x, bob, G.ang + TAU / 4);
+  cx.globalAlpha = veil * .6;
   for (const b of G.booms) if (b.ghost && b.wait < .35) put(ART.keeper, b.x, b.y);
-  cx.globalAlpha = 1;
+  cx.globalAlpha = veil;
+  fade(opts.spells);
   if (G.ward > 0) ringOf(G.x, G.y, 34, '#ffffffc0', 2);
-  for (let k = 0; k < G.sh; k++) ringOf(G.x, G.y, 28 + k * 4, (P.shield.hue || '#8fe6ff') + 'c0', 1.6);
-  if (state !== 'title') {
+  for (let k = 0; k < G.sh; k++) if (AIR[LOOK]) { cx.beginPath(); cx.arc(G.x, G.y, 28 + k * 6, T * .6, T * .6 + TAU); cord(cx, tint('shield'), 1.3); } else ringOf(G.x, G.y, 28 + k * 4, (P.shield.hue || '#8fe6ff') + 'c0', 1.6);
+  fade(1);
+  if (!onTitle()) {
     const bar = (y, h, part, c) => { cx.fillStyle = c; cx.fillRect(G.x - 15, y, 30 * Math.max(0, Math.min(1, part)), h); };
     bar(G.y + 28, 4, 1, '#000000'); bar(G.y + 28, 4, G.hp / ST.max, G.hp < ST.max * .35 ? '#ff2a1a' : '#38c91e'); if (G.extra > 0) bar(G.y + 33, 3, G.extra / ST.max, '#8fe6ff');
   }
+  fade(opts.spells);
   if (on('spirit')) for (const [x, y] of flies()) put(dye('flies', 'spirit'), x, y, .8);
-  if (on('sat')) for (const [x, y, r, , cold] of moons()) { const d = Math.hypot(x - G.x, y - G.y), a0 = Math.atan2(y - G.y, x - G.x); lit(() => { for (let k = 1; k < 5; k++) { cx.globalAlpha = .3 - k * .055; put(wash('mote', 'sat'), G.x + Math.cos(a0 - k * .11) * d, G.y + Math.sin(a0 - k * .11) * d, r / 6 * (1 - k * .13)); } cx.globalAlpha = 1; }); if (fused('soul')) spin(dye('shot', 'sat'), x, y, Math.atan2(y - G.y, x - G.x) + 1.2, r / 7, r / 5); else put(dye('paper', 'sat'), x, y, r / 14); if (cold) dot(cx, '#8fe6ff60', x, y, r); }
+  if (on('sat')) for (const [x, y, r, , cold] of moons()) { const d = Math.hypot(x - G.x, y - G.y), a0 = Math.atan2(y - G.y, x - G.x); lit(() => { for (let k = 1; k < 5; k++) { cx.globalAlpha = veil * .3 - k * .055; put(wash('mote', 'sat'), G.x + Math.cos(a0 - k * .11) * d, G.y + Math.sin(a0 - k * .11) * d, r / 6 * (1 - k * .13)); } cx.globalAlpha = veil; }); if (fused('soul')) spin(dye('shot', 'sat'), x, y, Math.atan2(y - G.y, x - G.x) + 1.2, r / 7, r / 5); else put(dye('paper', 'sat'), x, y, r / 14); if (cold) dot(cx, '#8fe6ff60', x, y, r); }
 
   for (const s of G.shots) {
     if (Math.abs(s.x - G.x) > W / 2 + 90 || Math.abs(s.y - G.y) > H / 2 + 90) continue;
     if (s.jag) spark(s.jag, s.id);
-    else if (s.wide) { const z = s.wide / 42; lit(() => { cx.globalAlpha = .35; spin(wash('sickle', s.id), s.x - Math.cos(s.a) * 30, s.y - Math.sin(s.a) * 30, s.a, 1.5, z * .9); cx.globalAlpha = 1; }); if (!s.only) spin(wash('sickle', s.id), s.x, s.y, s.a, 1.2, z); if (s.core) spin(ART.sickle, s.x + 5, s.y, s.a, 1.2, z * Math.max(.25, s.core)); }
+    else if (s.wide) { const z = s.wide / 42; lit(() => { cx.globalAlpha = veil * .35; spin(slice(s.id), s.x - Math.cos(s.a) * 30, s.y - Math.sin(s.a) * 30, s.a, 1.5, z * .9); cx.globalAlpha = veil; }); if (!s.only) spin(slice(s.id), s.x, s.y, s.a, 1.2, z); if (s.core) spin(slice(s.id), s.x + 5, s.y, s.a, 1.2, z * Math.max(.25, s.core)); }
     else {
       const tail = G.shots.length < 220 && TRAIL[s.img], z = s.z || 1;
       if (tail) { const a = Math.atan2(s.vy, s.vx), long = tail[0] * z / 80; lit(() => spin(wash('streak', s.id), s.x - Math.cos(a) * 34 * long, s.y - Math.sin(a) * 34 * long, a, long, tail[1] * z)); }
-      if (s.img === 'puff') cx.globalAlpha = Math.min(1, s.t * 3); spin(dye(s.img, s.id), s.x, s.y, s.img === 'spark' ? T * 14 : s.spin ? T * s.spin : s.fol ? 0 : s.a, s.z || 1, s.z || 1); cx.globalAlpha = 1; }
+      if (s.img === 'puff') cx.globalAlpha = veil * Math.min(1, s.t * 3); spin(dye(s.img, s.id), s.x, s.y, s.img === 'spark' ? T * 14 : s.spin ? T * s.spin : s.fol ? 0 : s.a, (s.z || 1) * (s.thin || 1), s.z || 1); cx.globalAlpha = veil; }
   }
   cx.lineCap = 'round';
   for (const r of G.rays) {
     beam(r);
   }
 
+  fade(1);
+  for (const s of G.thorns) put(ART.thorn, s.x, s.y, 1 + Math.sin(T * 9 + s.x) * .06);
+
   const dawn = G.won ? 0 : Math.max(0, (G.t - RUN + 45) / 45);
   cx.save(); cx.setTransform(S, 0, 0, S, 0, 0);
   cx.globalAlpha = 1 - dawn * .9; cx.drawImage(dark, 0, 0, W, H);
-  if (dawn) { cx.globalAlpha = dawn * .22; cx.fillStyle = '#ffe2b0'; cx.fillRect(0, 0, W, H); }
-  if (G.frenzy > 0) { cx.globalAlpha = .14; cx.fillStyle = '#ff1a0a'; cx.fillRect(0, 0, W, H); }
-  if (G.white > 0) { cx.globalAlpha = Math.min(.55, G.white * (calm ? .4 : 1.1)); cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, W, H); }
+  if (dawn) { cx.globalAlpha = veil * dawn * .22; cx.fillStyle = '#ffe2b0'; cx.fillRect(0, 0, W, H); }
+  if (G.frenzy > 0) { cx.globalAlpha = veil * .14; cx.fillStyle = '#ff1a0a'; cx.fillRect(0, 0, W, H); }
+  if (G.white > 0) { cx.globalAlpha = veil * Math.min(.55, G.white * (calm ? .4 : 1.1)); cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, W, H); }
   cx.restore();
 
   cx.textAlign = 'center';
   for (const f of G.fx) {
     const q = f.t / f.life;
-    cx.globalAlpha = Math.min(1, q * 1.6);
-    if (f.k === 'num') { cx.font = `${f.c ? 19 : 14}px Macondo,Georgia,serif`; cx.lineWidth = 3; cx.strokeStyle = '#000000b0'; cx.fillStyle = f.c ? '#ffd21e' : '#ffffff'; cx.strokeText(f.n, f.x, f.y - (1 - q) * 16); cx.fillText(f.n, f.x, f.y - (1 - q) * 16); }
+    veil = f.k === 'num' || f.k === 'dust' ? 1 : opts.spells;
+    cx.globalAlpha = veil * Math.min(1, q * 1.6);
+    if (f.k === 'num') { cx.font = `${f.c ? 19 : 14}px ${THEME.font}`; cx.lineWidth = 3; cx.strokeStyle = '#000000b0'; cx.fillStyle = f.c ? '#ffd21e' : '#ffffff'; cx.strokeText(f.n, f.x, f.y - (1 - q) * 16); cx.fillText(f.n, f.x, f.y - (1 - q) * 16); }
     else if (f.k === 'dust') { cx.strokeStyle = '#ffffff'; cx.lineWidth = 1.6; cx.beginPath(); cx.moveTo(f.x, f.y); cx.lineTo(f.x - f.vx * .11, f.y - f.vy * .11); cx.stroke(); }
     else if (f.k === 'arc') spark(f.path, f.id, q);
-    else if (f.k === 'slash') { cx.globalAlpha = Math.min(1, q * 1.5); const z = f.r / 40; spin(wash('sickle', f.id), f.x, f.y, f.a + (1 - q) * 1.1, z, z * 1.15); }
+    else if (f.k === 'slash') { cx.globalAlpha = veil * Math.min(1, q * 1.5); const z = f.r / 40; spin(slice(f.id), f.x, f.y, f.a + (1 - q) * 1.1, z, z * 1.15); }
     else {
       const [name, part] = LOOKS[f.k], img = f.id ? dye(name, f.id) : ART[name], k = f.r * (1 - q * q * .5) / (img.w * part);
-      cx.globalAlpha = Math.min(1, q * 1.2);
+      cx.globalAlpha = veil * Math.min(1, q * 1.2);
       if (name === 'blast') { spin(img, f.x, f.y, f.x, k, k); if (!calm) lit(() => ringOf(f.x, f.y, f.r * (1.15 - q * q * .8), tint(f.id) + '90', 5 * q)); } else put(img, f.x, f.y, k);
-      if (f.k === 'bolt') { lit(() => { zig(f.x, f.y, 14, 13); cx.strokeStyle = tint(f.id) + '50'; cx.lineWidth = 20 * q; cx.stroke(); }); cx.strokeStyle = tint(f.id); cx.lineWidth = 7 * q; cx.stroke(); cx.strokeStyle = '#ffffff'; cx.lineWidth = 3; cx.stroke(); ringOf(f.x, f.y, f.r * (1.1 - q * .6), tint(f.id), 2.5 * q); }
+      if (f.k === 'bolt' && AIR[LOOK]) { zig(f.x, f.y, 14, 13); cord(cx, tint(f.id), 1.5 + 3.5 * q); }
+      else if (f.k === 'bolt') spark(Array.from({ length: 15 }, (_, j) => [f.x + (j < 14 ? Math.sin(j * 127.1 + Math.round(f.x) * 3.7) * 15 : 0), f.y - (14 - j) * 34]).flat(), f.id, .5 + q);
     }
   }
-  cx.globalAlpha = 1;
-  for (const m of G.drops) if (m.k in MARKS) {
-    const dx = m.x - G.x, dy = m.y - G.y, k = Math.min((W / 2 - 24) / Math.abs(dx || 1), (H / 2 - 90) / Math.abs(dy || 1));
-    if (k < 1) { cx.save(); cx.translate(G.x + dx * k, G.y + dy * k); cx.rotate(Math.atan2(dy, dx)); fill(cx, MARKS[m.k], 'M12 0L-7-9L-3 0L-7 9z'); cx.restore(); }
-  }
+  fade(1);
+  for (const e of G.foes) if (e.boss) edgeMark(e, '#ff2a1a');
+  for (const m of G.drops) if (m.k in MARKS) edgeMark(m, MARKS[m.k]);
   if (state === 'play' && (stick || coarse.matches)) drawPad(W / innerWidth);
 }
 const GEAR = ['potion', 'force', 'leaf', 'meat', 'holy', 'pandora', 'push', 'stop', 'spear', 'desp', 'bell', 'circuit', 'roster'];
@@ -1239,11 +1407,19 @@ function gauges() {
   }
   $('mana').textContent = Math.floor(G.purse); $('cells').textContent = Math.floor(G.cells);
 }
+function bossBar() {
+  const list = G.foes.filter(e => e.boss && e.hp > 0), sum = k => list.reduce((n, e) => n + e[k], 0);
+  $('boss').hidden = !list.length;
+  if (!list.length) return;
+  $('bossName').textContent = [...new Set(list.map(e => THEME.bosses[e.kind]))].join(' and ');
+  $('bossHp').style.width = sum('hp') / sum('max') * 100 + '%';
+}
 function hud() {
+  bossBar();
   if (state === 'play' || state === 'pick') gauges();
   $('clock').textContent = mmss(G.t);
   $('lvl').textContent = `Level ${G.lvl}${G.lvl >= topLevel() ? ' max' : ''}`;
-  $('notice').textContent = G.note && G.t < G.note.t ? G.note.text : '';
+  $('notice').textContent = G.note && G.t < G.note.t ? dress(G.note.text) : '';
   $('xp').firstElementChild.style.width = Math.min(100, G.xp / need(G.lvl) * 100) + '%';
 }
 
@@ -1300,7 +1476,8 @@ addEventListener('keydown', e => {
   keys[k] = true;
   if (k.startsWith('arrow') && state === 'play') e.preventDefault();
   if (state === 'pick' && '12345'.includes(k)) take(k - 1);
-  if (k === 'escape' || k === 'p') state === 'pause' ? setState('play') : pause();
+  if (k === 'escape' && state === 'settings') closeSettings();
+  else if (k === 'escape' || k === 'p') state === 'pause' ? setState('play') : pause();
 });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
@@ -1310,19 +1487,19 @@ $('play').onclick = $('again').onclick = begin;
 $('hold').onclick = pause;
 $('prepare').onclick = $('prepare2').onclick = showPrep;
 $('done').onclick = () => setState(back);
+for (const b of document.querySelectorAll('#parts button')) b.onclick = () => { part = b.dataset.part; showBuild(); $('pause').scrollTop = 0; };
 for (const b of document.querySelectorAll('#tabs button')) b.onclick = () => { tab = b.dataset.tab; showPrep(); $('prep').scrollTop = 0; };
 $('resume').onclick = $('onward').onclick = () => { wakeAudio(); G.pend.length ? nextOffer() : setState('play'); };
-const showNames = () => { for (const b of [$('names'), $('names2')]) { b.hidden = !canRename; b.textContent = theirs ? 'Use our own names' : 'Use Magic Survival names'; } };
-for (const id of ['names', 'names2']) $(id).onclick = () => { theirs = !theirs; store.set('moth-names', theirs ? '1' : '0'); useNames(theirs); showNames(); if (state === 'pause') showBuild(); };
+const showNames = () => { $('names').hidden = !canRename || LOOK !== 'ink'; $('names').textContent = theirs ? 'Use our own names' : 'Use Magic Survival names'; };
+$('names').onclick = () => { theirs = !theirs; store.set('moth-names', theirs ? '1' : '0'); applyLook(opts.look); };
 const showMute = () => { $('waves').style.display = muted ? 'none' : ''; };
 $('mute').onclick = () => { muted = !muted; store.set('moth-muted', muted ? '1' : '0'); showMute(); wakeAudio(); };
 
 function start(saved) {
-  $('mana').before(pic('mana1', '#7fbcff')); $('cells').before(pic('cell1', '#ffffff'));
   resize(); showMute(); showNames();
-  const best = +store.get('moth-best') || 0;
-  if (best) $('note').textContent = `Best night: ${mmss(best)}`;
-  if (saved?.v === 3 && saved.hp > 0 && saved.t > 0) { G = { ...fresh(), peak: saved.lvl, ...saved }; recalc(); if (G.offer) showOffer(); else { showBuild(); setState('pause'); } }
+  applyLook(opts.look); applyOpts();
+  if (saved?.v === 3) { saved.v = 4; saved.charges += OLD_FUSE_LEVELS.filter(l => l > saved.lvl).length; }
+  if (saved?.v === 4 && saved.hp > 0 && saved.t > 0) { G = { ...fresh(), peak: saved.lvl, ...saved }; recalc(); if (G.offer) showOffer(); else { showBuild(); setState('pause'); } }
   else {
     G = fresh(); recalc();
     const cast = ['moth', 'moth', 'dragon', 'moth', 'beetle', 'spider', 'wasp'];
@@ -1330,7 +1507,7 @@ function start(saved) {
   }
   requestAnimationFrame(t => { last = t; frame(t); });
 }
-window.moth = { get G() { return G; }, get ST() { return ST; }, get state() { return state; }, step, take, begin, recalc, stats, meta, showPrep, canFuse, card, rule, getItem, routes, stillOpen, made, showBuild, nextOffer };
+window.moth = { get G() { return G; }, get P() { return P; }, get ST() { return ST; }, get state() { return state; }, step, take, begin, recalc, stats, meta, showPrep, canFuse, card, rule, getItem, routes, stillOpen, made, showBuild, nextOffer, opts, showSettings, useTheme: applyLook, HARD, pic };
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => state === 'title' ? {} : G);
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
