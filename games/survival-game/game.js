@@ -1064,11 +1064,11 @@ const BUILD = {
     const close = Object.keys(SETS).filter(k => owned(k) && !made(k)).sort((a, b) => goal(a) - owned(a) - goal(b) + owned(b));
     const needs = k => { const l = lacking(k).map(i => ITEMS[i][1]), n = goal(k) - owned(k); return n < l.length ? `${n} of ${l.join(', ')}` : l.join(' and '); };
     const rows = [...group('Active', ST.sets.map(k => buildRow('x_' + SETS[k][1][0], SETS[k][0], both(say(SETS[k][2]), SETS[k][3])))),
-      ...group('Started', close.map(k => buildRow('x_' + lacking(k)[0], `${SETS[k][0]} ${owned(k)} of ${goal(k)}`, `${both(say(SETS[k][2]), SETS[k][3])}. Needs ${needs(k)}`)))];
+      ...group('Started', close.map(k => buildRow('x_' + lacking(k)[0], `${SETS[k][0]} ${owned(k)} of ${goal(k)}`, both(say(SETS[k][2]), SETS[k][3]), undefined, needs(k))))];
     return rows.length ? rows : [el('p', 'No synergies yet. Matching items start one.')];
   },
 };
-const buildRow = (art, name, text, item) => { const li = el('li'), d = el('div'), h = el('b', name); if (item) ranked(h, item); d.append(h, el('span', text)); li.append(pic(art), d); return li; };
+const buildRow = (art, name, text, item, need) => { const li = el('li'), d = el('div'), h = el('b', name); if (item) ranked(h, item); d.append(h, el('span', text)); if (need) d.append(el('span', `Needs ${need}`, 'need')); li.append(pic(art), d); return li; };
 const group = (title, rows) => { if (!rows.length) return []; const u = el('ul'); u.append(...rows); return title ? [el('h3', title), u] : [u]; };
 function showBuild() {
   $('fuse').hidden = !(G.charges && canFuse().length);
@@ -1082,7 +1082,7 @@ function finish(how) {
   const earned = Math.floor((G.cells + G.kills / 20) * (rule('spacetime') ? 1.24 : 1)) - G.paid;
   G.paid += earned; meta.cells += earned; saveMeta();
   $('verdict').textContent = how === 'won' ? 'You survived the night' : 'You fell';
-  $('score').textContent = dress(`You lasted ${mmss(secs)}, reached level ${G.lvl} and defeated ${G.kills} enemies. You brought back ${earned} cells. Best night on ${grade(G.easiest).name}: ${mmss(best)}.`);
+  $('score').textContent = dress(`Lasted ${mmss(secs)}, reached level ${G.lvl}\nDefeated ${G.kills} enemies\nBrought back ${earned} cells\nBest on ${grade(G.easiest).name}: ${mmss(best)}`);
   $('onward').hidden = how !== 'won';
   setState(how);
   beep(how === 'won' ? 500 : 300, how === 'won' ? 1100 : 60, .7, .08);
@@ -1092,22 +1092,24 @@ function setState(s) { state = s; document.body.dataset.s = s; stick = null; acc
 /* ---------- preparing for the night ---------- */
 let tab = 'class', back = 'title';
 function spend(cost, done) { if (meta.cells < cost) return; meta.cells -= cost; done(); saveMeta(); showPrep(); }
-function prepRow({ art, name, side, item, text, chosen, choose, cost, buy, verb }) {
+function prepRow({ art, name, side, item, text, need, more = [], chosen, choose, cost, buy, verb }) {
   const r = el('li'), d = el('div'), h = el('b', name), acts = el('div', undefined, 'acts');
   if (item) ranked(h, item);
   if (side) h.append(el('small', side));
   d.append(h, el('span', text));
+  if (need) more = [`Needs ${need}`, ...more];
+  for (const m of more) if (m) d.append(el('span', m, 'need'));
   if (choose) { const b = el('button', chosen ? 'Chosen' : 'Choose'); b.setAttribute('aria-pressed', !!chosen); b.onclick = () => { choose(); saveMeta(); showPrep(); }; acts.append(b); }
   if (buy) { const b = el('button', `${verb}, ${cost} cells`, 'buy'); b.disabled = meta.cells < cost; b.onclick = () => spend(cost, buy); acts.append(b); }
   d.append(acts); r.append(pic(art, art[0] === 'i' ? spellInk(art) : undefined), d);
   if (chosen) r.className = 'chosen';
   return r;
 }
-const ultsOf = test => { const list = Object.keys(ULTS).filter(f => test(ULTS[f])); return list.length ? `. Ultimate with first item ${ITEMS[ULTS[list[0]][2]][1]}: ${list.map(f => `${ULTS[f][0]} from ${FUSIONS[f][0]}`).join(', ')}` : ''; };
+const ultLine = test => { const list = Object.keys(ULTS).filter(f => test(ULTS[f])); return list.length ? `Ultimate with first item ${ITEMS[ULTS[list[0]][2]][1]}: ${list.map(f => `${ULTS[f][0]} from ${FUSIONS[f][0]}`).join(', ')}` : ''; };
 const PREP = {
-  class: () => Object.entries(CLASSES).map(([id, [name, art, levels]]) => { const l = classLevel(id); return prepRow({ art, name, side: `Level ${l}`, text: both(levels.slice(0, l).map(m => say(m)).join('. '), l < 5 ? `Next: ${say(levels[l])}${l === 4 ? ', for every class' : ''}` : '') + ultsOf(u => u[1] === id), chosen: meta.cls === id, choose: () => { meta.cls = id; }, ...(l < 5 && { verb: 'Level up', cost: CLASS_COST[l], buy: () => { meta.lv[id] = l + 1; } }) }); }),
-  item: () => Object.entries(STARTERS).map(([id, m]) => { const own = meta.items.includes(id); return prepRow({ art: 'x_' + id, item: id, name: ITEMS[id][1], text: both(say(ITEMS[id][2]), own ? '' : `Unlocking adds ${say(m)} for good`) + ultsOf(u => u[2] === id && !u[1]), chosen: meta.item === id, ...(own ? { choose: () => { meta.item = id; } } : { verb: 'Unlock', cost: STARTER_COST, buy: () => { meta.items.push(id); } }) }); }),
-  synergy: () => Object.values(SETS).map(([name, ids, m, note]) => prepRow({ art: 'x_' + ids[0], name, side: `${ids.length} items`, text: `${both(say(m), note)}. Needs ${ids.map(i => ITEMS[i][1]).join(', ')}` })),
+  class: () => Object.entries(CLASSES).map(([id, [name, art, levels]]) => { const l = classLevel(id); return prepRow({ art, name, side: `Level ${l}`, text: levels.slice(0, l).map(m => say(m)).join('\n'), more: [l < 5 && `Next: ${say(levels[l])}${l === 4 ? ', for every class' : ''}`, ultLine(u => u[1] === id)], chosen: meta.cls === id, choose: () => { meta.cls = id; }, ...(l < 5 && { verb: 'Level up', cost: CLASS_COST[l], buy: () => { meta.lv[id] = l + 1; } }) }); }),
+  item: () => Object.entries(STARTERS).map(([id, m]) => { const own = meta.items.includes(id); return prepRow({ art: 'x_' + id, item: id, name: ITEMS[id][1], text: say(ITEMS[id][2]), more: [!own && `Unlocking adds ${say(m)} for good`, ultLine(u => u[2] === id && !u[1])], chosen: meta.item === id, ...(own ? { choose: () => { meta.item = id; } } : { verb: 'Unlock', cost: STARTER_COST, buy: () => { meta.items.push(id); } }) }); }),
+  synergy: () => Object.values(SETS).map(([name, ids, m, note]) => prepRow({ art: 'x_' + ids[0], name, side: `${ids.length} items`, text: both(say(m), note), need: ids.map(i => ITEMS[i][1]).join(', ') })),
   research: () => Object.entries(RESEARCH).map(([id, [name, art, max, m]]) => { const l = meta.res[id] || 0, at = n => say(Object.fromEntries(Object.entries(m).map(([k, v]) => [k, Array.isArray(v) ? v[n - 1] : v * n]))); return prepRow({ art, name, side: `${l} of ${max}`, text: l < max ? `${l ? `${at(l)}. ` : ''}Next: ${at(l + 1)}` : at(l), ...(l < max && { verb: 'Research', cost: researchCost(l), buy: () => { meta.res[id] = l + 1; } }) }); }),
 };
 function showPrep() {
@@ -1528,6 +1530,8 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 addEventListener('resize', resize);
 $('play').onclick = $('again').onclick = begin;
+$('menu').onclick = () => { applyOpts(); setState('title'); };
+$('settings3').onclick = showSettings;
 $('hold').onclick = pause;
 $('prepare').onclick = $('prepare2').onclick = showPrep;
 $('done').onclick = () => setState(back);
