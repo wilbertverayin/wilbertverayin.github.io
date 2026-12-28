@@ -1163,13 +1163,17 @@ for (const [id, by] of [['harder', 1], ['easier', -1]]) $(id).onclick = () => { 
 
 /* ---------- install and download ---------- */
 const online = /^https?:$/.test(location.protocol);
+/* iOS has no install prompt: the Install button there explains Add to Home Screen instead. iPadOS reports itself as a Mac with touch. */
+const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+const installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
 let installer = null;
 if (online && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; $('install').hidden = false; });
 addEventListener('appinstalled', () => { installer = null; $('install').hidden = true; });
-$('install').onclick = async () => { if (!installer) return; installer.prompt(); await installer.userChoice; installer = null; $('install').hidden = true; };
+if (ios && online && !installed) $('install').hidden = false;
+$('install').onclick = async () => { if (ios) { $('iosHow').hidden = !$('iosHow').hidden; return; } if (!installer) return; installer.prompt(); await installer.userChoice; installer = null; $('install').hidden = true; };
 /* Builds one HTML file with every script inside it, so the game runs from a double click with no internet. */
-$('download').hidden = !online;
+$('download').hidden = !online || ios || installed;
 $('download').onclick = async () => {
   const b = $('download'), was = b.textContent;
   b.disabled = true; b.textContent = 'Packing...';
