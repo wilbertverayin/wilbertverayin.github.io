@@ -8,8 +8,11 @@
 <link rel="canonical" href="https://wilbertverayin.com/games/survival-game/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Survival">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Macondo&family=Lilita+One&family=Chakra+Petch:wght@600&family=Patrick+Hand&family=Almendra:wght@700&family=Chewy&family=Righteous&display=swap">
 <style>
@@ -144,6 +147,8 @@ body:not([data-s=play]) :is(#notice,#coins,#gauges,#boss),body[data-s=title] #hu
 #beyond button{min-height:48px;min-width:56px;padding:8px 14px;font-size:22px}
 #get{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 #get button{min-height:44px;padding:6px 16px;font-size:17px}
+#iosHow{max-width:26em;font-size:17px!important;line-height:1.4}
+#iosHow svg{width:20px;height:20px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #looks button[aria-pressed=true],#hards button[aria-pressed=true]{background:var(--gold);color:#000}
 #setup label{display:flex;justify-content:space-between;width:100%;gap:12px}
 #setup output{font-variant-numeric:tabular-nums}
@@ -174,7 +179,7 @@ body:not([data-look=ink]) :is(#cards,#shelf,#build) canvas{image-rendering:auto}
 
 <section class="panel" id="title">
   <div><h1>Survival Game</h1><p>You are alone out here, and the dark has started to move.</p></div>
-  <div><div class="go"><button id="play">Start</button><button id="prepare" class="quiet">Prepare</button><button id="settings" class="quiet">Settings</button></div><p>Drag anywhere to walk. Spells cast themselves. A boss comes every three minutes, and dawn after twelve.</p><p id="note"></p><div id="get"><button id="install" class="quiet" hidden>Install app</button><button id="download" class="quiet" hidden>Download to play offline</button></div></div>
+  <div><div class="go"><button id="play">Start</button><button id="prepare" class="quiet">Prepare</button><button id="settings" class="quiet">Settings</button></div><p>Drag anywhere to walk. Spells cast themselves. A boss comes every three minutes, and dawn after twelve.</p><p id="note"></p><div id="get"><button id="install" class="quiet" hidden>Install app</button><button id="download" class="quiet" hidden>Download to play offline</button></div><p id="iosHow" hidden>On iPhone or iPad: tap the Share button <svg viewBox="0 0 24 24" aria-label="Share"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg> in Safari, then <b>Add to Home Screen</b>. It then opens full screen and plays offline.</p></div>
 </section>
 <section class="panel" id="pick"><p id="plevel"></p><h2 id="ptitle"></h2><div id="cards"></div></section>
 <section class="panel" id="pause">
