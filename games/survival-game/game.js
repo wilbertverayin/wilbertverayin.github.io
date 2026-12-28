@@ -1076,11 +1076,16 @@ function showBuild() {
   $('build').replaceChildren(...BUILD[part]());
 }
 $('fuse').onclick = () => { G.passed = []; nextOffer(); };
+/* Adds the cells collected this night that are not paid out yet. */
+function bank() {
+  const earned = Math.max(0, Math.floor((G.cells + G.kills / 20) * (rule('spacetime') ? 1.24 : 1)) - G.paid);
+  G.paid += earned; meta.cells += earned; saveMeta();
+  return earned;
+}
 function finish(how) {
   const secs = Math.floor(G.t), best = Math.max(secs, +store.get(bestKey(G.easiest)) || 0);
   store.set(bestKey(G.easiest), best);
-  const earned = Math.floor((G.cells + G.kills / 20) * (rule('spacetime') ? 1.24 : 1)) - G.paid;
-  G.paid += earned; meta.cells += earned; saveMeta();
+  const earned = bank();
   $('verdict').textContent = how === 'won' ? 'You survived the night' : 'You fell';
   $('score').textContent = dress(`Lasted ${mmss(secs)}, reached level ${G.lvl}\nDefeated ${G.kills} enemies\nBrought back ${earned} cells\nBest on ${grade(G.easiest).name}: ${mmss(best)}`);
   $('onward').hidden = how !== 'won';
@@ -1482,7 +1487,14 @@ function frame(now) {
   while (acc >= DT) { acc -= DT; if (state === 'play') { steer(); step(DT); } }
   draw(now); hud();
 }
-const pause = () => { if (state === 'play') { showBuild(); setState('pause'); } };
+const pause = () => { if (state === 'play') { $('quitAsk').hidden = true; showBuild(); setState('pause'); } };
+/* Leaving mid-night asks first, then banks the cells collected so far, the same as falling. */
+$('quit').onclick = () => { $('quitAsk').hidden = false; $('quitYes').focus(); };
+$('quitNo').onclick = () => { $('quitAsk').hidden = true; };
+$('quitYes').onclick = () => {
+  bank();
+  $('quitAsk').hidden = true; applyOpts(); setState('title');
+};
 function begin() {
   wakeAudio();
   G = fresh();
