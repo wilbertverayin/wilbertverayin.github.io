@@ -7,6 +7,9 @@
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://wilbertverayin.com/games/survival-game/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Macondo&family=Lilita+One&family=Chakra+Petch:wght@600&family=Patrick+Hand&family=Almendra:wght@700&family=Chewy&family=Righteous&display=swap">
 <style>
@@ -132,6 +135,10 @@ body:not([data-s=play]) :is(#notice,#coins,#gauges,#boss),body[data-s=title] #hu
 #looks canvas{display:block;width:100%;margin-bottom:8px}
 #hards{display:flex;flex-wrap:wrap;gap:8px}
 #hards button{min-height:48px;padding:8px 16px;font-size:19px}
+#beyond{display:flex;align-items:center;gap:12px;font-size:19px}
+#beyond button{min-height:48px;min-width:56px;padding:8px 14px;font-size:22px}
+#get{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#get button{min-height:44px;padding:6px 16px;font-size:17px}
 #looks button[aria-pressed=true],#hards button[aria-pressed=true]{background:var(--gold);color:#000}
 #setup label{display:flex;justify-content:space-between;width:100%;gap:12px}
 #setup output{font-variant-numeric:tabular-nums}
@@ -162,7 +169,7 @@ body:not([data-look=ink]) :is(#cards,#shelf,#build) canvas{image-rendering:auto}
 
 <section class="panel" id="title">
   <div><h1>Survival Game</h1><p>You are alone out here, and the dark has started to move.</p></div>
-  <div><div class="go"><button id="play">Start</button><button id="prepare" class="quiet">Prepare</button><button id="settings" class="quiet">Settings</button></div><p>Drag anywhere to walk. Spells cast themselves. A boss comes every three minutes, and dawn after twelve.</p><p id="note"></p></div>
+  <div><div class="go"><button id="play">Start</button><button id="prepare" class="quiet">Prepare</button><button id="settings" class="quiet">Settings</button></div><p>Drag anywhere to walk. Spells cast themselves. A boss comes every three minutes, and dawn after twelve.</p><p id="note"></p><div id="get"><button id="install" class="quiet" hidden>Install app</button><button id="download" class="quiet" hidden>Download to play offline</button></div></div>
 </section>
 <section class="panel" id="pick"><p id="plevel"></p><h2 id="ptitle"></h2><div id="cards"></div></section>
 <section class="panel" id="pause">
@@ -177,7 +184,7 @@ body:not([data-look=ink]) :is(#cards,#shelf,#build) canvas{image-rendering:auto}
   <header><h2>Settings</h2><button id="closeSettings">Done</button></header>
   <div>
     <h3>Theme</h3><div id="looks"></div>
-    <h3>Difficulty</h3><div id="hards"></div>
+    <h3>Difficulty</h3><div id="hards"></div><p id="beyond" hidden><button id="easier" aria-label="Easier">&minus;</button><span id="beyondName"></span><button id="harder" aria-label="Harder">+</button></p>
     <h3>Opacity</h3>
     <label for="o-spells">Spells <output id="v-spells"></output></label><input type="range" id="o-spells" min="15" max="100" step="5">
     <label for="o-pad">Walking pad and cooldowns <output id="v-pad"></output></label><input type="range" id="o-pad" min="0" max="100" step="5">

@@ -18,11 +18,21 @@ const HARD = [
   { name: 'Hard', hp: 3, dmg: 2, many: 1.4, speed: 1.12 },
   { name: 'Nightmare', hp: 9, dmg: 3.5, many: 1.9, speed: 1.3 },
   { name: 'Doom', hp: 25, dmg: 6, many: 2.5, speed: 1.6 },
+  { name: 'Abyss', hp: 70, dmg: 10, many: 3, speed: 1.7 },
+  { name: 'Cataclysm', hp: 200, dmg: 16, many: 3.4, speed: 1.8 },
+  { name: 'Oblivion', hp: 600, dmg: 25, many: 3.8, speed: 1.9 },
 ];
+/* Past Oblivion every step up doubles enemy health and adds 30% damage, with crowd and speed capped so it stays playable. */
+const TOP = HARD.length - 1, MAX_HARD = TOP + 99;
+const grade = i => {
+  if (HARD[i]) return HARD[i];
+  const n = i - TOP, o = HARD[TOP];
+  return { name: `${o.name} +${n}`, hp: o.hp * 2 ** n, dmg: o.dmg * 1.3 ** n, many: Math.min(5, o.many + .1 * n), speed: Math.min(2.2, o.speed + .02 * n) };
+};
 const opts = { look: 'ink', hard: 1, spells: 1, pad: .6 };
 try { Object.assign(opts, JSON.parse(store.get('moth-settings')) || {}); } catch {}
 if (!THEMES[opts.look]) opts.look = 'ink';
-if (!HARD[opts.hard]) opts.hard = 1;
+if (!(Number.isInteger(opts.hard) && opts.hard >= 0 && opts.hard <= MAX_HARD)) opts.hard = 1;
 const bestKey = hard => hard === 1 ? 'moth-best' : `moth-best-${hard}`;
 const BOOST = { prep: true, xp: 3, walk: 1.3 };
 const meta = { cells: 0, cls: 'wizard', lv: {}, item: 'free', items: ['free'], res: {} };
@@ -538,7 +548,7 @@ function hurtBy(e, f) {
     return;
   }
   if (ST.rules.force && G.t >= (G.cd.force || 0)) { G.cd.force = G.t + 60 * ST.gear; G.ward = 3; return; }
-  let dmg = f.dmg * (e.boss ? 1.6 : e.elite ? 1.3 : 1) * (1 + G.t / 300) * ST.taken * HARD[opts.hard].dmg;
+  let dmg = f.dmg * (e.boss ? 1.6 : e.elite ? 1.3 : 1) * (1 + G.t / 300) * ST.taken * grade(opts.hard).dmg;
   if (ST.rules.cap) dmg = Math.min(dmg, ST.max * .3);
   if (rule('mshield')) dmg *= 1 - .5 * manaBar();
   const soaked = Math.min(G.extra, dmg);
@@ -552,7 +562,7 @@ function spawnFoe(rank, kind, wavelet) {
   const t = G.t, open = Object.entries(FOES).filter(([, f]) => f.from <= t);
   if (!kind) { let roll = Math.random() * open.reduce((a, [, f]) => a + f.w, 0); kind = open.find(([, f]) => (roll -= f.w) <= 0)?.[0] || 'moth'; }
   const f = FOES[kind], a = Math.random() * TAU, d = Math.hypot(W, H) / 2 + 30, big = (rank === 'boss' ? 2.7 : rank === 'elite' ? 1.65 : 1) * (hasSet('wonder') ? .91 : 1) * (rank && rule('toy') ? .85 : 1), wave = rank === 'boss' || wavelet;
-  const hp = f.hp * growth(t) * HARD[opts.hard].hp * ST.foeHp * (G.sap > 0 ? 1 - .4 * G.sap / 20 : 1) * (rank === 'boss' ? 45 : rank === 'elite' ? 16 : 1) * (rank ? ST.eliteHp : 1) * (wave ? ST.bossHp : ST.foeUp) * (f.r > 18 ? ST.bigHp : 1);
+  const hp = f.hp * growth(t) * grade(opts.hard).hp * ST.foeHp * (G.sap > 0 ? 1 - .4 * G.sap / 20 : 1) * (rank === 'boss' ? 45 : rank === 'elite' ? 16 : 1) * (rank ? ST.eliteHp : 1) * (wave ? ST.bossHp : ST.foeUp) * (f.r > 18 ? ST.bigHp : 1);
   G.foes.push({ kind, id: G.uid++, x: G.x + Math.cos(a) * d, y: G.y + Math.sin(a) * d, hp, max: hp, r: f.r * big, big, boss: rank === 'boss', wave, elite: rank === 'elite', xp: f.xp * (rank === 'boss' ? 60 : rank ? 15 : 1),
     kx: 0, ky: 0, flash: 0, stop: 0, sat: 0, born: t, p: Math.random() * TAU });
 }
@@ -586,7 +596,7 @@ function moveThorns(dt) {
 }
 const RUNES = ['ward', 'frenzy', 'greed', 'cleanse', 'curse'];
 function schedule(dt) {
-  G.spawn += dt * Math.min(18, 1.7 + G.t / 60 * 1.45) * HARD[opts.hard].many * (G.round ? .35 : 1);
+  G.spawn += dt * Math.min(18, 1.7 + G.t / 60 * 1.45) * grade(opts.hard).many * (G.round ? .35 : 1);
   while (G.spawn > 1) { G.spawn--; if (G.foes.length < MAX_FOES) spawnFoe(); }
   const n = G.next, t = G.t;
   if (t >= n.elite) { n.elite += 45; spawnFoe('elite'); }
@@ -679,7 +689,7 @@ function moveFoes(dt) {
     else {
       const wob = e.kind === 'moth' ? Math.sin(G.t * 3 + e.p) * .5 : 0;
       const beat = e.kind === 'dragon' ? (Math.sin(G.t * 2.2 + e.p) > 0 ? 1.45 : .3) : e.kind === 'wasp' ? (Math.sin(G.t * 1.6 + e.p) > .6 ? (e.boss ? 1.7 : 2.6) : .6) : 1;
-      const v = f.speed * beat * crawl * (e.slow || 1) * (1 + Math.min(.45, G.t / 1600)) * (e.boss ? 1.15 : 1) * HARD[opts.hard].speed;
+      const v = f.speed * beat * crawl * (e.slow || 1) * (1 + Math.min(.45, G.t / 1600)) * (e.boss ? 1.15 : 1) * grade(opts.hard).speed;
       e.x += (dx - dy * wob) * v * dt; e.y += (dy + dx * wob) * v * dt;
     }
     const c = grid.get(Math.floor(e.x / CELL) * 73856093 + Math.floor(e.y / CELL));
@@ -1034,7 +1044,7 @@ const BUILD = {
       ['Health', `${Math.ceil(G.hp)} of ${Math.round(ST.max)}`], ['Health a second', pct(ST.regen / 100)], ['Damage taken', pct(ST.taken)], ['Dodge', pct(Math.min(.6, ST.evade))],
       ['Attack', pct(ST.atk * boost() * ST.all)], ['Critical chance', pct(ST.crit)], ['Critical damage', pct(ST.critM)], ['Fused spell damage', pct(ST.fus)],
       ['Spell size', pct(ST.size)], ['Spell duration', pct(ST.dur)], ['Cooldowns', pct(ST.cd)], ['Walking speed', pct(ST.speed)], ['Pickup range', pct(ST.pick)], ['Mana gained', pct(ST.mana)],
-      ['Enemies defeated', G.kills], ['Boss rounds met', G.rounds], ['Mana to spend', Math.floor(G.purse)], ['Cells', Math.floor(G.cells)], ['Difficulty', HARD[opts.hard].name],
+      ['Enemies defeated', G.kills], ['Boss rounds met', G.rounds], ['Mana to spend', Math.floor(G.purse)], ['Cells', Math.floor(G.cells)], ['Difficulty', grade(opts.hard).name],
     ], list = el('dl');
     list.append(...rows.map(([name, value]) => { const d = el('div'); d.append(el('dt', name), el('dd', value)); return d; }));
     return [list];
@@ -1072,7 +1082,7 @@ function finish(how) {
   const earned = Math.floor((G.cells + G.kills / 20) * (rule('spacetime') ? 1.24 : 1)) - G.paid;
   G.paid += earned; meta.cells += earned; saveMeta();
   $('verdict').textContent = how === 'won' ? 'You survived the night' : 'You fell';
-  $('score').textContent = dress(`You lasted ${mmss(secs)}, reached level ${G.lvl} and defeated ${G.kills} enemies. You brought back ${earned} cells. Best night on ${HARD[G.easiest].name}: ${mmss(best)}.`);
+  $('score').textContent = dress(`You lasted ${mmss(secs)}, reached level ${G.lvl} and defeated ${G.kills} enemies. You brought back ${earned} cells. Best night on ${grade(G.easiest).name}: ${mmss(best)}.`);
   $('onward').hidden = how !== 'won';
   setState(how);
   beep(how === 'won' ? 500 : 300, how === 'won' ? 1100 : 60, .7, .08);
@@ -1114,7 +1124,7 @@ const saveOpts = () => store.set('moth-settings', JSON.stringify(opts));
 function applyOpts() {
   document.body.style.setProperty('--dim', opts.pad);
   const best = +store.get(bestKey(opts.hard)) || 0;
-  $('note').textContent = `${HARD[opts.hard].name} night${best ? `, best ${mmss(best)}` : ''}`;
+  $('note').textContent = `${grade(opts.hard).name} night${best ? `, best ${mmss(best)}` : ''}`;
 }
 function applyLook(id) {
   useTheme(id, theirs); showNames(); chipKey = '';
@@ -1131,7 +1141,10 @@ function swatch(id) {
 function showSettings() {
   const choice = (chosen, act, ...inside) => { const b = el('button'); b.setAttribute('aria-pressed', chosen); b.append(...inside); b.onclick = () => { act(); saveOpts(); applyOpts(); showSettings(); }; return b; };
   $('looks').replaceChildren(...Object.keys(THEMES).map(id => choice(opts.look === id, () => { opts.look = id; applyLook(id); }, swatch(id), el('span', THEMES[id].name))));
-  $('hards').replaceChildren(...HARD.map((h, i) => choice(opts.hard === i, () => { opts.hard = i; }, h.name)));
+  $('hards').replaceChildren(...HARD.map((h, i) => choice(i === TOP ? opts.hard >= TOP : opts.hard === i, () => { opts.hard = i; }, h.name)));
+  $('beyond').hidden = opts.hard < TOP;
+  $('beyondName').textContent = grade(opts.hard).name;
+  $('harder').disabled = opts.hard >= MAX_HARD;
   for (const k of ['spells', 'pad']) { $('o-' + k).value = Math.round(opts[k] * 100); $('v-' + k).textContent = pct(opts[k]); }
   if (state !== 'settings') { from = state; setState('settings'); }
 }
@@ -1139,6 +1152,37 @@ function closeSettings() { if (from === 'pause') showBuild(); setState(from); }
 for (const k of ['spells', 'pad']) $('o-' + k).oninput = e => { opts[k] = e.target.value / 100; $('v-' + k).textContent = pct(opts[k]); saveOpts(); applyOpts(); };
 $('settings').onclick = $('settings2').onclick = showSettings;
 $('closeSettings').onclick = closeSettings;
+for (const [id, by] of [['harder', 1], ['easier', -1]]) $(id).onclick = () => { opts.hard = Math.max(0, Math.min(MAX_HARD, opts.hard + by)); saveOpts(); applyOpts(); showSettings(); };
+
+/* ---------- install and download ---------- */
+const online = /^https?:$/.test(location.protocol);
+let installer = null;
+if (online && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; $('install').hidden = false; });
+addEventListener('appinstalled', () => { installer = null; $('install').hidden = true; });
+$('install').onclick = async () => { if (!installer) return; installer.prompt(); await installer.userChoice; installer = null; $('install').hidden = true; };
+/* Builds one HTML file with every script inside it, so the game runs from a double click with no internet. */
+$('download').hidden = !online;
+$('download').onclick = async () => {
+  const b = $('download'), was = b.textContent;
+  b.disabled = true; b.textContent = 'Packing...';
+  try {
+    const get = async f => { const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw new Error(f); return r.text(); };
+    let page = await get('index.html');
+    const names = [...page.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
+    const code = await Promise.all(names.map(get));
+    names.forEach((f, i) => { page = page.replace(`<script src="${f}"></script>`, () => `<script>\n${code[i].replace(/<\/script/gi, '<\\/script')}\n</script>`); });
+    const icon = `data:image/svg+xml,${encodeURIComponent(await get('favicon.svg'))}`;
+    page = page.replace('href="favicon.svg"', () => `href="${icon}"`).replace(/<link rel="(manifest|apple-touch-icon|canonical)"[^>]*>\n?/g, '');
+    const a = el('a');
+    a.href = URL.createObjectURL(new Blob([page], { type: 'text/html' }));
+    a.download = 'survival-game.html';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4e4);
+    b.textContent = 'Saved. Open the file to play';
+  } catch { b.textContent = 'Could not pack it, try again'; }
+  setTimeout(() => { b.textContent = was; b.disabled = false; }, 4000);
+};
 
 /* ---------- sound ---------- */
 let audio, muted = store.get('moth-muted') === '1', lastBeep = 0;
@@ -1507,7 +1551,7 @@ function start(saved) {
   }
   requestAnimationFrame(t => { last = t; frame(t); });
 }
-window.moth = { get G() { return G; }, get P() { return P; }, get ST() { return ST; }, get state() { return state; }, step, take, begin, recalc, stats, meta, showPrep, canFuse, card, rule, getItem, routes, stillOpen, made, showBuild, nextOffer, opts, showSettings, useTheme: applyLook, HARD, pic };
+window.moth = { get G() { return G; }, get P() { return P; }, get ST() { return ST; }, get state() { return state; }, step, take, begin, recalc, stats, meta, showPrep, canFuse, card, rule, getItem, routes, stillOpen, made, showBuild, nextOffer, opts, showSettings, useTheme: applyLook, HARD, grade, pic };
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => state === 'title' ? {} : G);
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
