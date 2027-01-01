@@ -14,6 +14,9 @@ function tile(base, seed, draw) {
   c.width = c.height = PLOT * K; g.scale(K, K); g.lineCap = g.lineJoin = 'round';
   g.fillStyle = base; g.fillRect(0, 0, PLOT, PLOT);
   for (const x of [-PLOT, 0, PLOT]) for (const y of [-PLOT, 0, PLOT]) { g.save(); g.translate(x, y); draw(g, seeded(seed)); g.restore(); }
+  g.globalAlpha = .4; g.fillStyle = base; g.fillRect(0, 0, PLOT, PLOT);
+  const light = [1, 3, 5].reduce((sum, i) => sum + parseInt(base.slice(i, i + 2), 16), 0) / 765;
+  g.globalAlpha = Math.min(.42, Math.max(0, (light - .24) * 1.7)); g.fillStyle = SHADE; g.fillRect(0, 0, PLOT, PLOT); g.globalAlpha = 1;
   const p = g.createPattern(c, 'repeat');
   p.setTransform(new DOMMatrix().scale(1 / K));
   return p;
@@ -81,10 +84,10 @@ const seaGround = ([base, ripple, coral], n) => tile(base, n * 51 + 7, (g, R) =>
 /* ---------- neon grid ---------- */
 const tube = (g, color, width, path, inside = '#0a0718') => { fill(g, inside, path); line(g, color + '48', width + 5, path); line(g, color, width + .8, path); line(g, '#ffffffd0', width * .4, path); };
 const NEON = {
-  moth: () => beast(17, g => { tube(g, '#ff3fa4', 2, 'M0-15L13 0L0 15L-13 0z'); tube(g, '#ff3fa4', 1.4, 'M0-6L5 0L0 6L-5 0z', '#ff3fa4'); }),
+  moth: () => beast(17, g => { tube(g, '#ff6a5a', 2, 'M0-15L13 0L0 15L-13 0z'); tube(g, '#ff6a5a', 1.4, 'M0-6L5 0L0 6L-5 0z', '#ff6a5a'); }),
   spider: () => beast(15, g => { tube(g, '#ffe23f', 2, 'M13 0L-10-11L-5 0L-10 11z'); }),
-  beetle: () => beast(25, g => { tube(g, '#3fff9a', 2.6, 'M0-23L20-11.5V11.5L0 23L-20 11.5V-11.5z'); tube(g, '#3fff9a', 1.8, 'M0-12L10.5-6V6L0 12L-10.5 6V-6z'); dot(g, '#d8ffe8', 0, 0, 3); }),
-  dragon: () => beast(18, g => { tube(g, '#ff8a2a', 2, 'M17 0L2-14L6-4L-14-9L-6 0L-14 9L6 4L2 14z'); }),
+  beetle: () => beast(25, g => { tube(g, '#ff9a3a', 2.6, 'M0-23L20-11.5V11.5L0 23L-20 11.5V-11.5z'); tube(g, '#ff9a3a', 1.8, 'M0-12L10.5-6V6L0 12L-10.5 6V-6z'); dot(g, '#fff0d8', 0, 0, 3); }),
+  dragon: () => beast(18, g => { tube(g, '#ffd0b0', 2, 'M17 0L2-14L6-4L-14-9L-6 0L-14 9L6 4L2 14z'); }),
   wasp: () => beast(20, g => { tube(g, '#ff2f3f', 2, 'M0-19L5-6L19-10L9 0L19 10L5 6L0 19L-5 6L-19 10L-9 0L-19-10L-5-6z'); dot(g, '#ffffff', 0, 0, 3); }),
 };
 const neonHero = () => sprite(40, 48, g => { shine(g, 20, '#3fe8ff50'); tube(g, '#3fe8ff', 2, 'M0-19L6-4L15 9L6 7L0 15L-6 7L-15 9L-6-4z', '#06202c'); dot(g, '#ffffff', 0, -3, 2.8, 4.5); });
@@ -214,7 +217,7 @@ const candyHero = view => sprite(40, 48, g => {
 const candyGround = ([base, swirl, drop], n) => tile(base, n * 37 + 9, (g, R) => {
   litter(R, 15, (x, y) => at(g, x, y, R() * TAU, () => spiral(g, swirl, 4, 1.8, 13 + R() * 16)));
   litter(R, 70, (x, y, i) => at(g, x, y, R() * TAU, () => line(g, [drop, '#ffffffa0', swirl][i % 3], 3, 'M-3 0H3')));
-  litter(R, 8, (x, y) => { dot(g, '#00000020', x, y + 3, 11, 8); dot(g, drop, x, y, 10, 8); dot(g, '#ffffff90', x - 3, y - 3, 3, 2); });
+  litter(R, 8, (x, y) => { dot(g, swirl, x, y, 10, 8); });
 });
 
 /* ---------- outer space ---------- */
@@ -269,15 +272,16 @@ const THEMES = {
   ink: { name: 'Black ink', font: 'Macondo,Georgia,serif', tint: '#7d8268', herd: () => INK_HERD, hero: inkHero, grounds: () => INK_GROUNDS, scene: inkScene, bosses: { moth: 'The Bramble', beetle: 'The Black Sun', wasp: 'The Red Eye' } },
   sea: { name: 'Deep sea', font: '"Lilita One",Arial,sans-serif', tint: '#22586a', turn: ['spider', 'wasp'], herd: () => SEA, hero: seaHero, grounds: () => seaFloor.map(seaGround), bosses: { moth: 'Queen Jelly', beetle: 'Old Crab', wasp: 'The Lantern' } },
   space: { name: 'Outer space', font: '"Righteous",Arial,sans-serif', tint: '#1c1c4a', herd: () => SPACE, hero: spaceHero, grounds: () => [['#17183f', '#3f3a9a', '#ff9ad0'], ['#261440', '#7a3a9a', '#7fd8ff'], ['#0f2a3a', '#1f6a7a', '#ffd76a'], ['#33162e', '#8a3a5a', '#ffb35a'], ['#1c2436', '#4a5f8a', '#b8ffd8']].map(spaceGround), bosses: { moth: 'The Big Eye', beetle: 'Planet Breaker', wasp: 'Red Raider' } },
-  neon: { name: 'Neon grid', turns: 1, font: '"Chakra Petch",Arial,sans-serif', tint: '#120d2b', turn: ['spider', 'dragon'], herd: () => NEON, hero: neonHero, grounds: () => [['#120d2b', '#ff3fa4'], ['#0b1530', '#3fd0ff'], ['#190d2e', '#9a6bff'], ['#0d1c22', '#3fffa0'], ['#200f1c', '#ff8a2a']].map(neonGround), bosses: { moth: 'Prism', beetle: 'Mainframe', wasp: 'Killswitch' } },
-  paper: { name: 'Paper garden', font: '"Patrick Hand",Arial,sans-serif', tint: '#6f9460', herd: () => PAPER, hero: paperHero, grounds: () => [['#6f9460', '#618552', '#f2a3b0'], ['#b9695a', '#a65a4c', '#f4dfc0'], ['#b08d55', '#9f7d48', '#e87f5a'], ['#5f819e', '#53748f', '#f3e3a0'], ['#87698f', '#785c80', '#f0b56a']].map(paperGround), bosses: { moth: 'Moth Queen', beetle: 'Lady Red', wasp: 'The Stinger' } },
+  neon: { name: 'Neon grid', turns: 1, font: '"Chakra Petch",Arial,sans-serif', tint: '#0d1628', turn: ['spider', 'dragon'], herd: () => NEON, hero: neonHero, grounds: () => [['#0d1628', '#3f86c0'], ['#0b1c24', '#3f9aa8'], ['#141630', '#6a74c8'], ['#11191f', '#6f909c'], ['#181a26', '#8088a8']].map(neonGround), bosses: { moth: 'Prism', beetle: 'Mainframe', wasp: 'Killswitch' } },
+  paper: { name: 'Paper garden', font: '"Patrick Hand",Arial,sans-serif', tint: '#6f9460', herd: () => PAPER, hero: paperHero, grounds: () => [['#6f9460', '#618552', '#f2a3b0'], ['#8f7a6a', '#80695a', '#f4dfc0'], ['#b08d55', '#9f7d48', '#e87f5a'], ['#5f819e', '#53748f', '#f3e3a0'], ['#87698f', '#785c80', '#f0b56a']].map(paperGround), bosses: { moth: 'Moth Queen', beetle: 'Lady Red', wasp: 'The Stinger' } },
   library: { name: 'Haunted library', font: '"Almendra",Georgia,serif', tint: '#3b2a2a', herd: () => BOOKS, hero: bookHero, grounds: () => [['#4a3028', '#38231d', '#7d2438'], ['#3a2f3f', '#2b2230', '#5a2f6b'], ['#44371f', '#332815', '#2f5b46'], ['#2e3a40', '#212b30', '#6b2f3a'], ['#4a2b30', '#371e23', '#35507a']].map(libraryGround), bosses: { moth: 'The Grimoire', beetle: 'Overdue', wasp: 'The Last Candle' } },
-  candy: { name: 'Candy land', font: '"Chewy",Arial,sans-serif', tint: '#b8628f', herd: () => CANDY, hero: candyHero, grounds: () => [['#b8628f', '#c97aa3', '#ffd0e4'], ['#5a9c94', '#6db0a7', '#d6fff0'], ['#8a6bb5', '#9c7fc5', '#ffe08a'], ['#a8674a', '#bb7a5b', '#ffe3c0'], ['#5c86b8', '#7098c8', '#ffc2dd']].map(candyGround), bosses: { moth: 'Big Wrapper', beetle: 'Donut King', wasp: 'Lolly Pop' } },
+  candy: { name: 'Candy land', font: '"Chewy",Arial,sans-serif', tint: '#6f4a86', herd: () => CANDY, hero: candyHero, grounds: () => [['#6f4a86', '#80599a', '#e6d0f4'], ['#5a9c94', '#6db0a7', '#d6fff0'], ['#8a6bb5', '#9c7fc5', '#ffe08a'], ['#7a5644', '#8b6552', '#ffe3c0'], ['#5c86b8', '#7098c8', '#ffc2dd']].map(candyGround), bosses: { moth: 'Big Wrapper', beetle: 'Donut King', wasp: 'Lolly Pop' } },
 };
 const heroViews = draw => { const views = { front: draw('front'), back: draw('back'), side: draw('side') }; return { hero: views.front, views }; };
+const marked = (looks, core) => { const red = look => Object.fromEntries(Object.entries(look).map(([k, img]) => [k, edged(img, DANGER, core ? 2 : 1.3, core)])); return Object.assign(looks.map(red), looks.big && { big: red(looks.big) }); };
 function themeArt(id) {
   const t = THEMES[id];
-  return t.made ??= { ...(t.turns ? { hero: t.hero() } : heroViews(t.hero)), herd: Object.fromEntries(Object.entries(t.herd()).map(([kind, v]) => [kind, typeof v === 'function' ? v() : v])) };
+  return t.made ??= { ...(t.turns ? { hero: t.hero() } : heroViews(t.hero)), herd: Object.fromEntries(Object.entries(t.herd()).map(([kind, v]) => [kind, marked(typeof v === 'function' ? v() : v, id === 'ink' && '#000000')])) };
 }
 function useTheme(id, original) {
   THEME = THEMES[id];

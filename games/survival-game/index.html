@@ -20,7 +20,7 @@
 body{--letters:Macondo,Georgia,serif;--heavy:.35px}
 body[data-look=sea]{--letters:"Lilita One",Arial,sans-serif;--heavy:0px;--ink:#0b2f3d;--stone:#134a5c;--cyan:#ffb35c;--rough:inset(0 round 20px)}
 body[data-look=space]{--letters:Righteous,Arial,sans-serif;--heavy:0px;--ink:#25265e;--stone:#141436;--cyan:#ffb35a;--rough:inset(0 round 6px 24px)}
-body[data-look=neon]{--letters:"Chakra Petch",Arial,sans-serif;--heavy:0px;--ink:#1b1440;--stone:#0b0820;--cyan:#ff6fbd;--rough:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+body[data-look=neon]{--letters:"Chakra Petch",Arial,sans-serif;--heavy:0px;--ink:#14243f;--stone:#0a1322;--cyan:#5fe6ff;--rough:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
 body[data-look=paper]{--letters:"Patrick Hand",Arial,sans-serif;--heavy:0px;--ink:#28402f;--stone:#3f6048;--cyan:#ffc2a1;--rough:polygon(0 3px,22% 0,48% 4px,75% 1px,100% 4px,calc(100% - 3px) 45%,100% calc(100% - 3px),70% 100%,38% calc(100% - 4px),12% 100%,2px calc(100% - 2px),3px 52%)}
 body[data-look=library]{--letters:Almendra,Georgia,serif;--heavy:.3px;--ink:#2a1a18;--stone:#4a3028;--cyan:#ffcf7a;--rough:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)}
 body[data-look=candy]{--letters:Chewy,Arial,sans-serif;--heavy:0px;--ink:#5c1f45;--stone:#8c3a68;--cyan:#a8fff0;--rough:inset(0 round 26px)}
@@ -40,7 +40,7 @@ button:active{color:var(--gold)}
 button:disabled{filter:brightness(.45);cursor:default}
 #fuse{color:var(--fuse)}
 #names{min-height:44px;padding:8px 20px;font-size:18px}
-#play,#resume,#onward,#again{color:var(--cyan)}
+#play:not(.quiet),#continue,#resume,#onward,#again,#stay{color:var(--cyan)}
 #hud{position:fixed;inset:0;pointer-events:none}
 #xp{height:9px;background:#1c1c1c}
 #xp i{display:block;height:100%;width:0;background:var(--blue)}
@@ -71,8 +71,8 @@ button:disabled{filter:brightness(.45);cursor:default}
 #title>div{display:grid;gap:14px;justify-items:center;max-width:40em}
 #title p,#end p{font-size:20px}
 #score{white-space:pre-line;line-height:1.5}
-body[data-s=title] #title,body[data-s=pick] #pick,body[data-s=pause] #pause,body[data-s=over] #end,body[data-s=won] #end,body[data-s=prep] #prep,body[data-s=settings] #setup{display:flex}
-body:not([data-s=play]) :is(#notice,#coins,#gauges,#boss),body[data-s=title] #hud,body[data-s=prep] #hud,body[data-s=settings] #hud,body[data-s=pause] #hud{display:none}
+body[data-s=title] #title,body[data-s=pick] #pick,body[data-s=pause] #pause,body[data-s=over] #end,body[data-s=won] #end,body[data-s=prep] #prep,body[data-s=settings] #setup,body[data-s=leave] #leave{display:flex}
+body:not([data-s=play]) :is(#notice,#coins,#gauges,#boss),body[data-s=title] #hud,body[data-s=prep] #hud,body[data-s=settings] #hud,body[data-s=pause] #hud,body[data-s=leave] #hud{display:none}
 #plevel{color:var(--gold);font-size:20px}
 #pick[data-fuse=true] h2{color:var(--fuse)}
 #cards{display:grid;gap:12px;width:min(100%,480px)}
@@ -81,6 +81,10 @@ body:not([data-s=play]) :is(#notice,#coins,#gauges,#boss),body[data-s=title] #hu
 #cards button.plain{grid-template-columns:minmax(0,1fr);justify-self:center;width:min(100%,320px);min-height:60px;padding:10px 18px;text-align:center}
 #cards canvas,#shelf canvas,#build canvas{width:64px;height:64px;image-rendering:pixelated}
 #cards b,#shelf b{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:22px;line-height:1.2}
+@media(max-width:400px){#cards b,#shelf b{flex-wrap:wrap;column-gap:8px;row-gap:0}#cards .plain b{flex-wrap:nowrap}}
+@media(max-width:380px){#prep h2{font-size:28px}#prep header>div:first-child{gap:10px}#done{padding-inline:18px}}
+@media(max-width:340px){#prep h2{font-size:25px}#tabs button,#parts button{letter-spacing:-.5px}#tabs,#parts{gap:3px}#tabs button,#parts button{padding-inline:1px;font-size:15px}}
+#wallet canvas{width:26px;height:26px;vertical-align:-6px;margin-right:4px}
 #cards .plain b{justify-content:center;font-size:20px}
 #cards small,#shelf small{flex:none;font-size:17px;color:var(--gold)}
 #cards span,#shelf span{display:block;font-size:17px;line-height:1.3;white-space:pre-line}
@@ -88,6 +92,13 @@ body:not([data-s=play]) :is(#notice,#coins,#gauges,#boss),body[data-s=title] #hu
 #cards div>.rank{display:block;line-height:1.3}
 #build b:has(.rank){display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 #cards .pas span{color:var(--leaf)}
+.art{position:relative;width:64px;height:64px}
+.badge{position:absolute;right:-7px;top:-7px;width:26px;height:26px;padding:4px;border:2px solid #0a0a14;border-radius:50%;color:#0a0a14}
+.badge svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.badge.good{background:#3dffd2}
+.badge.bad{background:#ff8a6a;border-radius:4px}
+#cards .tip.good,#shelf .tip.good{color:#3dffd2}
+#cards .tip.bad,#shelf .tip.bad{color:#ffb49c}
 #cards .syn{color:#a9a9a2}
 #cards .syn.full{color:var(--cyan)}
 #cards .ways{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px}
@@ -117,10 +128,7 @@ body:not([data-s=play]) :is(#notice,#coins,#gauges,#boss),body[data-s=title] #hu
 .panel>header{position:sticky;top:0;z-index:1;width:100%;max-width:640px;padding:16px 0 10px;background:var(--stone);display:grid;gap:12px}
 #setup header{grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left}
 #pause .go{gap:8px}
-#quitAsk{display:grid;gap:10px;padding:14px 16px;background:var(--ink);clip-path:var(--rough)}
-#quitAsk p{margin:0;font-size:18px}
-#quitYes{color:var(--gold)}
-#pause .go button{flex:1 1 auto;min-height:48px;padding:8px 16px;font-size:20px}
+#pause .go button{flex:1 1 auto;min-height:48px;padding:8px 10px;font-size:19px}
 #prep header>div:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;text-align:left}
 #wallet{font-size:20px;color:var(--gold);font-variant-numeric:tabular-nums}
 #done,#closeSettings{min-height:44px;padding:8px 20px}
@@ -179,18 +187,18 @@ body:not([data-look=ink]) :is(#cards,#shelf,#build) canvas{image-rendering:auto}
 
 <section class="panel" id="title">
   <div><h1>Survival Game</h1><p>You are alone out here, and the dark has started to move.</p></div>
-  <div><div class="go"><button id="play">Start</button><button id="prepare" class="quiet">Prepare</button><button id="settings" class="quiet">Settings</button></div><p>Drag anywhere to walk. Spells cast themselves. A boss comes every three minutes, and dawn after twelve.</p><p id="note"></p><div id="get"><button id="install" class="quiet" hidden>Install app</button><button id="download" class="quiet" hidden>Download to play offline</button></div><p id="iosHow" hidden>On iPhone or iPad: tap the Share button <svg viewBox="0 0 24 24" aria-label="Share"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg> in Safari, then <b>Add to Home Screen</b>. It then opens full screen and plays offline.</p></div>
+  <div><div class="go"><button id="continue" hidden></button><button id="play">Start</button><button id="prepare" class="quiet">Prepare</button><button id="settings" class="quiet">Settings</button></div><p>Drag anywhere to walk. Spells cast themselves. A boss comes every three minutes, and dawn after twelve.</p><p id="note"></p><div id="get"><button id="install" class="quiet" hidden>Install app</button><button id="download" class="quiet" hidden>Download to play offline</button></div><p id="iosHow" hidden>On iPhone or iPad: tap the Share button <svg viewBox="0 0 24 24" aria-label="Share"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg> in Safari, then <b>Add to Home Screen</b>. It then opens full screen and plays offline.</p></div>
 </section>
 <section class="panel" id="pick"><p id="plevel"></p><h2 id="ptitle"></h2><div id="cards"></div></section>
 <section class="panel" id="pause">
   <header>
     <h2>Paused</h2>
-    <div class="go"><button id="resume">Keep walking</button><button id="fuse">Fuse</button><button id="settings2">Settings</button><button id="quit">Main menu</button></div>
-    <div id="quitAsk" hidden><p>Go to the main menu? This ends the current night. You keep the cells you have collected.</p><div class="go"><button id="quitYes">End night</button><button id="quitNo" class="quiet">Keep playing</button></div></div>
+    <div class="go"><button id="resume">Keep walking</button><button id="fuse">Fuse</button><button id="settings2">Settings</button><button id="exit">Save and exit</button><button id="quit">Give up</button></div>
     <div id="parts" role="tablist"><button role="tab" data-part="stats">Stats</button><button role="tab" data-part="spells">Spells</button><button role="tab" data-part="items">Items</button><button role="tab" data-part="synergy">Synergy</button></div>
   </header>
   <div id="build"></div>
 </section>
+<section class="panel" id="leave"><h2>Give up this night?</h2><p id="stake"></p><div class="go"><button id="stay">Keep walking</button><button id="giveUp">Give up</button></div></section>
 <section class="panel" id="setup">
   <header><h2>Settings</h2><button id="closeSettings">Done</button></header>
   <div>
@@ -202,23 +210,23 @@ body:not([data-look=ink]) :is(#cards,#shelf,#build) canvas{image-rendering:auto}
     <button id="names"></button>
   </div>
 </section>
-<section class="panel" id="end"><h2 id="verdict"></h2><p id="score"></p><div class="acts"><button id="onward">Keep going</button><button id="again">Try another night</button><button id="prepare2" class="quiet">Prepare</button><button id="settings3" class="quiet">Settings</button><button id="menu" class="quiet">Main menu</button></div></section>
+<section class="panel" id="end"><h2 id="verdict"></h2><p id="score"></p><div class="acts"><button id="onward">Keep going</button><button id="again">Try another night</button><button id="prepare2" class="quiet">Prepare</button><button id="settings3" class="quiet">Settings</button><button id="home">Main menu</button></div></section>
 <section class="panel" id="prep">
   <header>
-    <div><h2>Prepare</h2><span id="wallet"></span><button id="done">Done</button></div>
+    <div><h2>Prepare</h2><span id="wallet" role="img"></span><button id="done">Done</button></div>
     <div id="tabs" role="tablist"><button role="tab" data-tab="class">Class</button><button role="tab" data-tab="item">First item</button><button role="tab" data-tab="research">Research</button><button role="tab" data-tab="synergy">Synergy</button></div>
   </header>
   <ul id="shelf"></ul>
 </section>
 
-<script src="data.js"></script>
-<script src="names.js"></script>
-<script src="art.js"></script>
-<script src="icons.js"></script>
-<script src="skin-names.js"></script>
-<script src="skins.js"></script>
-<script src="flights.js"></script>
-<script src="themes.js"></script>
-<script src="game.js"></script>
+<script src="data.js?v=3"></script>
+<script src="names.js?v=3"></script>
+<script src="art.js?v=3"></script>
+<script src="icons.js?v=3"></script>
+<script src="skin-names.js?v=3"></script>
+<script src="skins.js?v=3"></script>
+<script src="flights.js?v=3"></script>
+<script src="themes.js?v=3"></script>
+<script src="game.js?v=3"></script>
 </body>
 </html>

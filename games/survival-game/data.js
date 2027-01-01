@@ -52,7 +52,7 @@ const FORKS = {
   shock: [{ chain: ['Jumping static', 'Casts one to three more shocks from where each one ends', { d: .5 }], surge: ['Power surge', 'Half of the hits deal 2.5 times damage', { c: .15 }], seek: ['Conductor', 'Goes for the nearest enemies', { m: 3, z: 1 }] }],
   energy: [{ back: ['Homing pollen', 'Returns to you at the end', { N: 1.35 }], buzz: ['Sticky pollen', 'Keeps hitting every 0.3 seconds', { t: 1.5, z: .25, d: -.25 }], burst: ['Seed pods', 'Spreads in a ring and bursts for double', { d: .3 }] }],
   flame: [{ ramp: ['Deep breath', 'Builds up to 4 times damage and 1.5 times size', { N: 1.25 }], pair: ['Twin nozzles', 'Two flames at once', { c: .2 }], three: ['Weathervane', 'Blows to both sides too', { d: .3, N: .67 }] }],
-  hail: [{ cold: ['Deep chill', 'Pests slow down more and more while it falls', { N: 1.3 }], heavy: ['Ice lumps', '', { m: 2, z: .35, N: .5 }], fire: ['Hot hail', 'Bursts twice, no longer freezes', {}] }],
+  hail: [{ cold: ['Deep chill', 'Enemies slow down more and more while it falls', { N: 1.3 }], heavy: ['Ice lumps', '', { m: 2, z: .35, N: .5 }], fire: ['Hot hail', 'Bursts twice, no longer freezes', {}] }],
   wave: [{ cross: ['Four winds', 'Comes from every side and freezes', {}], tide: ['Undertow', 'Starts behind you and follows your walk', { C: .5, N: .5 }], flood: ['Spring tide', 'Much wider', { m: 2, z: .1, C: 1.3 }] }],
   spirit: [{ rush: ['Swarm', 'Fires faster the more you have', { c: .2 }], blade: ['Wing blades', 'Cuts right across the screen at once', { m: 2.5 }], queen: ['Firefly queen', 'Merges into one that fires 15 shots for each, all around', { C: 5 }] }],
   sat: [{ sling: ['Slingshot', 'Spins up to three times faster, then eases off', {}], rings: ['Two rings', '', { N: 2, z: -.33 }], moon: ['Harvest moon', 'Merges into one. Damage and size grow with your count', {}] }],
@@ -64,7 +64,7 @@ const FORKS = {
   shield: [{ thick: ['Thick glass', 'Holds two more charges', {}], recast: ['Glassblower', 'Recharges two at a time and holds one more', { C: 1.2 }], shatter: ['Shatter', 'A broken charge bursts four times', {}] }],
   cloak: [{ long: ['Long cloak', '', { t: .8 }], snap: ['Unveil', 'Ends with a huge burst', {}], feed: ['Night feeder', 'Kills while cloaked heal 0.1% and mana gain is up 33%', {}] }],
   circle: [{ calm: ['Steady flame', 'Cooldowns 15% shorter while it burns', { c: .15 }], gift: ['Offering', 'Drops five pickups with each cast', { _: { mana: .15 } }], grand: ['Bonfire', 'Twice the boost', { m: 2, t: .33, C: 1.33 }] }],
-  purge: [{ sap: ['Afterglare', 'Pests have 40% less health, wearing off over 20 seconds', {}], mend: ['Morning mercy', 'Every fourth cast heals you fully', { _: { regen: .1 } }], eager: ['Impatience', 'Every mana orb takes a second off the wait', { c: .1 }] }],
+  purge: [{ sap: ['Afterglare', 'Enemies have 40% less health, wearing off over 20 seconds', {}], mend: ['Morning mercy', 'Every fourth cast heals you fully', { _: { regen: .1 } }], eager: ['Impatience', 'Every mana orb takes a second off the wait', { c: .1 }] }],
 };
 
 // name, main spell + its fork, spent spell + its fork, text, mods for the main spell
@@ -131,7 +131,7 @@ const FUSIONS = {
   perpetual:['Endless ring', 'circle', 'calm', 'atk', 0, 'Never goes out, at half the cooldown bonus', {}],
   gateC:    ['Open recipe', 'atk', 0, 'circle', 'gift', '20% attack boost for every fusion you have', { _: { fusions: 2, cap: 5 } }],
   overmind: ['Single mind', 'atk', 0, 'circle', 'grand', 'Only fused spells are cast. Every spell level adds 1.5% attack boost, 0.5% size and 0.3% shorter cooldowns', {}],
-  deus:     ['Clockwork mind', 'overmind', 0, 'all', 0, 'No more fusions. Every spell level adds 1.25% all damage and 0.125% shorter cooldowns', { _: { cap: 10 } }],
+  deus:     ['Clockwork mind', 'overmind', 0, 'third', 0, 'No more fusions. Every spell level adds 1% all damage and 0.1% shorter cooldowns', { _: { cap: 10 } }],
 };
 
 // ultimates: a fusion grows into one from level 100. Name, class, first item, damage, text
@@ -244,10 +244,10 @@ const RULES = {
   fairy: 'Bonus levels on spells count double', occult: 'Health rises by as much as enemy health is cut',
   spear: 'A great bolt strikes every 9 seconds', desp: '50% more damage for 8 seconds, then 8 seconds off', finish: 'Finishes any enemy below 20% health',
   moon: 'The first freeze slows an enemy 10% for good', wand: '{spirit} damage +10% for each one', direct: 'A direct {fire} hit deals 50% more', gate: '20% chance to cast {meteor} again',
-  palm: 'Every fifth {cyclone} cast is twice as strong and wide', breath: 'Each {flame} hit makes an enemy take 1% more damage', crown: '{hail} damage +1% for each one',
+  palm: 'Every sixth {cyclone} cast is twice as strong and wide', breath: 'Each {flame} hit makes an enemy take 1% more damage', crown: '{hail} damage +1% for each one',
   flute: 'Each {wave} cast adds 12% damage and cuts 12% cooldown, resetting after four', saw: 'Each {sat} hit makes an enemy take 0.5% more from it, up to 50%', sulfur: '{lava} grows 2% a second',
   widow: 'Critical damage also rises by your critical chance', fifth: 'Every fifth cast of a spell halves its cooldown', mshield: 'Damage taken falls by half of how full your mana bar is', organic: 'Healing past full health is stored as extra health',
-  calendar: 'Every third {meteor} cast makes the next 1.5 times stronger', module: '{energy} has a 22% chance to split in two', mimic: 'Opening a box causes a burst and scatters ten pickups', oculus: '+1% critical chance for every 30% pickup range', carnival: '+1% critical chance for every 3% dodge',
+  calendar: 'Every third {meteor} cast makes the next 1.5 times stronger', module: '{energy} has a 22% chance to split in two', mimic: 'Opening a chest causes a burst and scatters ten pickups', oculus: '+1% critical chance for every 30% pickup range', carnival: '+1% critical chance for every 3% dodge',
   leaf: 'A healing fruit appears every 100 seconds', pandora: 'Casts {cyclone}, {meteor} or {wave} every 5 seconds', eye: 'Life orbs cause a giant burst', aegis: '3% attack boost for every 10% less damage taken', wraith: 'Slip through enemies, so brief touches do no harm', core: '{sat} hits burst',
   tentacle: '{ray} damage +8% for each one', brand: 'Deals 15% more to enemies alive over 5 seconds', circuit: '1% attack boost for every mana orb, resetting every 5 seconds', pyramid: '3% attack boost for every active set', hat: '+1% attack for every 2% shorter cooldowns', robot: '{zone} damage +0.5% per level',
   fountain: '1% attack boost for every 200 mana held, up to 20%', unicorn: 'Choose a special passive', assas: 'The first hit on an enemy is critical', bell: 'Every 444 mana orbs clears everything close, at most every 30 seconds', spacetime: 'Time runs 24% faster and pays 24% more cells',
@@ -267,25 +267,25 @@ const SETS = {
   red: ['Dragon hoard', 'dmagic dheart tongue scale', { amp: .4, atk: .4, all: .4 }], venom: ['Venom', 'genome basil virus sample', {}, 'Enemy health cuts are 1.15 times stronger'],
   avalon: ['Safe island', 'excal merlin leaf grail', { regen: .1 }, 'Your aura is wider and 1.5 times stronger'], oracle: ['Foresight', 'akashic cube pyramid owl', {}, 'Passives are 25% stronger'],
   angel: ['Guardian', 'sacro halo stain cross', { revive: 1, hp: 1 }], five: ['Fifth cast', 'creation sip staff scroll', { all: .5 }, 'Every fifth cast of a spell deals 50% more'],
-  reaper: ['Harvest', 'scythe undead wraith lantern', {}, 'Enemies finished by the scythe burst'], deadeye: ['Steady aim', 'desp brand crow aim', {}, 'Every enemy defeated brings the next damage spell closer'],
-  trick: ['Sleight of hand', 'joker tarot clover bow', { crit: .07 }, 'The clover also sets off the jester'], sniper: ['First strike', 'ballista guill rose radar', {}, 'Deals 25% more to enemies above 75% health'],
+  reaper: ['Harvest', 'scythe undead wraith lantern', {}, 'Enemies finished by the {scythe} burst'], deadeye: ['Steady aim', 'desp brand crow aim', {}, 'Every enemy defeated brings the next damage spell closer'],
+  trick: ['Sleight of hand', 'joker tarot clover bow', { crit: .07 }, '{clover} also sets off {joker}'], sniper: ['First strike', 'ballista guill rose radar', {}, 'Deals 25% more to enemies above 75% health'],
   nuclear: ['Meltdown', 'uran amp bomb powder', { size: .2 }, '+1% attack for every 3% spell size'], zero: ['Full sprint', 'accel jet breeze broom', {}, 'The boost while walking is three times stronger'],
   arbiter: ['Final word', 'overM fairy starl mflame', { allX: 1.25 }], chronos: ['Out of time', 'ouro hat cat glass', { cd: .05 }, '1% attack boost for every 3% shorter cooldowns'],
   monarch: ['Crown jewels', 'crownL diamond sap ruby', {}, '+1% attack per common item and 3% per rare item'], architect: ['Master builder', 'gaia titan geom sealm golem', { amp: 1 }],
-  godhand: ['Pointed finger', 'bolt9 starl grail cross', {}, 'The great bolt gathers on one enemy, five times stronger'],
-  paladin: ['Oath', 'sealm aegis mshield force', { taken: .05 }, '100% attack boost while nothing can hurt you'], agi: ['Clear thinking', 'matrix single asi oculus', {}, 'The punch card also raises attack and attack boost'],
+  godhand: ['Pointed finger', 'bolt9 starl grail cross', {}, 'The bolt from {bolt9} gathers on one enemy, five times stronger'],
+  paladin: ['Oath', 'sealm aegis mshield force', { taken: .05 }, '100% attack boost while nothing can hurt you'], agi: ['Clear thinking', 'matrix single asi oculus', {}, '{matrix} also raises attack and attack boost'],
   hunt: ['Treasure hunt', 'map keyring mimic bag', { chest: 2 }], blood: ['Red moon', 'eclipse wolf hunter eye', {}, 'The frenzy boost never ends, and frenzy itself deals 25% more'],
   breaker: ['Masquerade', 'widow assas carnival mask cape', { critMX: 1.25 }], wonder: ['Small world', 'toy fairy unicorn story', { body: .09, foeHp: .09 }, 'Enemies are 9% smaller'],
-  cosmic: ['Beyond the edge', 'necro abyss clair', {}, 'The black book and the deep well lose their drawbacks'], android: ['Man and machine', 'plasma cyborg cog', {}, 'Tight focus and cold hands lose their drawbacks'],
+  cosmic: ['Beyond the edge', 'necro abyss clair', {}, '{necro} and {abyss} lose their drawbacks'], android: ['Man and machine', 'plasma cyborg cog', {}, '{plasma} and {cyborg} lose their drawbacks'],
   gravity: ['Heavy pull', 'amp push web', { slow: .05 }, 'The push reaches twice as far'], genius: ['Top marks', 'geom owl cap tome', { mana: .25 }, 'Bonus levels go 10 higher'],
   conflux: ['Meeting point', 'nexus ai asi circuit', {}, 'The favoured spell gains half as much again'], butcher: ['Night butcher', 'axe hunter meat crow', {}, 'Deals 15% more to boss waves'],
   gilga: ['Golden king', 'opul holy crownL roulette coin', {}, 'Every 2500 enemies defeated pulls in all mana'], homun: ['Clay child', 'dna stone heart organic', {}, '30% chance to get back up when you fall'],
-  broker: ['Friend of the merchant', 'bouquet stone cat rose', {}, 'Discounted items at the merchant are free'], requiem: ['Last bell', 'bell roster wraith exor', {}, 'Enemies finished by the black list ring the bell sooner'],
-  fanatic: ['True believer', 'occult necro brand', {}, 'The chalk mark is twice as strong and twice as fast'], medusa: ['Stone gaze', 'hydra occult aegis mutagen', {}, 'Deals 1% more for each time the many-headed weed bit an enemy'],
+  broker: ['Friend of the merchant', 'bouquet stone cat rose', {}, 'Discounted items at the merchant are free'], requiem: ['Last bell', 'bell roster wraith exor', {}, 'Enemies finished by {roster} bring {bell} closer'],
+  fanatic: ['True believer', 'occult necro brand', {}, '{brand} is twice as strong and twice as fast'], medusa: ['Stone gaze', 'hydra occult aegis mutagen', {}, 'Deals 1% more for each time {hydra} bit an enemy'],
   dominus: ['Lord of the ring', 'domain tongue ore scape', {}, '25% fused spell damage for every fusion you have'],
-  elixir: ['Good medicine', 'leaf root potion', { heal: .5 }, 'The syrup is ready 20 seconds sooner'], factor: ['Quick to mend', 'heart organic pack', { regen: .5 }, 'Stored health also grows on its own'],
+  elixir: ['Good medicine', 'leaf root potion', { heal: .5 }, '{potion} is ready 20 seconds sooner'], factor: ['Quick to mend', 'heart organic pack', { regen: .5 }, 'Stored health also grows on its own'],
   steam: ['Clockwork', 'stop watch cog', { gear: .12, dur: .12 }], nymph: ['Four elements', 'cauldron lightn weather scepter', { all: 1 }],
-  chaos: ['Loud music', 'pandora imp harmony harp', {}, 'The music box casts at double damage'], genie: ['Three wishes granted', 'fountain merc aurora sap', { mana: .1 }, 'Normal enemies sometimes drop a large mana orb'],
+  chaos: ['Loud music', 'pandora imp harmony harp', {}, '{pandora} casts at double damage'], genie: ['Three wishes granted', 'fountain merc aurora sap', { mana: .1 }, 'Normal enemies sometimes drop a large mana orb'],
   machine: ['Fortress', 'flag hammer golem cog', { atk: .2 }, 'The standing boost is always full'],
 };
 for (const [id, items] of Object.entries({ bolt: 'free ether bullet star', fire: 'phoenix candle torch', spirit: 'wand ether star fly', sat: 'saw core magnet orb', nova: 'moon skadi snow', thunder: 'mjol lightn rod', zone: 'robot magnet batt', wave: 'flute chimera weather', meteor: 'gate candle calendar',
@@ -316,8 +316,9 @@ const CLASSES = {
   warlord: ['Bellows mage', 'i_flame', caster('flame', wide('flame'))],
   black: ['Night mage', 'x_undead', [{ start: { bolt: 1 }, burst: .1 }, { pasUp: { size: 1 } }, { burst: .05 }, { burst: .05 }, { size: .03 }]],
 };
+const spellsIn = mods => [...new Set(Object.entries(mods || {}).flatMap(([k, v]) => k === '_' ? spellsIn(v) : k === 'rule' ? v === 'pandora' ? [] : [...(RULES[v] || '').matchAll(/\{(\w+)\}/g)].map(m => m[1]) : (k.split('.')[1] || '').split('+')).filter(id => SPELLS[id]))];
 const CLASS_COST = [0, 60, 120, 240, 480];
-Object.assign(RULES, { arcanist: 'One choice fewer, and mana cannot be taken instead', bishop: '10% attack boost for every shield you hold', digger: 'A box appears every 15 levels' });
+Object.assign(RULES, { arcanist: 'One choice fewer, and mana cannot be taken instead', bishop: '10% attack boost for every shield you hold', digger: 'A chest appears every 15 levels' });
 
 // item you start with: [item, what unlocking it adds for good]
 const STARTERS = { free: { 'd.bolt': .05 }, core: { 'd.sat': .05 }, moon: { 'd.nova': .05 }, mjol: { 'd.thunder': .05 }, gate: { 'd.meteor': .05 }, ore: { atk: .02 }, wand: { 'd.spirit': .05 }, aegis: { taken: .02 }, tentacle: { 'd.ray': .05 }, palm: { 'd.cyclone': .05 },

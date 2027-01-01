@@ -11,6 +11,24 @@ const fill = (g, color, path) => { g.fillStyle = color; g.fill(new Path2D(path))
 const line = (g, color, width, path) => { g.strokeStyle = color; g.lineWidth = width; g.stroke(new Path2D(path)); };
 const dot = (g, color, x, y, r, ry = r) => { g.fillStyle = color; g.beginPath(); g.ellipse(x, y, r, ry, 0, 0, TAU); g.fill(); };
 const mirror = (g, draw) => { draw(); g.save(); g.scale(-1, 1); draw(); g.restore(); };
+const DANGER = '#ff2f45', FRIEND = '#3dffd2', SHADE = '#0a0a14';
+function edged(img, color, width, core) {
+  const k = img.width / img.w, pad = 6, layer = () => { const c = document.createElement('canvas'); c.width = img.width + pad * 2 * k; c.height = img.height + pad * 2 * k; return c; };
+  const solid = layer(), s = solid.getContext('2d', { willReadFrequently: true }), rgb = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16));
+  s.drawImage(img, pad * k, pad * k);
+  const data = s.getImageData(0, 0, solid.width, solid.height), px = data.data;
+  for (let i = 0; i < px.length; i += 4) { px[i] = rgb[0]; px[i + 1] = rgb[1]; px[i + 2] = rgb[2]; px[i + 3] = px[i + 3] > 130 ? 255 : 0; }
+  s.putImageData(data, 0, 0);
+  const stamp = (g, r) => { for (let i = 0; i < 12; i++) g.drawImage(solid, Math.cos(i / 12 * TAU) * r * k, Math.sin(i / 12 * TAU) * r * k); };
+  const c = layer(), g = c.getContext('2d');
+  stamp(g, width + 1.1); g.globalCompositeOperation = 'source-in'; g.fillStyle = SHADE; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over';
+  stamp(g, width);
+  if (core) { const dark = layer(), d = dark.getContext('2d'); stamp(d, width * .5); d.globalCompositeOperation = 'source-in'; d.fillStyle = core; d.fillRect(0, 0, dark.width, dark.height); g.drawImage(dark, 0, 0); }
+  g.drawImage(img, pad * k, pad * k);
+  g.globalCompositeOperation = 'destination-over'; g.shadowColor = color; g.shadowBlur = 5 * k; g.drawImage(solid, 0, 0);
+  c.w = img.w + pad * 2; c.h = img.h + pad * 2; c.low = img.w * .4;
+  return c;
+}
 const glow = (r, color) => sprite(r * 2, r * 2, g => shine(g, r, color));
 function shine(g, r, color) {
   const f = g.createRadialGradient(0, 0, 0, 0, 0, r);
@@ -85,8 +103,8 @@ const ART = {
   mote: orb(12, '#3f9dff', '#ffffff'),
   halo: glow(150, '#ffffff1c'),
   ember: glow(20, '#ff7a1ed0'),
-  mana1: orb(17, '#3f9dff', '#ffffff'), mana4: orb(23, '#ff9320', '#ffffff'), mana15: orb(32, '#ff3b6b', '#ffffff'), life: sprite(34, 34, g => { shine(g, 17, '#ff2a4ac0'); const h = 'M0 10Q-13 0-9-6Q-4-11 0-5Q4-11 9-6Q13 0 0 10z'; line(g, '#ffffff', 3.4, h); fill(g, '#ff1f43', h); fill(g, '#ffffff', 'M-6-5Q-4-7-3-4Q-5-3-6-1Q-8-3-6-5z'); }),
-  ward: orb(34, '#8fe6ff', '#ffffff'), frenzy: orb(34, '#ff2a1a', '#ffd0a0'), greed: orb(34, '#ffd21e', '#ffffff'), cleanse: orb(34, '#ffffff', '#ffffff'),
+  mana1: orb(17, '#3f9dff', '#ffffff'), mana4: orb(23, '#ffb020', '#ffffff'), mana15: orb(32, '#e9dcff', '#ffffff'), life: sprite(34, 34, g => { shine(g, 17, '#ff2a4ac0'); const h = 'M0 10Q-13 0-9-6Q-4-11 0-5Q4-11 9-6Q13 0 0 10z'; line(g, '#ffffff', 3.4, h); fill(g, '#ff1f43', h); fill(g, '#ffffff', 'M-6-5Q-4-7-3-4Q-5-3-6-1Q-8-3-6-5z'); }),
+  ward: orb(34, '#8fe6ff', '#ffffff'), frenzy: orb(34, '#ff9a2e', '#fff0d0'), greed: orb(34, '#ffd21e', '#ffffff'), cleanse: orb(34, '#ffffff', '#ffffff'),
   chest: box('#ffffff', '#000000', '#ffffff'), black: box('#000000', '#ff3b2a', '#ff3b2a'),
   pot: blaze(36, 3), star: sprite(60, 60, g => { shine(g, 30, '#ff3c00c0'); ragged(g, 31, 16, 17, 26, '#ff7a12'); ragged(g, 32, 12, 14, 19, '#ffd63c'); ragged(g, 33, 10, 11, 14, '#5a1c08'); specks(g, 34, 10, 22, ['#ff9a2e', '#000000']); }),
   puff: sprite(48, 38, g => { shine(g, 19, '#ff3c0090'); fill(g, '#ff4a12', 'M-12 0Q-10-12 2-12Q8-14 21-9Q15-5 22-1Q15 3 20 9Q8 13 1 12Q-10 12-12 0z'); fill(g, '#ff9a2e', 'M-9 0Q-7-8 2-8Q8-8 14-4Q9 0 15 5Q6 9 1 8Q-7 8-9 0z'); fill(g, '#ffe98c', 'M-6 0Q-4-5 2-5Q8-2 6 0Q8 3 1 5Q-4 5-6 0z'); }),
@@ -181,7 +199,7 @@ function inkScene(w, h, floor) {
 }
 
 /* ---------- the same drawing in another colour, for shaped and fused spells ---------- */
-const HUES = ['#ffc21e', '#3df09a', '#ff86d2'], FUSED = '#b066ff', ULTRA = '#22eaff';
+const HUES = ['#ffc21e', '#ffffff', '#ff7a3c'], FUSED = '#9a5cff', ULTRA = '#22eaff';
 function dyed(img, tint) {
   const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), rgb = [1, 3, 5].map(i => parseInt(tint.slice(i, i + 2), 16));
   c.width = img.width; c.height = img.height; c.w = img.w; c.h = img.h;
