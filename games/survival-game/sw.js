@@ -1,6 +1,6 @@
 /* Keeps the game playable offline once it has loaded one time. Bump VERSION, and ?v= here and in index.html, when a file changes. */
-const VERSION = 'survival-3';
-const FILES = ['./', 'index.html', 'data.js?v=3', 'names.js?v=3', 'art.js?v=3', 'icons.js?v=3', 'skin-names.js?v=3', 'skins.js?v=3', 'flights.js?v=3', 'themes.js?v=3', 'game.js?v=3', 'favicon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
+const VERSION = 'survival-4';
+const FILES = ['./', 'index.html', 'data.js?v=4', 'names.js?v=4', 'art.js?v=4', 'icons.js?v=4', 'skin-names.js?v=4', 'skins.js?v=4', 'flights.js?v=4', 'themes.js?v=4', 'game.js?v=4', 'favicon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

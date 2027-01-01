@@ -142,9 +142,9 @@ const PLAIN = [...Object.values(LISTS), [ULTS, 0], [SETS, 0], [CLASSES, 0], [Obj
 const INK_RUNES = { ward: 'Ward', frenzy: 'Frenzy', greed: 'Greed', cleanse: 'Cleanse', curse: 'Curse', fruit: 'Healing fruit' };
 const TOKENS = { mana1: ['mana', 8.5, '#3f9dff'], mana4: ['mana', 11, '#ffb020'], mana15: ['mana', 15, '#e9dcff'], life: ['life', 16, '#ff2a4a'], ward: ['ward', 19, '#8fe6ff'], frenzy: ['frenzy', 19, '#ff9a2e'], greed: ['greed', 19, '#ffd21e'], cleanse: ['cleanse', 19, '#f4f4ff'], curse: ['curse', 19, '#e040ff'], fruit: ['fruit', 18, '#3ddc3a'],
   cell1: ['cell', 11, '#1fe0b0'], cell5: ['cell', 14, '#1fe0b0'], cell25: ['cell', 19, '#1fe0b0'], chest: ['chest', 21, '#e8d9b0'], black: ['black', 22, '#b06bff'], relic: ['relic', 21, '#ff4a3a'], shop: ['shop', 26, '#ffd21e'] };
-const INK_TOKENS = {};
 for (const grade in GRADES) ART[grade] = chestArt('ink', grade);
 const greenEdge = (key, img) => edged(img, FRIEND, /^(mana|cell1)/.test(key) ? .9 : 1.5);
+const INK_TOKENS = Object.fromEntries(Object.keys(TOKENS).map(key => [key, greenEdge(key, ART[key])]));
 const HUE_WORDS = [[/\b(red|ruby|cherry|chilli|fire|burning|burnt|hot|heart|jam|dragon|boiling|lava|flame|heat)\b/i, '#ea4a3f'], [/\b(blue|frozen|frosted|ice|icicle|cold|polar|snow|winter|cooling)\b/i, '#5fb8ff'], [/\b(green|kelp|toxic|evergreen|moss|mossy|oak|sour)\b/i, '#6cc95a'], [/\b(black|dark|midnight|night)\b/i, '#4b4560'],
   [/\b(gold|golden|sun|amber|honey|dawn|brass|lucky)\b/i, '#ffc93a'], [/\b(silver|clear|glass|steel|iron|white|crystal)\b/i, '#cfdbe6'], [/\b(copper|ginger|cookie|pretzel|wood|clay|leather|gingerbread|carrot|pumpkin)\b/i, '#d98a45']];
 const entries = text => text.split(/[\n,]/).map(t => { const [name, picture] = t.trim().split(':'); return [name, picture || name.split(' ').at(-1).toLowerCase()]; });
@@ -172,7 +172,7 @@ function wearSkin(look, original) {
   LOOK = look; dressed = outfit(look) || {};
   for (const [row, at, name] of PLAIN) row[at] = name;
   if (typeof useNames === 'function') useNames(look === 'ink' && original);
-  for (const key in TOKENS) ART[key] = dressed.tokens?.[key] || (INK_TOKENS[key] ??= greenEdge(key, ART[key]));
+  for (const key in TOKENS) ART[key] = dressed.tokens?.[key] || INK_TOKENS[key];
   if (!dressed.names) return;
   for (const [list, [table, at]] of Object.entries(LISTS)) Object.values(table).forEach((row, i) => { row[at] = dressed.names[list][i]; });
   for (const [id, b, row] of SHAPES) row[0] = shapeNames[id + b];

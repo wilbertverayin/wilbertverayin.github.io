@@ -19,7 +19,7 @@ const SPELLS = {
   flame:   { name: 'Bellows', dmg: 500, cd: 4, num: 15, gap: .06, about: 'Blows fire the way you are walking',
     lv: [{ n: 6 }, { d: .5 }, { z: .2 }, { n: 6 }, { d: .5 }, {}] },
   hail:    { name: 'Hailstones', dmg: 700, cd: 6, num: 20, gap: .1, about: 'Rains around you and freezes',
-    lv: [{ n: 6 }, { d: .5 }, { c: .15 }, { n: 6 }, { d: .5 }, {}] },
+    lv: [{ n: 8 }, { d: .5 }, { c: .15 }, { n: 8 }, { d: .5 }, {}] },
   wave:    { name: 'Dew wave', dmg: 700, cd: 8.5, num: 8, gap: 0, about: 'Sweeps across the whole field',
     lv: [{ n: 3 }, { d: .5 }, { c: .15 }, { n: 3 }, { d: .5 }, {}] },
   spirit:  { name: 'Fireflies', dmg: 650, cd: .9, num: 1, gap: .1, about: 'Hovers beside you and shoots through enemies, right across the screen', lv: [...each(1), {}] },
@@ -43,13 +43,13 @@ for (const s of Object.values(SPELLS)) { s.max = s.lv.length + 1; s.forks ??= [s
 
 const FORKS = {
   bolt: [
-    { arrow: ['Needle', 'Passes through every enemy and flies faster', { d: .8, z: 1.8 }], rocket: ['Firework', 'Splits in three and bursts', { d: .5, a: 2 }], trio: ['Fan', 'Aims at two more enemies', {}] },
+    { arrow: ['Needle', 'Passes through every enemy and flies faster', { m: 1.5, z: 1.8 }], rocket: ['Firework', 'Splits in three and bursts', { d: .5, a: 2 }], trio: ['Fan', 'Aims at two more enemies', { d: .5 }] },
     { quick: ['Rapid spark', '', { n: 1, c: .2 }], wild: ['Pinwheel', 'Sprays in every direction', { N: 5, d: .5, a: 3 }], twins: ['Reflections', 'Three copies of you do the casting', { C: 1.5 }] }],
   fire: [{ big: ['Boiler', 'The first shot in each cast is 1.5 times stronger and wider', { d: .8 }], gas: ['Fumes', 'The burst spreads and hits three times', { d: -.3 }], drift: ['Floating coals', 'Shots drift around you and pass through one enemy', {}] }],
   thunder: [{ clap: ['Rolling thunder', 'Each strike can repeat up to three times', { c: .25 }], wide: ['Sheet lightning', 'Wider strikes on random ground', { d: .8 }], judge: ['Skyfall', 'All strikes merge into one that grows with your count', { m: 5, C: 2 }] }],
   meteor: [{ crater: ['Smoulder', 'Leaves a burning crater for 3 seconds', {}], shower: ['Star shower', '', { N: 3, d: -.25, z: -.25 }], giant: ['Wishing star', 'All of them merge into one that grows with your count', { m: 3, C: 2 }] }],
   cyclone: [{ squall: ['Squall', '', { n: 2, c: .1 }], coil: ['Static coil', 'Shrinks while firing shots', { m: 2, z: .3 }], hollow: ['Sinkhole', 'Opens on random ground and swells fast', { t: -.5, C: 2 }] }],
-  shock: [{ chain: ['Jumping static', 'Casts one to three more shocks from where each one ends', { d: .5 }], surge: ['Power surge', 'Half of the hits deal 2.5 times damage', { c: .15 }], seek: ['Conductor', 'Goes for the nearest enemies', { m: 3, z: 1 }] }],
+  shock: [{ chain: ['Jumping static', 'Casts one to three more shocks from where each one ends', { d: .5 }], surge: ['Power surge', 'Bursts where it ends. Bigger spells also hit harder', {}], seek: ['Conductor', 'Goes for the nearest enemies', { m: 3, z: 1 }] }],
   energy: [{ back: ['Homing pollen', 'Returns to you at the end', { N: 1.35 }], buzz: ['Sticky pollen', 'Keeps hitting every 0.3 seconds', { t: 1.5, z: .25, d: -.25 }], burst: ['Seed pods', 'Spreads in a ring and bursts for double', { d: .3 }] }],
   flame: [{ ramp: ['Deep breath', 'Builds up to 4 times damage and 1.5 times size', { N: 1.25 }], pair: ['Twin nozzles', 'Two flames at once', { c: .2 }], three: ['Weathervane', 'Blows to both sides too', { d: .3, N: .67 }] }],
   hail: [{ cold: ['Deep chill', 'Enemies slow down more and more while it falls', { N: 1.3 }], heavy: ['Ice lumps', '', { m: 2, z: .35, N: .5 }], fire: ['Hot hail', 'Bursts twice, no longer freezes', {}] }],
@@ -57,9 +57,9 @@ const FORKS = {
   spirit: [{ rush: ['Swarm', 'Fires faster the more you have', { c: .2 }], blade: ['Wing blades', 'Cuts right across the screen at once', { m: 2.5 }], queen: ['Firefly queen', 'Merges into one that fires 15 shots for each, all around', { C: 5 }] }],
   sat: [{ sling: ['Slingshot', 'Spins up to three times faster, then eases off', {}], rings: ['Two rings', '', { N: 2, z: -.33 }], moon: ['Harvest moon', 'Merges into one. Damage and size grow with your count', {}] }],
   ray: [{ mirror: ['Mirror', 'A second beam on the opposite side', { d: .5 }], spin: ['Lighthouse', 'Beams sweep around you', { m: 2, C: 1.5 }], prism: ['Prism', 'Random directions, hits every half second', { t: 3 }] }],
-  zone: [{ volt: ['High voltage', '', { d: .8, z: .3 }], stun: ['Stunner', 'Every fourth shock stuns', {}], pulse: ['Pulse', 'One big expanding ring instead of a steady hum', { m: 5 }] }],
+  zone: [{ volt: ['High voltage', '', { d: .8, z: .3 }], stun: ['Stunner', 'Every fourth shock stuns', { c: .1 }], pulse: ['Pulse', 'One big expanding ring instead of a steady hum', { m: 5 }] }],
   nova: [{ deep: ['Hard freeze', 'Also freezes enemies just outside, 25% longer', {}], three: ['Triple frost', 'Three bursts, each 1.5 times the last', { z: -.2, C: 2 }], quake: ['Ground frost', 'Stuns instead of freezing', { m: 2, z: .25 }] }],
-  lava: [{ melt: ['Clinging wax', 'Each hit makes an enemy take 5% more damage, up to 30%', { c: .15 }], drops: ['Drips', '', { N: 2, z: -.2, t: -.2 }], vat: ['Wax vat', 'Pools merge into one that grows with your count', { m: 2, C: 2 }] }],
+  lava: [{ melt: ['Clinging wax', 'Each hit makes an enemy take 5% more damage, up to 30%', { c: .15 }], drops: ['Drips', '', { N: 2, z: -.2, t: -.2 }], vat: ['Wax vat', 'Pools merge into one that grows with your count', { m: 2, C: 1.5 }] }],
   flash: [{ core: ['Bright core', 'The middle of the beam deals 10 times damage', { z: .3 }], many: ['Sunburst', '', { n: 5, C: 2 }], rake: ['Sun rake', 'Random beams in threes, one more each cast up to four', { d: .33, z: -.5 }] }],
   shield: [{ thick: ['Thick glass', 'Holds two more charges', {}], recast: ['Glassblower', 'Recharges two at a time and holds one more', { C: 1.2 }], shatter: ['Shatter', 'A broken charge bursts four times', {}] }],
   cloak: [{ long: ['Long cloak', '', { t: .8 }], snap: ['Unveil', 'Ends with a huge burst', {}], feed: ['Night feeder', 'Kills while cloaked heal 0.1% and mana gain is up 33%', {}] }],
@@ -69,11 +69,11 @@ const FORKS = {
 
 // name, main spell + its fork, spent spell + its fork, text, mods for the main spell
 const FUSIONS = {
-  avatar:   ['Hall of mirrors', 'bolt', 'twins', 'spirit', 'rush', 'Six copies cast for you', { m: 10, c: .33 }],
+  avatar:   ['Hall of mirrors', 'bolt', 'twins', 'spirit', 'rush', 'Six copies each fire one shot. Count adds damage', { m: 10, c: .33 }],
   pyro:     ['Festival', 'bolt', 'rocket', 'energy', 'burst', 'Bursts across the field, 1 to 9 times power', { m: 5, z: .5 }],
   blaster:  ['Long needle', 'bolt', 'arrow', 'flash', 'core', 'Every sixth shot hits 7 times harder', { m: 5, z: .5 }],
   demon:    ['Boilover', 'fire', 'big', 'energy', 'burst', 'Fires in a full ring', { m: 6.66, N: 4, C: 3.3, p: 2 }],
-  plague:   ['Choking fog', 'fire', 'gas', 'bolt', 'wild', 'Bursts on random enemies, four hits each', { m: 20, z: 1, C: 2 }],
+  plague:   ['Choking fog', 'fire', 'gas', 'bolt', 'wild', 'Bursts on random enemies, four hits each. Bigger spells hit harder, and piercing adds bursts', { m: 20, z: 1, C: 2 }],
   tempest:  ['Tempest', 'thunder', 'clap', 'shock', 'chain', 'Five strikes in a row at random', { m: 12 }],
   wrath:    ['Open sky', 'thunder', 'wide', 'meteor', 'shower', 'Three times the strikes', { m: 5, N: 3 }],
   pillar:   ['Pillar of light', 'thunder', 'judge', 'meteor', 'giant', 'The strike also stuns everything around it', { m: 7, z: .25, C: 1.25 }],
@@ -95,13 +95,13 @@ const FUSIONS = {
   phoenix:  ['Steam', 'wave', 'flood', 'hail', 'fire', 'Leaves fire behind and grants one more life', { m: 24, c: .3, N: .5, _: { revive: 1 } }],
   nova9:    ['Midsummer', 'spirit', 'queen', 'energy', 'burst', 'One huge volley', { m: 24, z: 1, N: .25, C: 2 }],
   spear:    ['Long flight', 'spirit', 'rush', 'flash', 'core', 'Slower, far larger and faster shots', { m: 10, z: 2, C: 2 }],
-  sword:    ['Scissor wings', 'spirit', 'blade', 'shock', 'chain', 'Cuts to an enemy anywhere in view, then slashes all around it', { m: 6 }],
+  sword:    ['Scissor wings', 'spirit', 'blade', 'shock', 'chain', 'Cuts to an enemy anywhere in view, then slashes all around it. Shorter cooldowns add damage and slashes', { m: 3 }],
   field:    ['Lantern parade', 'sat', 'sling', 'zone', 'volt', 'Always spins at double speed', { m: 7, z: 1 }],
   hyperion: ['Two moons', 'sat', 'moon', 'meteor', 'giant', 'A second one that freezes', { d: .5 }],
   bombard:  ['Floodlights', 'ray', 'spin', 'flash', 'many', 'Short, enormous beams in random directions', { m: 20, z: 4, t: -.75 }],
   terra:    ['Live wire', 'ray', 'prism', 'shock', 'seek', 'Beams keep changing direction', { m: 4, c: .5 }],
   rainbow:  ['Rainbow', 'ray', 'mirror', 'bolt', 'wild', 'Five random fans of beams', { m: 7, c: .25 }],
-  destroyer:['Overcharge', 'zone', 'volt', 'shield', 'shatter', 'On for 3 seconds, off for 7', { m: 99, z: .99, _: { regen: -.1 } }],
+  destroyer:['Overcharge', 'zone', 'volt', 'shield', 'shatter', 'On for 3 seconds, then off for 5 or less with shorter cooldowns', { m: 99, z: .99, _: { regen: -.1 } }],
   frozen:   ['Cold pulse', 'zone', 'pulse', 'nova', 'three', 'Freezes, and builds up over four pulses', { m: 20 }],
   meissner: ['Repeller', 'zone', 'stun', 'shock', 'seek', 'Stuns deal 10 times damage and push back', { m: 6, z: 1, _: { amp: .25 } }],
   blossom:  ['Snow flowers', 'nova', 'three', 'wave', 'cross', 'Bursts 24 times beside enemies', { m: 24, c: .3 }],
@@ -112,7 +112,7 @@ const FUSIONS = {
   frenzy:   ['Sun storm', 'flash', 'rake', 'bolt', 'wild', 'Starts at three beams and climbs to seven', { m: 7, c: .5 }],
   exidium:  ['High noon', 'flash', 'core', 'purge', 'mend', 'A much wider core', { m: 7, z: 1, c: .5 }],
   genocide: ['One great lamp', 'ray', 'spin', 'spirit', 'queen', 'One fast beam. Every count adds 4 times damage, and size turns into damage', { t: -.33, C: 1.33 }],
-  plasmaRay:['Standing beams', 'ray', 'spin', 'sat', 'moon', 'Four beams that never stop, more with shorter cooldowns', {}],
+  plasmaRay:['Standing beams', 'ray', 'spin', 'sat', 'moon', 'Four beams that never stop, more with shorter cooldowns. Count adds damage', {}],
   brandish: ['Seven slashes', 'flash', 'core', 'spirit', 'blade', 'Seven or more in a row all around. Only the core hits', { c: .5 }],
   flameStorm:['Marching stars', 'meteor', 'crater', 'flame', 'three', 'Lands in lines from you, with more lines and more power further out', { m: 10 }],
   ghastly:  ['Will of its own', 'fire', 'drift', 'sat', 'rings', 'Wanders through everything and bursts for triple at the end', { m: 4, c: .33 }],
@@ -254,7 +254,7 @@ const RULES = {
   hydra: 'Each hit also removes 1% of current health, up to 25 times per enemy', merlin: 'Up to 25% attack boost as your mana bar fills', necro: 'Health cannot go above half', single: 'Small mana orbs become medium', toy: 'Giant enemies are 15% smaller', roster: 'After 100 defeated, the next 50 hits finish any normal enemy',
   wolf: 'Frenzy every 2500 enemies defeated', abyss: 'Half of your extra mana gain becomes attack', roulette: 'A random legendary item', matrix: 'All damage +20% of your size, duration and cooldown bonuses', accel: '−1% cooldowns for every 3% walking speed', overM: 'All damage +15% for every spell at full level',
   scythe: 'The first hit has an 8% chance to finish a normal enemy', akashic: '1% attack boost for every 2 levels', dna: '8% attack boost and health for every giant boss defeated, a little less each time', cube: 'Every passive goes up a level', tao: 'Every passive you have goes up a level', joker: 'Critical hits have a 50% chance to multiply twice',
-  gaia: '+3% attack for every 20 health', holy: 'A random rune takes effect every 45 seconds', crownL: 'Attack boost 1% per epic item and 5% per special item', eclipse: 'Deals up to 50% more the less health an enemy has', excal: 'Deals 25% more to enemies inside your aura', nexus: 'Choose one attack spell for +240% damage', countess: 'Giant enemies burst when defeated',
+  gaia: '+3% attack for every 10 health', holy: 'A random rune takes effect every 45 seconds', crownL: 'Attack boost 1% per epic item and 5% per special item', eclipse: 'Deals up to 50% more the less health an enemy has', excal: 'Deals 25% more to enemies inside your aura', nexus: 'Choose one attack spell for +240% damage', countess: 'Giant enemies burst when defeated',
   open: 'Deals 50% more to enemies above 75% health', sacro: 'Attack boosted 75% while above 75% health',
 };
 const TIERS = ['', 'Common', 'Rare', 'Epic', 'Special', 'Legendary'];
@@ -262,7 +262,7 @@ const TIERS = ['', 'Common', 'Rare', 'Epic', 'Special', 'Legendary'];
 
 // item sets: name, items, mods, text
 const SETS = {
-  opus: ['Life work', 'stone sip abyss single pyramid', {}, 'Every other synergy needs one item fewer'],
+  opus: ['Life work', 'stone sip abyss single pyramid', {}, 'Every other synergy needs one item fewer, but never skips the item its effect depends on'],
   ego: ['Living blade', 'msword imp eye ore', {}, 'Finishes enemies below 25% health'], nightmare: ['Bad dream', 'maiden countess carnival guill', {}, 'Bursts from defeated enemies are larger and sometimes triple'],
   red: ['Dragon hoard', 'dmagic dheart tongue scale', { amp: .4, atk: .4, all: .4 }], venom: ['Venom', 'genome basil virus sample', {}, 'Enemy health cuts are 1.15 times stronger'],
   avalon: ['Safe island', 'excal merlin leaf grail', { regen: .1 }, 'Your aura is wider and 1.5 times stronger'], oracle: ['Foresight', 'akashic cube pyramid owl', {}, 'Passives are 25% stronger'],
@@ -291,6 +291,7 @@ const SETS = {
 for (const [id, items] of Object.entries({ bolt: 'free ether bullet star', fire: 'phoenix candle torch', spirit: 'wand ether star fly', sat: 'saw core magnet orb', nova: 'moon skadi snow', thunder: 'mjol lightn rod', zone: 'robot magnet batt', wave: 'flute chimera weather', meteor: 'gate candle calendar',
   cyclone: 'palm weather totem', shock: 'cable lightn rod', flame: 'breath newt torch', energy: 'arm mirror module', hail: 'crown skadi snow', ray: 'tentacle mirror prism', lava: 'sulfur chimera newt', flash: 'spear chimera lightn' })) SETS['m_' + id] = [`${SPELLS[id].name} practice`, items, { [`d.${id}`]: .5 }];
 for (const s of Object.values(SETS)) s[1] = s[1].split(' ');
+const SET_KEYS = { ego: ['msword'], nightmare: ['maiden'], reaper: ['scythe'], deadeye: ['desp'], zero: ['jet'], godhand: ['bolt9'], agi: ['matrix'], conflux: ['nexus'], requiem: ['bell', 'roster'], fanatic: ['brand'], medusa: ['hydra'], chaos: ['pandora'] };
 
 // classes: name, drawing, what each of the five levels adds. "start" is given at the start of a run, "each" is [levels, mods]. Level 5 counts for every class.
 const caster = (id, four) => [{ start: { [id]: 1 }, each: [5, { [`m.${id}`]: .03 }] }, { start: { [id]: 1 } }, { [`c.${id}`]: .2 }, four, { [`d.${id}`]: .2 }];
