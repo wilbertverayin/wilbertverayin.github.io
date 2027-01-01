@@ -38,6 +38,7 @@ const BOOST = { prep: true, xp: 3, walk: 1.3 };
 const meta = { cells: 0, cls: 'wizard', lv: {}, item: 'free', items: ['free'], res: {} };
 try { Object.assign(meta, JSON.parse(store.get('moth-meta')) || {}); } catch {}
 const saveMeta = () => store.set('moth-meta', JSON.stringify(meta));
+const SAVE_EVERY = 30;
 if (BOOST.prep) {
   if (!store.get('moth-meta-before')) store.set('moth-meta-before', JSON.stringify(meta));
   for (const id in CLASSES) meta.lv[id] = 5;
@@ -65,7 +66,7 @@ let G, ST, P, W, H, S, state = 'title', acc = 0, last = 0, stick = null, seen = 
 const keys = {};
 
 const fresh = () => ({ v: 4, t: 0, x: 0, y: 0, dx: 0, dy: 0, ang: TAU / 4, face: 1, walk: 0, still: 0, hp: 100, hurt: 0, lvl: 1, xp: 0, kills: 0, spawn: 0, shake: 0, uid: 1,
-  own: { bolt: 1 }, br: {}, fus: [], gone: [], pas: {}, knk: [], items: [], charges: FUSIONS_A_NIGHT, lives: 0, me: null, saves: 5, full: 5, peak: 1, easiest: opts.hard, round: null, rounds: 0, thorns: [], ench: {}, passed: [], ults: [], back: null, hour: 0, swaps: 0, purse: 0, orbs: 0, stack: 0, cells: 0, paid: 0, black: 0, extra: 0, list: 0, tally: 0, nexus: '', casts: {}, note: null,
+  own: { bolt: 1 }, br: {}, fus: [], gone: [], pas: {}, knk: [], items: [], charges: FUSIONS_A_NIGHT, lives: 0, me: null, saves: 5, full: 5, peak: 1, easiest: opts.hard, round: null, rounds: 0, thorns: [], ench: {}, passed: [], ults: [], back: null, hour: 0, swaps: 0, spent: 0, purse: 0, orbs: 0, stack: 0, cells: 0, paid: 0, black: 0, extra: 0, list: 0, tally: 0, nexus: '', casts: {}, note: null,
   cd: {}, q: [], foes: [], shots: [], zones: [], booms: [], rays: [], drops: [], fx: [], pend: [], offer: null, won: false,
   sa: 0, sh: 0, cl: 0, ci: 0, ward: 0, frenzy: 0, greed: 0, sap: 0, cold: 0, white: 0, next: { orb: 0, chest: 25, rune: 40, elite: 60, boss: 180, shop: 150, relic: 270, holy: 45 } });
 
@@ -100,7 +101,7 @@ const ultNeeds = f => [ULTS[f][1] && CLASSES[ULTS[f][1]][0], ITEMS[ULTS[f][2]][1
 const hasSet = k => ST.sets.includes(k);
 const rule = k => ST.rules[k];
 const used = id => G.fus.some(f => FUSIONS[f][1] === id);
-const spellLevels = () => Object.values(G.own).reduce((a, b) => a + b, 0);
+const spellLevels = () => Object.values(G.own).reduce((a, b) => a + b, G.spent);
 function applyMe(me) {
   CLASSES[me.cls][2].slice(0, me.lvl).forEach((m, i) => { if (i < 4) apply(m); if (m.each) apply(scaled(m.each[1], Math.floor(G.lvl / m.each[0]))); });
   for (const c of me.full) apply(CLASSES[c][2][4]);
@@ -136,7 +137,7 @@ function derive() {
   if (hasSet('android')) { ST.size += .2; ST.heal += 9; }
   if (hasSet('dominus')) ST.fus += .25 * G.fus.length;
   if (fused('overmind')) { ST.amp += .015 * levels; ST.size += .005 * levels; ST.cd *= 1 - Math.min(.5, .003 * levels); }
-  if (fused('deus')) { ST.allX *= 1 + .0125 * levels; ST.cd *= 1 - Math.min(.3, .00125 * levels); }
+  if (fused('deus')) { ST.allX *= 1 + .01 * levels; ST.cd *= 1 - Math.min(.3, .001 * levels); }
   if (fused('gateC')) ST.amp += .2 * G.fus.length;
   ST.size *= ST.sizeX;
   if (rule('accel')) ST.cd *= 1 - Math.min(.4, Math.max(0, ST.speed - 1) / 3);
@@ -425,7 +426,7 @@ function castAll(dt) {
 
   if (on('zone') && fused('calibrate')) {
     const v = stats('zone');
-    for (const [x, y, r] of hums()) for (const e of near(x, y, r)) if (!(e.zn > G.t)) { e.zn = G.t + .25; strike(e, v.dmg, 'zone'); }
+    for (const [x, y, r] of hums()) for (const e of near(x, y, r)) if (!(e.zn > G.t)) { e.zn = G.t + v.tick; strike(e, v.dmg, 'zone'); }
   } else if (on('zone')) {
     const v = stats('zone'), r = 62 * v.z, pulse = br('zone', 'pulse'), over = fused('destroyer'), waves = up('meissner');
     G.cd.zone = (G.cd.zone ?? 0) - dt;
@@ -788,7 +789,7 @@ const pickup = {
   ward() { G.ward = 8 * ST.rune; }, frenzy() { G.frenzy = 8 * ST.rune; }, cleanse() { G.white = .5; wipe(); },
   greed() { G.greed = 5 * ST.rune; for (const m of G.drops) if (m.k === 'mana' && m.v < 15) m.pull = 260; },
 };
-const RUNE_DOES = { ward: 'nothing can hurt you', frenzy: 'stronger and faster', greed: 'mana flies to you', cleanse: 'the field is cleared', curse: 'beat the giants for a box', fruit: 'half your health back' };
+const RUNE_DOES = { ward: 'nothing can hurt you', frenzy: 'stronger and faster', greed: 'mana flies to you', cleanse: 'the field is cleared', curse: 'beat the giants for a chest', fruit: 'half your health back' };
 function moveRest(dt) {
   const reach = 46 * ST.pick * (G.greed > 0 ? 3 : 1);
   for (const m of G.drops) {
@@ -815,9 +816,9 @@ function weighted(pool, n) {
   return out;
 }
 const mastered = id => (G.pas[id] || 0) >= PASSIVES[id][1];
-const ready = (id, b) => id === 'overmind' ? fused('overmind') && G.fus.length > 1 : id === 'all' ? Object.keys(PASSIVES).every(k => mastered(k) || G.gone.includes(k)) : used(id) ? false : PASSIVES[id] ? mastered(id) : br(id, b) && G.own[id] === SPELLS[id].max;
+const ready = (id, b) => id === 'overmind' ? fused('overmind') : id === 'third' ? G.fus.length === 2 : used(id) ? false : PASSIVES[id] ? mastered(id) : br(id, b) && G.own[id] === SPELLS[id].max;
 const canFuse = () => fused('deus') ? [] : Object.entries(FUSIONS).filter(([k, [, a, fa, b, fb]]) => !fused(k) && ready(a, fa) && ready(b, fb) && (k !== 'overmind' || G.fus.some(f => SPELLS[FUSIONS[f][1]]))).map(([k]) => k);
-const shapeOpen = (id, b) => id === 'overmind' || id === 'all' || !G.gone.includes(id) && !used(id) && (PASSIVES[id] || br(id, b) || !FORKS[id].some(g => b in g && Object.keys(g).some(x => br(id, x))));
+const shapeOpen = (id, b) => id === 'overmind' ? fused('overmind') || stillOpen('overmind') : id === 'third' ? G.fus.length < (fused('overmind') ? 3 : 2) : !G.gone.includes(id) && !used(id) && (PASSIVES[id] || br(id, b) || !FORKS[id].some(g => b in g && Object.keys(g).some(x => br(id, x))));
 const stillOpen = f => { const [, a, fa, b, fb] = FUSIONS[f]; return !fused(f) && !fused('deus') && shapeOpen(a, fa) && shapeOpen(b, fb); };
 const routes = (id, shape) => Object.keys(FUSIONS).filter(stillOpen).flatMap(f => {
   const [, a, fa, b, fb] = FUSIONS[f];
@@ -860,7 +861,7 @@ function nextOffer() {
   else if (type === 'shop') { title = 'The merchant'; opts = items({ 1: 20, 2: 30, 3: 30, 4: 14, 5: 6 }, 12).map((o, i) => ({ ...o, k: 'buy', sale: i < 3, price: i < 3 && hasSet('broker') ? 0 : Math.ceil(PRICES[ITEMS[o.id][0]] * ST.off * (i < 3 ? .75 : 1)) })); opts.push({ k: 'leave' }); }
   else {
     const odds = { black: { 5: 1 }, relic: { 4: 1 } }[type] || { 1: 45, 2: 32, 3: 18, 4: 5 };
-    title = { black: 'Something rare', relic: 'Something special' }[type] || 'You found a box';
+    title = { black: 'A royal chest', relic: 'A star chest' }[type] || 'You found a chest';
     opts = items(odds, 3);
     if (opts.length && type === 'chest' && G.swaps > 0) opts.push({ k: 'swap' });
   }
@@ -922,7 +923,7 @@ function take(i) {
   if (o.k === 'swap') { G.swaps--; G.pend.unshift('chest'); }
   if (o.k === 'fork') { (G.br[o.id] ??= []).push(o.b); G.back = null; }
   if (o.k === 'save') { G.saves--; G.lvl--; G.xp += need(G.lvl) * Math.min(1, ST.spare); }
-  if (o.k === 'fuse') { if (o.extra) G.pend.unshift('level'); const f = FUSIONS[o.id]; G.fus.push(o.id); G.charges--; perks(f[6]._ || {}); if (f[3] !== 'all') { delete G.own[f[3]]; delete G.br[f[3]]; delete G.pas[f[3]]; delete G.ench[f[3]]; G.gone.push(f[3]); G.q = G.q.filter(q => q.id !== f[3]); } }
+  if (o.k === 'fuse') { if (o.extra) G.pend.unshift('level'); const f = FUSIONS[o.id]; G.fus.push(o.id); G.charges--; perks(f[6]._ || {}); if (f[3] !== 'third') { G.spent += G.own[f[3]] || 0; delete G.own[f[3]]; delete G.br[f[3]]; delete G.pas[f[3]]; delete G.ench[f[3]]; G.gone.push(f[3]); G.q = G.q.filter(q => q.id !== f[3]); } }
   if (o.k === 'wait') G.passed = canFuse();
   refresh();
   nextOffer();
@@ -930,10 +931,10 @@ function take(i) {
 
 /* ---------- words ---------- */
 const pct = x => `${Math.round(Math.abs(x) * 1000) / 10}%`, sign = x => x < 0 ? '−' : '+';
-const WORDS = { atk: 'attack', amp: 'attack boost', all: 'all damage', size: 'spell size', dur: 'spell duration', crit: 'critical chance', critM: 'critical damage', hp: 'health', speed: 'walking speed', pick: 'pickup range', mana: 'mana gained', evade: 'dodge', heal: 'healing from life orbs', rune: 'rune time', fus: 'fused spell damage', orbs: 'mana orbs on the field', four: 'chance of a fourth choice', burst: 'chance for defeated enemies to burst', spare: 'mana when you skip a level', boxes: 'boxes', killXp: 'mana from enemies', whirl: 'orbit speed', foeUp: 'normal enemy health', wake: 'health and a burst at every level', help: 'mana orbs at the start', luck: 'field items', grow: 'attack and health every 20 levels', wild: 'chance for the first spell to fire something else' };
+const WORDS = { atk: 'attack', amp: 'attack boost', all: 'all damage', size: 'spell size', dur: 'spell duration', crit: 'critical chance', critM: 'critical damage', hp: 'health', speed: 'walking speed', pick: 'pickup range', mana: 'mana gained', evade: 'dodge', heal: 'healing from life orbs', rune: 'rune time', fus: 'fused spell damage', orbs: 'mana orbs on the field', four: 'chance of a fourth choice', burst: 'chance for defeated enemies to burst', spare: 'mana when you skip a level', boxes: 'chests', killXp: 'mana from enemies', whirl: 'orbit speed', foeUp: 'normal enemy health', wake: 'health and a burst at every level', help: 'mana orbs at the start', luck: 'field items', grow: 'attack and health every 20 levels', wild: 'chance for the first spell to fire something else' };
 const TIMES = { atkX: 'attack', ampX: 'attack boost', allX: 'all damage', sizeX: 'spell size', critMX: 'critical damage' };
 const LESS = { cd: 'cooldowns', taken: 'damage taken', foeHp: 'enemy health', eliteHp: 'giant enemy health', slow: 'enemy speed', gear: 'item cooldowns', body: 'your size', bossHp: 'boss wave health', bigHp: 'heavy enemy health', off: 'merchant prices' };
-const named = text => text.replace(/\{(\w+)\}/g, (_, id) => SPELLS[id].name);
+const named = text => text.replace(/\{(\w+)\}/g, (_, id) => SPELLS[id]?.name || ITEMS[id][1]);
 function say(mods, self) {
   const out = [];
   for (const [key, v] of Object.entries(mods || {})) {
@@ -950,13 +951,13 @@ function say(mods, self) {
     else if (TIMES[k]) out.push(`${TIMES[k]} ×${v}`);
     else if (k === 'cap') out.push(`+${v} to the level limit`);
     else if (k === 'fusions') out.push(`${v} more fusion${v > 1 ? 's' : ''}`);
-    else if (k === 'swaps') out.push(`swap what is in a box, ${v} times`);
+    else if (k === 'swaps') out.push(`swap what is in a chest, ${v} times`);
     else if (k === 'saves') out.push('one skip fewer');
     else if (k === 'purse') out.push(`${v} mana to spend at the merchant`);
-    else if (k === 'relic') out.push('a red box appears nearby');
+    else if (k === 'relic') out.push('a star chest appears nearby');
     else if (k === 'regen') out.push(`${sign(v)}${pct(v / 100)} health a second`);
     else if (k === 'revive') out.push(`${v} extra ${v > 1 ? 'lives' : 'life'}`);
-    else if (k === 'chest') out.push(`${v} box${v > 1 ? 'es' : ''} appear${v > 1 ? '' : 's'} nearby`);
+    else if (k === 'chest') out.push(`${v} chest${v > 1 ? 's' : ''} appear${v > 1 ? '' : 's'} nearby`);
     else if (k === 'learn') out.push(`${v} random spell levels`);
     else if (k === 'levels') out.push(`${v} levels at once`);
     else if (k.length === 1) out.push(who + ({ d: `${sign(v)}${pct(v)} damage`, m: `damage ×${v}`, n: `+${v} count`, N: `count ×${v}`, z: `${sign(v)}${pct(v)} size`, t: `${sign(v)}${pct(v)} duration`, c: `−${pct(v)} cooldown`, C: `cooldown ×${v}`, a: `+${v} s cooldown`, p: `passes through ${v} more`, k: `+${pct(v)} critical chance` })[k]);
@@ -964,9 +965,9 @@ function say(mods, self) {
   const s = out.filter(Boolean).join(', ');
   return s && s[0].toUpperCase() + s.slice(1);
 }
-const both = (a, b) => [a, b].filter(Boolean).join('. ');
-const partName = (id, b) => id === 'overmind' ? FUSIONS.overmind[0] : id === 'all' ? 'every passive at full level' : PASSIVES[id] ? `${PASSIVES[id][0]} ${PASSIVES[id][1]}` : `${SPELLS[id].name} (${forkOf(id, b)[0]})`;
-const partState = (id, b) => ready(id, b) ? 'ready' : id === 'overmind' || id === 'all' ? '' : PASSIVES[id] ? `level ${G.pas[id] || 0} of ${PASSIVES[id][1]}` : G.own[id] ? `level ${G.own[id]} of ${SPELLS[id].max}` : 'not learned';
+const both = (a, b) => named([a, b].filter(Boolean).join('. '));
+const partName = (id, b) => id === 'overmind' ? FUSIONS.overmind[0] : id === 'third' ? 'third fusion of the night' : PASSIVES[id] ? `${PASSIVES[id][0]} ${PASSIVES[id][1]}` : `${SPELLS[id].name} (${forkOf(id, b)[0]})`;
+const partState = (id, b) => ready(id, b) ? 'ready' : id === 'overmind' ? 'not fused' : id === 'third' ? `${G.fus.length} of 2 made before it` : PASSIVES[id] ? `level ${G.pas[id] || 0} of ${PASSIVES[id][1]}` : G.own[id] ? `level ${G.own[id]} of ${SPELLS[id].max}` : 'not learned';
 const partPic = id => id === 'overmind' ? 'x_overM' : PASSIVES[id] ? 'x_' + id : 'i_' + id;
 const setHint = id => {
   const list = Object.keys(SETS).filter(k => SETS[k][1].includes(id) && !made(k)).map(k => [SETS[k][0], owned(k) + 1, goal(k)]).sort((a, b) => b[1] / b[2] - a[1] / a[2]), done = list.filter(s => s[1] >= s[2]);
@@ -982,11 +983,64 @@ function card(o) {
   if (o.k === 'knk') return [KNACKS[o.id][0], say(KNACKS[o.id][1]), 'x_' + o.id, 'Special'];
   if (o.k === 'item' || o.k === 'buy') { const [, n, m] = ITEMS[o.id]; return [n, say(m), 'x_' + o.id, o.k === 'buy' ? o.price ? `${o.price} mana${o.sale ? ', on sale' : ''}` : 'Free' : '', setHint(o.id)]; }
   if (o.k === 'nexus') return [SPELLS[o.id].name, `+${hasSet('conflux') ? 360 : 240}% damage`, 'i_' + o.id];
-  if (o.k === 'fuse') { const f = FUSIONS[o.id]; return [f[0], `${both(f[5], say(f[6], f[1]))}. ${f[3] === 'all' ? '' : `Uses up ${(SPELLS[f[3]]?.name || PASSIVES[f[3]][0])}`}`, partPic(f[1]), 'Fusion', ULTS[o.id] ? suits(o.id) ? `Becomes ${ULTS[o.id][0]} at level ${ULT_AT}` : `Ultimate ${ULTS[o.id][0]} needs ${ultNeeds(o.id)}` : '']; }
+  if (o.k === 'fuse') { const f = FUSIONS[o.id]; return [f[0], `${both(f[5], say(f[6], f[1]))}. ${f[3] === 'third' ? '' : `Uses up ${(SPELLS[f[3]]?.name || PASSIVES[f[3]][0])}`}`, partPic(f[1]), 'Fusion', ULTS[o.id] ? suits(o.id) ? `Becomes ${ULTS[o.id][0]} at level ${ULT_AT}` : `Ultimate ${ULTS[o.id][0]} needs ${ultNeeds(o.id)}` : '']; }
   if (o.k === 'leave') return ['Walk on', `You have ${G.purse} mana to spend`];
   if (o.k === 'swap') return ['Swap these', `${G.swaps} left`];
   return o.k === 'save' ? ['Take mana', `Skip this and go back to level ${G.lvl - 1}, with ${Math.round(Math.min(1, ST.spare) * 100)}% of the mana to try again. ${G.saves} left for this level`] : ['Not yet', 'It stays among your choices at every level'];
 }
+const good = why => ({ ok: true, why }), bad = why => ({ ok: false, why });
+const FREEZERS = ['nova', 'hail'];
+const ownSpell = cls => CLASSES[cls]?.[1][0] === 'i' && CLASSES[cls][1].slice(2);
+const helped = id => G.own[id] && on(id) || rule('pandora') && ['cyclone', 'meteor', 'wave'].includes(id);
+const only = mods => Object.entries(mods).every(([k, v]) => k === '_' ? only(v) : k.includes('.') || k === 'rule' && (v === 'moon' || spellsIn({ rule: v }).length));
+const servedBy = mods => [...spellsIn(mods), ...(mods.rule === 'moon' ? FREEZERS : [])].filter((id, i, all) => all.indexOf(id) === i);
+const listed = ids => ids.map(id => SPELLS[id].name).join(', ').replace(/, ([^,]*)$/, ' and $1');
+const missing = id => G.gone.includes(id) ? `${SPELLS[id].name} was used up in a fusion` : G.own[id] ? `${SPELLS[id].name} is no longer cast` : `You do not have ${SPELLS[id].name}`;
+const finishes = id => Object.keys(SETS).filter(k => SETS[k][1].includes(id) && !made(k) && owned(k) + 1 >= goal(k)).filter(k => { const ids = spellsIn(SETS[k][2]); return !ids.length || ids.some(helped); });
+const CLASHES = {
+  root: () => !ST.heal && 'Life orbs no longer heal you', meat: () => !ST.heal && !rule('eye') && 'Life orbs no longer heal you',
+  cyborg: () => { const list = ['root', 'meat'].filter(i => G.items.includes(i)); return list.length && !hasSet('android') && `Cancels ${list.map(i => ITEMS[i][1]).join(' and ')}`; },
+  sacro: () => rule('necro') && !hasSet('cosmic') && `Never active, ${ITEMS.necro[1]} keeps your health too low`, necro: () => rule('sacro') && !hasSet('cosmic') && `Switches off ${ITEMS.sacro[1]}`,
+  geom: () => rule('arcanist') && 'Your class cannot skip a level', tongue: () => !G.fus.length && 'You have no fused spell yet', pyramid: () => !ST.sets.length && 'You have no synergy yet',
+  crownL: () => !G.items.some(i => rankOf(i) === 3 || rankOf(i) === 4) && 'You have no epic or special item yet',
+};
+function modAdvice(mods) {
+  const ids = servedBy(mods), have = ids.filter(helped);
+  return have.length ? good(`Boosts your ${listed(have)}`) : ids.length && only(mods) ? bad(ids.length > 1 ? `You have none of the spells it helps` : missing(ids[0])) : null;
+}
+function itemAdvice(id) {
+  const sets = finishes(id), clash = CLASHES[id]?.();
+  return sets.length ? good(`Completes ${sets.map(k => SETS[k][0]).join(' and ')}`) : clash ? bad(clash) : modAdvice(ITEMS[id][2]);
+}
+function fuseAdvice(f) {
+  const [, main, , spent] = FUSIONS[f], mine = ownSpell(G.me?.cls), helps = id => G.items.filter(i => only(ITEMS[i][2]) && servedBy(ITEMS[i][2]).join() === id).length;
+  const idle = Object.keys(G.own).filter(id => !P[id].fused && id !== spent).length;
+  if (f === 'deus' && G.charges > 1) return bad('Ends all further fusions');
+  if (f === 'overmind' && idle > G.fus.length) return bad(`Stops ${idle} of your spells`);
+  if (f === 'photon' && rule('bishop')) return bad('Your class needs the shield charges');
+  if (spent === mine) return bad('Uses up your class spell');
+  if (SPELLS[spent] && helps(spent) > (SPELLS[main] ? helps(main) : 0)) return bad(`${helps(spent)} of your items only help ${SPELLS[spent].name}`);
+  return ULTS[f] && suits(f) ? good('Fits your class and first item') : main === mine ? good('Strengthens your class spell') : null;
+}
+function spellAdvice(id, shape) {
+  const mate = G.charges ? routes(id, shape).find(r => r.has === 2) : null, items = G.items.filter(i => spellsIn(ITEMS[i][2]).includes(id)).length;
+  if (mate) return good(`Fuses with your ${SPELLS[mate.mate]?.name || PASSIVES[mate.mate]?.[0] || FUSIONS.overmind[0]} into ${FUSIONS[mate.f][0]}`);
+  if (shape) return null;
+  if (SPELLS[id] && fused('overmind') && !P[id].fused) return bad('Only fused spells are cast now');
+  if (!SPELLS[id]) return id === 'fus' && !G.fus.length ? bad('You have no fused spell yet') : null;
+  return ownSpell(G.me?.cls) === id ? good('Your class spell') : items ? good(`${items} of your items boost${items > 1 ? '' : 's'} it`) : null;
+}
+function advice(o) {
+  if (o.k === 'item' || o.k === 'buy') return itemAdvice(o.id);
+  if (o.k === 'knk') return modAdvice(KNACKS[o.id][1]);
+  if (o.k === 'fuse') return fuseAdvice(o.id);
+  if (o.k === 'fork') return spellAdvice(o.id, o.b);
+  return ['spell', 'ench', 'pas', 'nexus'].includes(o.k) ? spellAdvice(o.id) : null;
+}
+const SIGNS = { true: 'M4 12.5L10 18L20 6', false: 'M6 6L18 18M18 6L6 18' };
+function badge(tip) { const b = el('i', undefined, `badge ${tip.ok ? 'good' : 'bad'}`); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SIGNS[tip.ok]}"/></svg>`; return b; }
+const tipLine = tip => el('span', `${tip.ok ? 'Good fit' : 'Not now'}: ${tip.why}`, `tip ${tip.ok ? 'good' : 'bad'}`);
+const framed = (canvas, tip) => { const box = el('div', undefined, 'art'); box.append(canvas); if (tip) box.append(badge(tip)); return box; };
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = dress(text); if (cls) e.className = cls; return e; };
 const TINTS = ['#ffffff', '#ffffff', '#7fd0ff', '#d08cff', '#ff9d3c', '#ffd21e'];
 const SPELL_INK = { bolt: '#6fc6ff', fire: '#ff6a1e', thunder: '#ffe04a', shock: '#7fb8ff', meteor: '#ff8a2a', cyclone: '#cfdde2', energy: '#b9f02e', flame: '#ff5a1e', hail: '#9ae4ff', wave: '#3fdcd8', spirit: '#8fdcf4', sat: '#ffe07a', lava: '#ff4a1e', ray: '#ffc94a', zone: '#a9b8ff', nova: '#8fe6ff', flash: '#fff0a0', shield: '#7fd0ff', cloak: '#b79cff', circle: '#5fd0f0', purge: '#ffd98a' };
@@ -1016,17 +1070,18 @@ function showOffer() {
   $('plevel').textContent = `Current level: ${G.lvl}`;
   $('pick').dataset.fuse = G.offer.opts.some(o => o.k === 'wait');
   $('cards').replaceChildren(...G.offer.opts.map((o, i) => {
-    const [name, text, art, tag, hint] = card(o), b = el('button'), d = el('div'), h = el('b', name);
+    const [name, text, art, tag, hint] = card(o), tip = advice(o), b = el('button'), d = el('div'), h = el('b', name);
     if (o.k === 'item') ranked(h, o.id);
     if (o.k === 'buy') h.style.color = TINTS[rankOf(o.id)];
     if (tag) h.append(el('small', tag));
     d.append(h);
     if (o.k === 'buy') d.append(rankTag(o.id));
     d.append(el('span', text));
-    if (hint) d.append(el('span', hint, hint[0] === 'C' ? 'syn full' : 'syn'));
+    if (tip) d.append(tipLine(tip));
+    if (hint && !(tip?.ok && hint === tip.why)) d.append(el('span', hint, hint[0] === 'C' ? 'syn full' : 'syn'));
     const ways = pathway(o);
     if (ways) d.append(ways);
-    if (art) b.append(o.k === 'fuse' ? pic(art, FUSED) : o.k === 'fork' ? pic(art, hueOf(o.id, o.b)) : pic(art)); else b.className = 'plain';
+    if (art) b.append(framed(o.k === 'fuse' ? pic(art, FUSED) : o.k === 'fork' ? pic(art, hueOf(o.id, o.b)) : pic(art), tip)); else b.className = 'plain';
     if (o.k === 'pas') b.className = 'pas';
     b.append(d);
     if (o.price > G.purse) b.disabled = true;
@@ -1059,7 +1114,7 @@ const BUILD = {
       ...group('Passives', [...Object.keys(G.pas).map(id => buildRow('x_' + id, `${PASSIVES[id][0]} ${G.pas[id]}`, say(PASSIVES[id][2]))), ...G.knk.map(id => buildRow('x_' + id, KNACKS[id][0], say(KNACKS[id][1])))]),
       ...group(`Fusions, ${G.charges ? `${G.charges} left to make` : 'none left to make'}`, plans)];
   },
-  items: () => G.items.length ? group('', G.items.map(id => buildRow('x_' + id, ITEMS[id][1], say(ITEMS[id][2]), id))) : [el('p', 'No items yet. Boxes and the merchant have them.')],
+  items: () => G.items.length ? group('', G.items.map(id => buildRow('x_' + id, ITEMS[id][1], say(ITEMS[id][2]), id))) : [el('p', 'No items yet. Chests and the merchant have them.')],
   synergy() {
     const close = Object.keys(SETS).filter(k => owned(k) && !made(k)).sort((a, b) => goal(a) - owned(a) - goal(b) + owned(b));
     const needs = k => { const l = lacking(k).map(i => ITEMS[i][1]), n = goal(k) - owned(k); return n < l.length ? `${n} of ${l.join(', ')}` : l.join(' and '); };
@@ -1082,43 +1137,74 @@ function bank() {
   G.paid += earned; meta.cells += earned; saveMeta();
   return earned;
 }
+let ended = 0;
 function finish(how) {
+  ended = performance.now();
   const secs = Math.floor(G.t), best = Math.max(secs, +store.get(bestKey(G.easiest)) || 0);
   store.set(bestKey(G.easiest), best);
   const earned = bank();
-  $('verdict').textContent = how === 'won' ? 'You survived the night' : 'You fell';
+  $('verdict').textContent = { won: 'You survived the night', over: 'You fell', quit: 'You gave up' }[how];
   $('score').textContent = dress(`Lasted ${mmss(secs)}, reached level ${G.lvl}\nDefeated ${G.kills} enemies\nBrought back ${earned} cells\nBest on ${grade(G.easiest).name}: ${mmss(best)}`);
   $('onward').hidden = how !== 'won';
-  setState(how);
+  if (how === 'quit') G.hp = 0;
+  setState(how === 'won' ? 'won' : 'over');
   beep(how === 'won' ? 500 : 300, how === 'won' ? 1100 : 60, .7, .08);
 }
-function setState(s) { state = s; document.body.dataset.s = s; stick = null; acc = 0; }
+function setState(s) {
+  state = s; document.body.dataset.s = s; stick = null; acc = 0;
+  if (['play', 'pick', 'pause', 'won'].includes(s)) saveNight();
+  if (s === 'over') store.set('moth-night', '');
+}
+
+let savedAt = 0;
+function saveNight() { savedAt = performance.now(); store.set('moth-night', JSON.stringify({ ...G, fx: [] })); }
+function savedNight() {
+  try { const n = JSON.parse(store.get('moth-night')); return n?.v === 4 && n.hp > 0 && n.t > 0 ? n : null; } catch { return null; }
+}
+function restore(saved) {
+  try { G = { ...fresh(), peak: saved.lvl, ...saved }; recalc(); power = ST.atk * boost() * ST.all; return true; }
+  catch { store.set('moth-night', ''); showTitle(); return false; }
+}
+function resumeNight() {
+  wakeAudio();
+  const saved = savedNight();
+  if (!saved || !restore(saved)) return;
+  G.hurt = Math.max(G.hurt, 1.5);
+  G.offer ? showOffer() : G.pend.length ? nextOffer() : setState('play');
+}
+function newNight() {
+  const saved = savedNight();
+  if (!saved) return begin();
+  if (restore(saved)) askLeave();
+}
 
 /* ---------- preparing for the night ---------- */
 let tab = 'class', back = 'title';
 function spend(cost, done) { if (meta.cells < cost) return; meta.cells -= cost; done(); saveMeta(); showPrep(); }
-function prepRow({ art, name, side, item, text, need, more = [], chosen, choose, cost, buy, verb }) {
+function prepRow({ art, name, side, item, text, tip, need, more = [], chosen, choose, cost, buy, verb }) {
   const r = el('li'), d = el('div'), h = el('b', name), acts = el('div', undefined, 'acts');
   if (item) ranked(h, item);
   if (side) h.append(el('small', side));
   d.append(h, el('span', text));
+  if (tip) d.append(tipLine(tip));
   if (need) more = [`Needs ${need}`, ...more];
   for (const m of more) if (m) d.append(el('span', m, 'need'));
   if (choose) { const b = el('button', chosen ? 'Chosen' : 'Choose'); b.setAttribute('aria-pressed', !!chosen); b.onclick = () => { choose(); saveMeta(); showPrep(); }; acts.append(b); }
   if (buy) { const b = el('button', `${verb}, ${cost} cells`, 'buy'); b.disabled = meta.cells < cost; b.onclick = () => spend(cost, buy); acts.append(b); }
-  d.append(acts); r.append(pic(art, art[0] === 'i' ? spellInk(art) : undefined), d);
+  d.append(acts); r.append(framed(pic(art, art[0] === 'i' ? spellInk(art) : undefined), tip), d);
   if (chosen) r.className = 'chosen';
   return r;
 }
 const ultLine = test => { const list = Object.keys(ULTS).filter(f => test(ULTS[f])); return list.length ? `Ultimate with first item ${ITEMS[ULTS[list[0]][2]][1]}: ${list.map(f => `${ULTS[f][0]} from ${FUSIONS[f][0]}`).join(', ')}` : ''; };
+const starterTip = id => { const mine = ownSpell(meta.cls); return Object.values(ULTS).some(u => u[1] === meta.cls && u[2] === id) ? good(`Opens an ultimate for ${CLASSES[meta.cls][0]}`) : mine && spellsIn(ITEMS[id][2]).includes(mine) ? good(`Boosts ${SPELLS[mine].name}, your class spell`) : null; };
 const PREP = {
   class: () => Object.entries(CLASSES).map(([id, [name, art, levels]]) => { const l = classLevel(id); return prepRow({ art, name, side: `Level ${l}`, text: levels.slice(0, l).map(m => say(m)).join('\n'), more: [l < 5 && `Next: ${say(levels[l])}${l === 4 ? ', for every class' : ''}`, ultLine(u => u[1] === id)], chosen: meta.cls === id, choose: () => { meta.cls = id; }, ...(l < 5 && { verb: 'Level up', cost: CLASS_COST[l], buy: () => { meta.lv[id] = l + 1; } }) }); }),
-  item: () => Object.entries(STARTERS).map(([id, m]) => { const own = meta.items.includes(id); return prepRow({ art: 'x_' + id, item: id, name: ITEMS[id][1], text: say(ITEMS[id][2]), more: [!own && `Unlocking adds ${say(m)} for good`, ultLine(u => u[2] === id && !u[1])], chosen: meta.item === id, ...(own ? { choose: () => { meta.item = id; } } : { verb: 'Unlock', cost: STARTER_COST, buy: () => { meta.items.push(id); } }) }); }),
+  item: () => Object.entries(STARTERS).map(([id, m]) => { const own = meta.items.includes(id); return prepRow({ art: 'x_' + id, item: id, name: ITEMS[id][1], tip: starterTip(id), text: say(ITEMS[id][2]), more: [!own && `Unlocking adds ${say(m)} for good`, ultLine(u => u[2] === id && !u[1])], chosen: meta.item === id, ...(own ? { choose: () => { meta.item = id; } } : { verb: 'Unlock', cost: STARTER_COST, buy: () => { meta.items.push(id); } }) }); }),
   synergy: () => Object.values(SETS).map(([name, ids, m, note]) => prepRow({ art: 'x_' + ids[0], name, side: `${ids.length} items`, text: both(say(m), note), need: ids.map(i => ITEMS[i][1]).join(', ') })),
   research: () => Object.entries(RESEARCH).map(([id, [name, art, max, m]]) => { const l = meta.res[id] || 0, at = n => say(Object.fromEntries(Object.entries(m).map(([k, v]) => [k, Array.isArray(v) ? v[n - 1] : v * n]))); return prepRow({ art, name, side: `${l} of ${max}`, text: l < max ? `${l ? `${at(l)}. ` : ''}Next: ${at(l + 1)}` : at(l), ...(l < max && { verb: 'Research', cost: researchCost(l), buy: () => { meta.res[id] = l + 1; } }) }); }),
 };
 function showPrep() {
-  $('wallet').textContent = dress(`${meta.cells} cells`);
+  $('wallet').replaceChildren(pic('cell25'), String(meta.cells)); $('wallet').setAttribute('aria-label', dress(`${meta.cells} cells`));
   for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-selected', b.dataset.tab === tab);
   $('shelf').replaceChildren(...PREP[tab]());
   if (state !== 'prep') { back = state; setState('prep'); }
@@ -1157,6 +1243,14 @@ function showSettings() {
 }
 function closeSettings() { if (from === 'pause') showBuild(); setState(from); }
 for (const k of ['spells', 'pad']) $('o-' + k).oninput = e => { opts[k] = e.target.value / 100; $('v-' + k).textContent = pct(opts[k]); saveOpts(); applyOpts(); };
+function askLeave() { $('stake').textContent = dress(`You are ${mmss(G.t)} in, at level ${G.lvl}. You keep the cells you found, but the night ends here.`); setState('leave'); }
+$('quit').onclick = askLeave;
+$('exit').onclick = () => { saveNight(); showTitle(); };
+$('continue').onclick = resumeNight;
+$('stay').onclick = () => { showBuild(); setState('pause'); };
+$('giveUp').onclick = () => finish('quit');
+$('home').onclick = showTitle;
+$('end').addEventListener('click', e => { if (e.isTrusted && performance.now() - ended < 400) e.stopPropagation(); }, true);
 $('settings').onclick = $('settings2').onclick = showSettings;
 $('closeSettings').onclick = closeSettings;
 for (const [id, by] of [['harder', 1], ['easier', -1]]) $(id).onclick = () => { opts.hard = Math.max(0, Math.min(MAX_HARD, opts.hard + by)); saveOpts(); applyOpts(); showSettings(); };
@@ -1261,7 +1355,7 @@ function beam(r) {
 }
 const LOOKS = { fire: ['blast', .42], star: ['blast', .42], gas: ['gasBurst', .42], pollen: ['gasBurst', .42], hail: ['frostBurst', .42], frost: ['rime', .45], pulse: ['rime', .45], bolt: ['burst', .42], white: ['burst', .42] };
 
-const MARKS = { chest: '#ffffff', black: '#ff3b2a', relic: '#ff3b2a', shop: '#ffd21e' };
+const PRIZES = ['black', 'relic', 'chest', 'shop', 'fruit', 'ward', 'frenzy', 'greed', 'cleanse', 'curse'], MOST_ARROWS = 7;
 function drawGround() {
   const at = G.t / 144, n = Math.floor(at), next = Math.max(0, (at - n) * 144 - 140) / 4;
   for (const [i, a] of [[n, 1], [n + 1, next]]) if (a) { cx.globalAlpha = a; cx.fillStyle = GROUNDS[i % GROUNDS.length]; cx.fillRect(G.x - W / 2 - 20, G.y - H / 2 - 20, W + 40, H + 40); }
@@ -1309,8 +1403,8 @@ function drawPad(k) {
 }
 function drawFoe(e, T) {
   const herd = HERD[e.kind], F = e.stop > 0 ? 0 : T, beat = Math.sin(F * 8 + e.p * 5) * .07, look = (e.big > 1.6 && herd.big || herd[Math.floor(Math.abs(e.p) * 7) % herd.length])[e.flash > 0 ? 'hit' : e.ice ? 'ice' : 'ink'];
-  dot(cx, '#00000038', e.x, e.y + look.w * .4 * e.big, e.r * .85, 4 * e.big);
-  if (e.elite || e.boss) dot(cx, e.boss ? '#ff1a0a40' : '#ffffff26', e.x, e.y, e.r * 1.9);
+  dot(cx, '#00000038', e.x, e.y + look.low * e.big, e.r * .85, 4 * e.big);
+  if (e.elite || e.boss) dot(cx, DANGER + (e.boss ? '40' : '30'), e.x, e.y, e.r * 1.9);
   if (e.warn > 0) {
     const act = ATTACKS[e.kind], left = e.warn / act.warn;
     if (act.aim) { cx.strokeStyle = '#ff2a1a80'; cx.lineWidth = e.kind === 'beetle' ? e.r * 1.6 : 6; cx.lineCap = 'butt'; cx.beginPath(); cx.moveTo(e.x, e.y); cx.lineTo(e.x + Math.cos(e.dir) * 340 * (1 - left), e.y + Math.sin(e.dir) * 340 * (1 - left)); cx.stroke(); }
@@ -1321,14 +1415,36 @@ function drawFoe(e, T) {
 }
 let veil = 1;
 const fade = v => { cx.globalAlpha = veil = v; };
-function edgeMark(m, color) {
-  const dx = m.x - G.x, dy = m.y - G.y, k = Math.min((W / 2 - 24) / Math.abs(dx || 1), (H / 2 - 90) / Math.abs(dy || 1));
-  if (k < 1) { cx.save(); cx.translate(G.x + dx * k, G.y + dy * k); cx.rotate(Math.atan2(dy, dx)); fill(cx, color, 'M12 0L-7-9L-3 0L-7 9z'); cx.restore(); }
+let placed = [];
+function edgeMark(m, color, img, foe) {
+  const u = W / innerWidth, dx = m.x - G.x, dy = m.y - G.y, side = W / 2 - 30, high = H / 2 - (G.foes.some(e => e.boss) ? 200 : 150) * u, low = H / 2 - 32;
+  const k = Math.min(side / Math.abs(dx || 1), (dy < 0 ? high : low) / Math.abs(dy || 1));
+  if (k >= 1 || Math.abs(dx) < W / 2 - 8 && dy < H / 2 - 8 && dy > 60 * u - H / 2) return false;
+  let x = dx * k, y = dy * k;
+  const flat = Math.abs(Math.abs(x) - side) > 1;
+  for (let i = 1; i < 12 && placed.some(p => Math.hypot(p[0] - x, p[1] - y) < 39); i++) { const off = Math.ceil(i / 2) * 40 * (i % 2 ? 1 : -1); if (flat) x = Math.max(-side, Math.min(side, dx * k + off)); else y = Math.max(-high, Math.min(low, dy * k + off)); }
+  placed.push([x, y]);
+  cx.save(); cx.translate(G.x + x, G.y + y); cx.lineJoin = 'round';
+  const a = Math.atan2(dy - y, dx - x), tip = 'M29 0L14-12L14 12z', plate = foe ? 'M0-20L20 0L0 20L-20 0z' : 'M0-17A17 17 0 1 1-.1-17z';
+  cx.rotate(a); line(cx, SHADE, 4, tip); fill(cx, color, tip); cx.rotate(-a);
+  line(cx, SHADE, 5, plate); fill(cx, '#0c1220e8', plate); line(cx, color, 2.2, plate);
+  cx.clip(new Path2D(plate)); put(img, 0, 0, (foe ? 27 : 38) / Math.max(img.w, img.h));
+  cx.restore();
+  return true;
+}
+function arrows() {
+  placed = [];
+  for (const e of G.foes) if (e.boss) edgeMark(e, DANGER, HERD[e.kind][0].ink, 1);
+  const far = m => (m.x - G.x) ** 2 + (m.y - G.y) ** 2, best = [];
+  for (const k of G.hp < ST.max * .5 ? ['life', ...PRIZES] : PRIZES) best.push(...G.drops.filter(m => m.k === k).sort((a, b) => far(a) - far(b)).map(m => [k, m]));
+  const shown = {};
+  let left = MOST_ARROWS;
+  for (const [k, m] of best) if (left && (shown[k] || 0) < (k === 'chest' ? 2 : 1) && edgeMark(m, FRIEND, ART[k])) { shown[k] = (shown[k] || 0) + 1; left--; }
 }
 const heroView = () => Math.abs(Math.cos(G.ang)) > .5 ? 'side' : Math.sin(G.ang) < 0 ? 'back' : 'front';
 let scene;
 function drawScene(T) {
-  const top = $('play').getBoundingClientRect().top, floor = Math.round(top ? Math.min(.6, top / innerHeight - .025) * H : scene?.floor ?? H * .6);
+  const top = ($('continue').hidden ? $('play') : $('continue')).getBoundingClientRect().top, floor = Math.round(top ? Math.min(.6, top / innerHeight - .025) * H : scene?.floor ?? H * .6);
   if (scene?.w !== W || scene.h !== H || scene.floor !== floor) scene = THEME.scene(W, H, floor);
   put(scene, W / 2, H / 2);
   const crowd = Math.round(W / 26);
@@ -1360,6 +1476,7 @@ function draw(now) {
   }
   cx.globalAlpha = veil;
   fade(1);
+  for (const m of G.drops) if (PRIZES.includes(m.k)) { dot(cx, FRIEND + '22', m.x, m.y, 26); ringOf(m.x, m.y, 26 + (calm ? 0 : Math.sin(T * 3 + m.x) * 2), FRIEND + 'b0', 1.6); }
   for (const m of G.drops) put(ART[m.k === 'mana' || m.k === 'cell' ? m.k + m.v : m.k], m.x, m.y + Math.sin(T * 4 + m.x) * 2, m.k in { ward: 1, frenzy: 1, greed: 1, cleanse: 1, curse: 1 } ? 1.1 + Math.sin(T * 5) * .12 : 1);
   fade(opts.spells);
   for (const b of G.booms) if (b.wait > 0 && (b.look === 'star' || b.look === 'hail')) {
@@ -1385,7 +1502,7 @@ function draw(now) {
   fade(1);
   if (!onTitle()) {
     const bar = (y, h, part, c) => { cx.fillStyle = c; cx.fillRect(G.x - 15, y, 30 * Math.max(0, Math.min(1, part)), h); };
-    bar(G.y + 28, 4, 1, '#000000'); bar(G.y + 28, 4, G.hp / ST.max, G.hp < ST.max * .35 ? '#ff2a1a' : '#38c91e'); if (G.extra > 0) bar(G.y + 33, 3, G.extra / ST.max, '#8fe6ff');
+    bar(G.y + 28, 4, 1, '#000000'); bar(G.y + 28, 4, G.hp / ST.max, G.hp < ST.max * .35 ? DANGER : FRIEND); if (G.extra > 0) bar(G.y + 33, 3, G.extra / ST.max, '#ffffff');
   }
   fade(opts.spells);
   if (on('spirit')) for (const [x, y] of flies()) put(dye('flies', 'spirit'), x, y, .8);
@@ -1434,8 +1551,7 @@ function draw(now) {
     }
   }
   fade(1);
-  for (const e of G.foes) if (e.boss) edgeMark(e, '#ff2a1a');
-  for (const m of G.drops) if (m.k in MARKS) edgeMark(m, MARKS[m.k]);
+  if (state === 'play') arrows();
   if (state === 'play' && (stick || coarse.matches)) drawPad(W / innerWidth);
 }
 const GEAR = ['potion', 'force', 'leaf', 'meat', 'holy', 'pandora', 'push', 'stop', 'spear', 'desp', 'bell', 'circuit', 'roster'];
@@ -1489,16 +1605,10 @@ function frame(now) {
   requestAnimationFrame(frame);
   acc += Math.min(.05, (now - last) / 1000) * (rule('spacetime') ? 1.24 : 1); last = now;
   while (acc >= DT) { acc -= DT; if (state === 'play') { steer(); step(DT); } }
+  if (state === 'play' && now - savedAt > SAVE_EVERY * 1000) saveNight();
   draw(now); hud();
 }
-const pause = () => { if (state === 'play') { $('quitAsk').hidden = true; showBuild(); setState('pause'); } };
-/* Leaving mid-night asks first, then banks the cells collected so far, the same as falling. */
-$('quit').onclick = () => { $('quitAsk').hidden = false; $('quitYes').focus(); };
-$('quitNo').onclick = () => { $('quitAsk').hidden = true; };
-$('quitYes').onclick = () => {
-  bank();
-  $('quitAsk').hidden = true; applyOpts(); setState('title');
-};
+const pause = () => { if (state === 'play') { showBuild(); setState('pause'); } };
 function begin() {
   wakeAudio();
   G = fresh();
@@ -1539,14 +1649,16 @@ addEventListener('keydown', e => {
   if (k.startsWith('arrow') && state === 'play') e.preventDefault();
   if (state === 'pick' && '12345'.includes(k)) take(k - 1);
   if (k === 'escape' && state === 'settings') closeSettings();
+  else if (k === 'escape' && state === 'leave') $('stay').onclick();
   else if (k === 'escape' || k === 'p') state === 'pause' ? setState('play') : pause();
 });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+addEventListener('pagehide', pause);
 addEventListener('resize', resize);
-$('play').onclick = $('again').onclick = begin;
-$('menu').onclick = () => { applyOpts(); setState('title'); };
+$('play').onclick = newNight;
+$('again').onclick = begin;
 $('settings3').onclick = showSettings;
 $('hold').onclick = pause;
 $('prepare').onclick = $('prepare2').onclick = showPrep;
@@ -1559,19 +1671,26 @@ $('names').onclick = () => { theirs = !theirs; store.set('moth-names', theirs ? 
 const showMute = () => { $('waves').style.display = muted ? 'none' : ''; };
 $('mute').onclick = () => { muted = !muted; store.set('moth-muted', muted ? '1' : '0'); showMute(); wakeAudio(); };
 
+function showTitle() {
+  G = fresh(); recalc(); applyOpts();
+  const cast = ['moth', 'moth', 'dragon', 'moth', 'beetle', 'spider', 'wasp'];
+  for (let i = 0; i < 16; i++) { const a = -.35 + (i * .618 % 1) * (Math.PI + .7), d = 85 + i * 12, kind = cast[i % 7]; G.foes.push({ kind, x: Math.cos(a) * d * .75, y: Math.sin(a) * d, r: FOES[kind].r, big: 1, stop: 0, flash: 0, p: i }); }
+  const saved = savedNight();
+  $('continue').hidden = !saved;
+  if (saved) $('continue').textContent = `Resume, ${mmss(saved.t)}, level ${saved.lvl}`;
+  $('play').textContent = saved ? 'New night' : 'Start';
+  $('play').classList.toggle('quiet', !!saved);
+  setState('title');
+}
 function start(saved) {
   resize(); showMute(); showNames();
   applyLook(opts.look); applyOpts();
   if (saved?.v === 3) { saved.v = 4; saved.charges += OLD_FUSE_LEVELS.filter(l => l > saved.lvl).length; }
-  if (saved?.v === 4 && saved.hp > 0 && saved.t > 0) { G = { ...fresh(), peak: saved.lvl, ...saved }; recalc(); if (G.offer) showOffer(); else { showBuild(); setState('pause'); } }
-  else {
-    G = fresh(); recalc();
-    const cast = ['moth', 'moth', 'dragon', 'moth', 'beetle', 'spider', 'wasp'];
-    for (let i = 0; i < 16; i++) { const a = -.35 + (i * .618 % 1) * (Math.PI + .7), d = 85 + i * 12, kind = cast[i % 7]; G.foes.push({ kind, x: Math.cos(a) * d * .75, y: Math.sin(a) * d, r: FOES[kind].r, big: 1, stop: 0, flash: 0, p: i }); }
-  }
+  if (saved?.v === 4 && saved.hp > 0 && saved.t > 0) { if (restore(saved)) { if (G.offer) showOffer(); else { showBuild(); setState('pause'); } } }
+  else showTitle();
   requestAnimationFrame(t => { last = t; frame(t); });
 }
-window.moth = { get G() { return G; }, get P() { return P; }, get ST() { return ST; }, get state() { return state; }, step, take, begin, recalc, stats, meta, showPrep, canFuse, card, rule, getItem, routes, stillOpen, made, showBuild, nextOffer, opts, showSettings, useTheme: applyLook, HARD, grade, pic };
+window.moth = { get G() { return G; }, get P() { return P; }, get ST() { return ST; }, get state() { return state; }, step, take, begin, recalc, stats, meta, showPrep, canFuse, card, rule, getItem, routes, stillOpen, made, showBuild, nextOffer, opts, showSettings, useTheme: applyLook, HARD, grade, pic, advice, showTitle, showOffer, get placed() { return placed; } };
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => state === 'title' ? {} : G);
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
