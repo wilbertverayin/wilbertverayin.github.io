@@ -61,17 +61,18 @@ const FOES = {
 const growth = t => (1 + t / 200) ** 1.6 * Math.exp((t / 255) ** 1.6);
 const need = l => Math.max(2, Math.round((5 + l * 2.8 + l * l * .08) / BOOST.xp));
 
+const CD_FLOOR = .25;
 const SHOCK = 640, FLASH = 1500;
 let G, ST, P, W, H, S, state = 'title', acc = 0, last = 0, stick = null, seen = [];
 const keys = {};
 
 const fresh = () => ({ v: 4, t: 0, x: 0, y: 0, dx: 0, dy: 0, ang: TAU / 4, face: 1, walk: 0, still: 0, hp: 100, hurt: 0, lvl: 1, xp: 0, kills: 0, spawn: 0, shake: 0, uid: 1,
-  own: { bolt: 1 }, br: {}, fus: [], gone: [], pas: {}, knk: [], items: [], charges: FUSIONS_A_NIGHT, lives: 0, me: null, saves: 5, full: 5, peak: 1, easiest: opts.hard, round: null, rounds: 0, thorns: [], ench: {}, passed: [], ults: [], back: null, hour: 0, swaps: 0, spent: 0, purse: 0, orbs: 0, stack: 0, cells: 0, paid: 0, black: 0, extra: 0, list: 0, tally: 0, nexus: '', casts: {}, note: null,
+  own: { bolt: 1 }, br: {}, fus: [], gone: [], pas: {}, knk: [], items: [], charges: FUSIONS_A_NIGHT, lives: 0, me: null, saves: 5, full: 5, peak: 1, easiest: opts.hard, round: null, rounds: 0, thorns: [], ench: {}, passed: [], ults: [], back: null, hour: 0, swaps: 0, spent: 0, purse: 0, orbs: 0, stack: 0, cells: 0, paid: 0, black: 0, extra: 0, list: 0, tally: 0, nexus: '', casts: {}, note: null, rec: {}, best: 0, took: 0,
   cd: {}, q: [], foes: [], shots: [], zones: [], booms: [], rays: [], drops: [], fx: [], pend: [], offer: null, won: false,
   sa: 0, sh: 0, cl: 0, ci: 0, ward: 0, frenzy: 0, greed: 0, sap: 0, cold: 0, white: 0, next: { orb: 0, chest: 25, rune: 40, elite: 60, boss: 180, shop: 150, relic: 270, holy: 45 } });
 
 /* ---------- build: every owned thing adds its mods ---------- */
-const ADD = { atk: 1, amp: 1, all: 1, size: 1, dur: 1, crit: .05, critM: 1.5, hp: 1, regen: .5, speed: 1, pick: 1, mana: 1, evade: 0, heal: 1, rune: 1, revive: 0, fus: 1, orbs: 1, four: 0,
+const ADD = { atk: 1, amp: 1, all: 1, size: 1, dur: 1, crit: .03, critM: 2, hp: 1, regen: .5, speed: 1, pick: 1, mana: 1, evade: 0, heal: 1, rune: 1, revive: 0, fus: 1, orbs: 1, four: 0,
   burst: 0, spare: .25, cap: 0, boxes: 1, killXp: 1, wild: 0, whirl: 1, foeUp: 1, wake: 0, grow: 0, help: 0, luck: 1 };
 const MUL = ['atkX', 'ampX', 'allX', 'sizeX', 'critMX'];
 const CUT = ['cd', 'taken', 'foeHp', 'eliteHp', 'slow', 'gear', 'body', 'bossHp', 'bigHp', 'off'];
@@ -92,7 +93,7 @@ function apply(mods, self, times = 1) {
 }
 const scaled = (mods, n) => Object.fromEntries(Object.entries(mods).map(([k, v]) => [k, k[0] === 'm' && k[1] === '.' ? 1 + v * n : v * n]));
 const lacking = k => SETS[k][1].filter(i => !G.items.includes(i));
-const goal = k => SETS[k][1].length - (k !== 'opus' && !lacking('opus').length ? 1 : 0);
+const goal = (k, extra) => SETS[k][1].length - (k !== 'opus' && !lacking('opus').length && !SET_KEYS[k]?.some(i => i !== extra && !G.items.includes(i)) ? 1 : 0);
 const owned = k => SETS[k][1].length - lacking(k).length;
 const made = k => owned(k) >= goal(k);
 const suits = f => (!ULTS[f][1] || G.me?.cls === ULTS[f][1]) && G.me?.item === ULTS[f][2];
@@ -141,6 +142,7 @@ function derive() {
   if (fused('gateC')) ST.amp += .2 * G.fus.length;
   ST.size *= ST.sizeX;
   if (rule('accel')) ST.cd *= 1 - Math.min(.4, Math.max(0, ST.speed - 1) / 3);
+  ST.cd = Math.max(CD_FLOOR, ST.cd);
   if (rule('abyss')) { const half = Math.max(0, ST.mana - 1) / 2; ST.atk += half; if (!hasSet('cosmic')) ST.mana -= half; }
   if (rule('matrix')) { const m = .2 * Math.max(0, ST.size - 1 + ST.dur - 1 + 1 - ST.cd); ST.all += m; if (hasSet('agi')) { ST.atk += m; ST.amp += m; } }
   if (rule('hat')) ST.atk += (1 - ST.cd) / 2;
@@ -159,7 +161,7 @@ function derive() {
   if (rule('occult')) ST.hp += 1 - ST.foeHp;
   if (rule('robot')) P.zone.d += .005 * G.lvl;
   ST.max = Math.max(20, 100 * ST.hp);
-  if (rule('gaia')) ST.atk += .03 * ST.max / 20;
+  if (rule('gaia')) ST.atk += .03 * ST.max / 10;
   ST.atk *= ST.atkX; ST.all *= ST.allX; ST.critM *= ST.critMX;
   for (const [k, id, v] of [['tentacle', 'ray', .08], ['wand', 'spirit', .1], ['crown', 'hail', .01]]) if (rule(k)) P[id].d += v * stats(id).n;
   ST.heal = Math.max(0, ST.heal);
@@ -179,10 +181,11 @@ const ringOn = () => G.ci > 0 || fused('perpetual');
 const forkOf = (id, b) => FORKS[id].map(g => g[b]).find(Boolean);
 const br = (id, b) => G.br[id]?.includes(b);
 const fused = f => G.fus.includes(f);
+const fullWait = id => SPELLS[id].cd * P[id].C + P[id].a;
 const stats = id => {
   const s = SPELLS[id], p = P[id];
-  return { dmg: s.dmg * p.d * p.m * (p.fused ? ST.fus : 1), cd: (s.cd * p.C * p.c + p.a) * ST.cd * (ringOn() && br('circle', 'calm') ? fused('perpetual') ? .925 : .85 : 1),
-    n: Math.max(1, Math.floor((s.num + p.n) * p.N + .001)), z: p.z * ST.size, dur: (s.dur || 0) * p.t * ST.dur, tick: (s.tick || 0) * (id === 'zone' ? p.c : 1), p: p.p };
+  return { dmg: s.dmg * p.d * p.m * (p.fused ? ST.fus : 1), cd: Math.max(CD_FLOOR * fullWait(id), (s.cd * p.C * p.c + p.a) * ST.cd * (ringOn() && br('circle', 'calm') ? fused('perpetual') ? .925 : .85 : 1)),
+    n: Math.max(1, Math.floor((s.num + p.n) * p.N + .001)), z: p.z * ST.size, dur: (s.dur || 0) * p.t * ST.dur, tick: (s.tick || 0) * (id === 'zone' ? Math.max(CD_FLOOR, p.c) : 1), p: p.p };
 };
 const ringBoost = () => .25 * P.circle.d * P.circle.m * (fused('perpetual') ? 1 + .1 * Math.max(0, P.circle.t * ST.dur - 1 + 1 - P.circle.c * ST.cd) : 1);
 const manaBar = () => Math.min(1, G.xp / need(G.lvl));
@@ -190,6 +193,7 @@ const boost = () => ST.ampX * (ST.amp + (ringOn() ? ringBoost() : 0) + (G.frenzy
   + (rule('hunter') ? Math.min(.25, G.kills / 10000) : 0) + (rule('jet') && (G.dx || G.dy) ? hasSet('zero') ? .6 : .2 : 0) + (rule('sacro') && G.hp > ST.max * .75 ? .75 : 0)
   + (rule('circuit') ? G.stack * .01 : 0) + (rule('fountain') ? Math.min(.2, G.purse / 20000) : 0) + (rule('merlin') ? .25 * manaBar() : 0) + (rule('bishop') ? .1 * G.sh : 0)
   + (hasSet('paladin') && (G.ward > 0 || G.cl > 0) ? 1 : 0));
+const resting = () => fused('destroyer') && G.t % (3 + 5 * ST.cd) > 3;
 const auraSize = () => hasSet('avalon') ? 170 : 115;
 let power = 1;
 
@@ -228,9 +232,10 @@ const strew = (k, d1, d2, v) => { const a = rand(0, TAU), d = rand(d1, d2); drop
 const GO = {
   bolt(i, n, v) {
     const arrow = br('bolt', 'arrow'), rocket = br('bolt', 'rocket'), wild = br('bolt', 'wild'), o = { img: 'spark', r: 7 * v.z, z: .8 * v.z, dmg: v.dmg };
+    if (fused('avatar')) o.dmg *= 1 + .33 * v.n;
     if (arrow) Object.assign(o, { p: FOREVER, img: 'shot', z: 1.1 * v.z / 1.6 });
     if (fused('blaster') && (G.count6 = (G.count6 || 0) + 1) % 6 === 0) { o.dmg *= 7; o.z *= 1.5; o.r *= 1.5; }
-    if (fused('pyro')) { const s = spot(); boom('bolt', s.x, s.y, 44 * v.z, v.dmg * rand(1, 9), { look: 'fire' }); return; }
+    if (fused('pyro')) { for (let k = 0; k < (br('bolt', 'twins') ? copies() : 1); k++) { const s = spot(); boom('bolt', s.x, s.y, 44 * v.z, v.dmg * rand(1, 9), { look: 'fire' }); } return; }
     if (rocket) o.boom = 34 * v.z;
     const from = br('bolt', 'twins') ? twins() : [[G.x, G.y]];
     for (const [x, y] of from) for (let k = 0; k < (br('bolt', 'trio') ? 3 : 1); k++) {
@@ -241,7 +246,7 @@ const GO = {
   fire(i, n, v) {
     const gas = br('fire', 'gas'), first = !i && br('fire', 'big') && !fused('demon') ? 1.5 : 1, r = 40 * v.z * first, dmg = v.dmg * first, again = gas ? 2 : 0;
     if (fused('ghastly')) { shot('fire', G.x, G.y, rand(0, TAU), 120, { img: 'pot', dmg: v.dmg * ST.dur * (1 + 3 * v.p), t: 3.5 * ST.dur, p: FOREVER, every: .5, wander: 1, r: 12, end: r, endM: 3 }); return; }
-    if (fused('plague')) { const e = any(seen) || spot(); boom('fire', e.x, e.y, r, dmg, { again: 3, swell: 1.12, look: 'gas' }); return; }
+    if (fused('plague')) { const e = any(seen) || spot(); boom('fire', e.x, e.y, r, dmg * ST.size, { again: 3, swell: 1.12, look: 'gas' }); return; }
     if (br('fire', 'drift')) { shot('fire', G.x, G.y, rand(0, TAU), 70, { img: 'pot', dmg, boom: r, t: 3.5 * ST.dur, p: 1 + v.p, fol: 1, r: 12 }); return; }
     shot('fire', G.x, G.y, fused('demon') ? i / n * TAU : aimAt(target(i)), 290, { img: 'pot', dmg: up('demon') ? dmg * 2 * (i + 1) / (n + 1) : dmg, boom: r, again, p: v.p, r: 10, spin: 6 });
   },
@@ -251,17 +256,17 @@ const GO = {
     if (fused('orbital')) { if (!i || !G.aim) G.aim = any(seen) || spot(); boom('thunder', G.aim.x + rand(-80, 80), G.aim.y + rand(-80, 80), r * 1.35, v.dmg, { look: 'bolt', wait: .05 }); return; }
     const wide = br('thunder', 'wide'), e = !wide && !fused('tempest') && any(seen) || spot();
     boom('thunder', e.x, e.y, r * (wide ? 1.35 : 1), v.dmg, { ...x, look: 'bolt', wait: .05 });
-    if (br('thunder', 'clap') && !q.echo) for (let k = 1, m = up('tempest') ? 8 : fused('tempest') ? 4 : Math.floor(rand(0, 3)); k <= m; k++) G.q.push({ id: 'thunder', d: k * (up('tempest') ? .07 : .16), i, n, echo: 1 });
+    if (br('thunder', 'clap') && !q.echo) for (let k = 1, m = up('tempest') ? 8 : fused('tempest') ? 4 : Math.floor(rand(0, 3)); k <= m; k++) G.q.push({ id: 'thunder', d: k * (up('tempest') ? .07 : .16), i, n, echo: 1, k: q.k, z: q.z });
   },
   meteor(i, n, v, q) {
     if (fused('flameStorm')) {
-      const stage = Math.floor((i + 1) / n * 3.03), lines = 5 + stage;
-      for (let k = 0; k < lines; k++) { const a = k / lines * TAU, d = 55 + i * 38; boom('meteor', G.x + Math.cos(a) * d, G.y + Math.sin(a) * d, 30 * v.z * (1 + stage * .25), v.dmg * (1 + 5 * stage), { wait: .5, look: 'star' }); }
+      const stage = Math.min(3, i + 1 >> 1), lines = 5 + stage;
+      for (let k = 0; k < lines; k++) { const a = k / lines * TAU, d = 55 + i * 190 / (n - 1); boom('meteor', G.x + Math.cos(a) * d, G.y + Math.sin(a) * d, 30 * v.z * (1 + stage * .25), v.dmg * (1 + 5 * stage), { wait: .5, look: 'star' }); }
       return;
     }
     const s = spot(), giant = br('meteor', 'giant'), r = 58 * v.z * (giant ? 1 + .5 * (n - 1) : 1) * (up('climate') ? 2.2 : up('impact') ? 1.8 : 1);
     boom('meteor', s.x, s.y, r, v.dmg * (fused('impact') && !q.echo ? 1.5 : 1), { wait: .7, look: 'star', crater: br('meteor', 'crater'), stun: up('impact') ? 1.5 : 0 });
-    if (fused('impact') && !up('impact') && !q.echo) for (const k of [1, 2]) G.q.push({ id: 'meteor', d: k * .45, i, n, echo: 1 });
+    if (fused('impact') && !up('impact') && !q.echo) for (const k of [1, 2]) G.q.push({ id: 'meteor', d: k * .45, i, n, echo: 1, k: q.k, z: q.z });
   },
   cyclone(i, n, v) {
     const hollow = br('cyclone', 'hollow'), coil = br('cyclone', 'coil'), o = { dmg: v.dmg, t: v.dur, tick: .3, look: 'dust', grow: .45 };
@@ -278,10 +283,10 @@ const GO = {
   },
   shock(i, n, v) {
     const seek = br('shock', 'seek'), again = fused('overload') ? Math.floor(rand(2, 7)) : 0;
-    const loose = fused('discharge');
+    const loose = fused('discharge'), surge = br('shock', 'surge');
     let a = seek ? aimAt(target(i)) : rand(0, TAU);
     if (fused('breath')) a = G.ang + rand(-.45, .45);
-    for (let k = 0; k <= again; k++) shot('shock', G.x, G.y, k ? rand(0, TAU) : a, SHOCK, { jag: [], r: 11 * v.z, dmg: v.dmg, t: again ? .8 : loose ? .3 : .6, p: FOREVER, end: loose ? 62 * v.z : 0, scatter: loose ? 4 : 0, line: up('heart') ? 1 : 0, chain: br('shock', 'chain') && !again ? fused('heart') ? 3 : Math.ceil(rand(0, 3)) : 0 });
+    for (let k = 0; k <= again; k++) shot('shock', G.x, G.y, k ? rand(0, TAU) : a, SHOCK, { jag: [], r: 11 * v.z, dmg: v.dmg * (surge ? ST.size : 1), t: again ? .8 : loose || surge ? .3 : .6, p: FOREVER, end: loose ? 85 * v.z : surge ? 62 * v.z : 0, scatter: loose ? 4 : 0, line: up('heart') ? 1 : 0, chain: br('shock', 'chain') && !again ? fused('heart') ? 3 : Math.ceil(rand(0, 3)) : 0 });
   },
   energy(i, n, v) {
     const burst = br('energy', 'burst'), react = fused('reaction'), wide = burst || react || fused('spray');
@@ -315,9 +320,9 @@ const GO = {
     if (!e && !queen) return;
     const a = queen ? i * 2.4 : Math.atan2(e.y - y, e.x - x);
     if (e && br('spirit', 'blade')) {
-      const dmg = v.dmg * (up('sword') && Math.random() < .125 * (1 + Math.min(1, ST.crit)) ? 5 : 1), sword = fused('sword'), to = sword ? any(seen) : e, dir = Math.atan2(to.y - y, to.x - x);
+      const sword = fused('sword'), haste = sword ? Math.max(0, Math.floor((SPELLS.spirit.cd - v.cd) / .15)) : 0, to = sword ? any(seen) : e, dir = Math.atan2(to.y - y, to.x - x), dmg = v.dmg * (1 + haste) * (up('sword') && Math.random() < .125 * (1 + Math.min(1, ST.crit)) ? 5 : 1);
       ray('spirit', dir, 13 * v.z, dmg, { x, y, t: .2, len: sword ? Math.hypot(to.x - x, to.y - y) + 14 : Math.hypot(W, H), look: 'blade' });
-      if (sword) for (let k = 0; k < 5; k++) { const b = dir + k * TAU * .4, d = 26 * v.z; boom('spirit', to.x + Math.cos(b) * d, to.y + Math.sin(b) * d, 34 * v.z, dmg * .15, { wait: .08 + k * .05, look: 'slash', a: b + 1.2 }); }
+      if (sword) for (let k = 0; k < 5 + haste; k++) { const b = dir + k * TAU * .4, d = 26 * v.z; boom('spirit', to.x + Math.cos(b) * d, to.y + Math.sin(b) * d, 34 * v.z, dmg * .15, { wait: .08 + k * .05, look: 'slash', a: b + 1.2 }); }
       return;
     }
     const fast = fused('spear');
@@ -325,7 +330,7 @@ const GO = {
   },
   ray(i, n, v) {
     if (fused('genocide')) { ray('ray', aimAt(target(0)), 12, v.dmg * 4 * n * v.z, { t: v.dur, fol: 1, spin: 8, every: .3 }); return; }
-    if (fused('plasmaRay')) { ray('ray', G.t * 1.6 + i / n * TAU, 9, v.dmg * v.z * v.dur * n * (up('plasmaRay') ? n : 1), { t: .52, life: .2, fol: 1, spin: up('plasmaRay') ? 1.6 + n * .3 : 1.6, every: .25 }); return; }
+    if (fused('plasmaRay')) { ray('ray', G.t * 1.6 + i / n * TAU, 9, v.dmg * v.z * v.dur * v.n * (up('plasmaRay') ? n : 1), { t: .52, life: .2, fol: 1, spin: up('plasmaRay') ? 1.6 + n * .3 : 1.6, every: .25 }); return; }
     const prism = br('ray', 'prism'), spin = br('ray', 'spin') && !fused('bombard'), o = { t: v.dur, fol: 1, spin: spin ? 5 : 0, every: spin ? .3 : prism ? .5 : FOREVER, turn: fused('terra') ? .5 : 0 };
     const rays = fused('rainbow') ? 3 : 1;
     for (let k = 0; k < rays; k++) {
@@ -379,7 +384,9 @@ function cast(id) {
   const quick = Math.max(0, Math.min(9, Math.floor((5 - v.cd) / .5)));
   if (fused('plasmaRay') && id === 'ray') { n = 4 + Math.max(0, Math.min(3, Math.floor(4 - v.cd))); gap = 0; v.cd = .5; }
   if (fused('brandish') && id === 'flash') n = 7 + quick;
-  if (fused('flameStorm') && id === 'meteor') { n = Math.max(6, n); gap = .1; }
+  if (fused('flameStorm') && id === 'meteor') { n += 3; gap = .1; }
+  if (fused('avatar') && id === 'bolt') n = 1;
+  if (fused('plague') && id === 'fire') n = Math.floor(n * (1 + .5 * v.p));
   if (fused('reaction') && id === 'energy') gap = 0;
   if (id === 'nova') n = up('blossom') ? 36 : fused('blossom') ? 24 : br('nova', 'three') ? 3 : 1, gap = up('blossom') ? .04 : fused('blossom') ? .08 : .28;
   if (id === 'flash' && br('flash', 'rake')) { const [lo, hi] = fused('frenzy') ? [3, 7] : [1, 4]; G.rake = up('frenzy') ? hi + Math.floor(Math.min(1, ST.crit) * 5) : (G.rake || lo) >= hi ? lo : (G.rake || lo - 1) + 1; n = G.rake; }
@@ -403,16 +410,17 @@ function cast(id) {
 const SOUND = { bolt: [760, 420, .06, .014], fire: [240, 90, .14, .03], thunder: [1300, 90, .13, .022, 'sawtooth'], meteor: [140, 50, .4, .05], nova: [900, 300, .3, .03, 'sine'], flash: [300, 900, .35, .04], ray: [620, 580, .2, .02, 'square'] };
 function launch(id, extra = 1) {
   const c = G.casts[id] = (G.casts[id] || 0) + 1, from = G.q.length, calm = c % 5;
-  let cd = cast(id), k = extra, z = 1;
+  const cd = cast(id), least = Math.min(1, CD_FLOOR * fullWait(id) / stats(id).cd);
+  let k = extra, z = 1, wait = 1;
   if (id === 'meteor' && rule('gate') && Math.random() < .2) cast(id);
   if (id === 'cyclone' && rule('palm') && c % 6 === 0) { k *= 2; z = 2; }
   if (id === 'meteor' && rule('calendar') && c % 4 === 0) k *= 1.5;
-  if (id === 'wave' && rule('flute')) { k *= 1 + .12 * calm; cd *= 1 - .12 * calm; }
+  if (id === 'wave' && rule('flute')) { k *= 1 + .12 * calm; wait *= 1 - .12 * calm; }
   if (hasSet('five') && !calm) k *= 1.5;
-  if (rule('fifth') && !calm && !fused('plasmaRay')) cd *= .5;
+  if (rule('fifth') && !calm && !fused('plasmaRay')) wait *= .5;
   if (k !== 1 || z !== 1) for (const q of G.q.slice(from)) { q.k = k; q.z = z; }
   if (SOUND[id]) beep(...SOUND[id]);
-  return cd;
+  return cd * Math.max(wait, least);
 }
 const WILD = ['shock', 'fire', 'spirit', 'energy'];
 function castAll(dt) {
@@ -428,9 +436,9 @@ function castAll(dt) {
     const v = stats('zone');
     for (const [x, y, r] of hums()) for (const e of near(x, y, r)) if (!(e.zn > G.t)) { e.zn = G.t + v.tick; strike(e, v.dmg, 'zone'); }
   } else if (on('zone')) {
-    const v = stats('zone'), r = 62 * v.z, pulse = br('zone', 'pulse'), over = fused('destroyer'), waves = up('meissner');
+    const v = stats('zone'), r = 62 * v.z, pulse = br('zone', 'pulse'), waves = up('meissner');
     G.cd.zone = (G.cd.zone ?? 0) - dt;
-    if (G.cd.zone <= 0 && !(over && G.t % 10 > 3)) {
+    if (G.cd.zone <= 0 && !resting()) {
       G.cd.zone = v.tick * (pulse ? 3 : waves ? 3 * ST.cd : up('destroyer') ? .55 : 1);
       if (waves) boom('zone', G.x, G.y, r * 1.5, v.dmg * 3, { look: 'pulse', stun: .4, push: 160 });
       else if (pulse) { G.beat = (G.beat || 0) % 4 + 1; const k = fused('frozen') ? G.beat : 1; boom('zone', G.x, G.y, r * 1.35 * (1 + (k - 1) * .25), v.dmg * k, { look: 'pulse', freeze: fused('frozen') ? .5 : 0 }); }
@@ -446,7 +454,7 @@ function castAll(dt) {
   if (on('sat')) {
     const moon = br('sat', 'moon'), sling = br('sat', 'sling');
     G.sa += dt * 2.3 * ST.whirl * (moon ? (fused('hyperion') ? .75 : .5) : up('field') ? 3.4 : fused('field') ? 2 : sling ? 2 + Math.sin(G.t * .8) : br('sat', 'rings') ? fused('soul') ? 2.6 * (1 + ST.crit + P.sat.k) : 1.33 : 1);
-    for (const [x, y, r, dmg, cold] of moons()) for (const e of near(x, y, r)) if (e.sat <= 0) { e.sat = moon ? .3 : .4; if (cold && !e.cooled) { e.cooled = 1; chill(e, 1.5); } strike(e, dmg, 'sat'); if (rule('core')) boom('sat', e.x, e.y, 34 * ST.size, dmg * .5); }
+    for (const [k, [x, y, r, dmg, cold]] of moons().entries()) for (const e of near(x, y, r)) if (!((e.orbs ??= {})[k] > G.t)) { e.orbs[k] = G.t + (moon ? .3 : .4); if (cold && !e.cooled) { e.cooled = 1; chill(e, 1.5); } strike(e, dmg, 'sat'); if (rule('core')) boom('sat', e.x, e.y, 34 * ST.size, dmg * .5, { src: 'x_core' }); }
   }
   if (up('hyperion') && (G.cd.sun = (G.cd.sun ?? 0) - dt) <= 0) { const v = stats('sat'); G.cd.sun = .3; for (const e of seen) strike(e, v.dmg * v.n * .33, 'sat'); }
   if (on('shield') && fused('photon')) {
@@ -461,34 +469,34 @@ function castAll(dt) {
     G.cd.cloak = (G.cd.cloak ?? 1) - dt;
     if (G.cl > 0 && (G.cl -= dt) <= 0 && br('cloak', 'snap')) boom('cloak', G.x, G.y, 170 * ST.size, stats('cloak').dmg, { look: 'white' });
     if (G.cd.cloak <= 0) { const v = stats('cloak'); G.cd.cloak = v.cd; G.cl = v.dur; if (fused('teleport')) { const n = 7 + Math.max(0, Math.floor(v.dur - 3.8)); for (let i = 0; i < n; i++) { const s = any(seen) || spot(); boom('cloak', s.x, s.y, 95 * ST.size, v.dmg, { wait: (i + .5) * v.dur / n, look: 'white', ghost: 1, again: up('teleport') ? 4 : 0 }); } } }
-  }
+  } else G.cl = Math.max(0, G.cl - dt);
   if (on('circle')) {
     G.ci -= dt; G.cd.circle = (G.cd.circle ?? 1) - dt;
     if (G.cd.circle <= 0) { const v = stats('circle'); G.cd.circle = v.cd; G.ci = v.dur; if (br('circle', 'gift')) for (let k = 0; k < 5; k++) strew(k ? 'mana' : 'life', 40, 110, any([1, 4, 4])); }
-  }
+  } else G.ci = Math.max(0, G.ci - dt);
   if (on('purge')) {
     G.cd.purge = (G.cd.purge ?? 3) - dt;
     if (G.cd.purge <= 0) {
       G.cd.purge = stats('purge').cd; G.purges = (G.purges || 0) + 1; G.white = .5;
-      wipe();
+      wipe('i_purge');
       if (br('purge', 'sap')) { G.sap = 20; for (const e of G.foes) if (!inView(e)) e.hp *= .6; }
       if (br('purge', 'mend') && G.purges % 4 === 0) G.hp = top();
       beep(80, 900, .6, .07);
     }
   }
 }
-function wipe() { G.thorns = []; for (const e of G.foes) if (inView(e)) { if (e.boss || e.elite) wound(e, e.max * .3); else if (e.hp > 0) { e.hp = 0; G.kills++; puff(e); } } }
+function wipe(src) { G.thorns = []; for (const e of G.foes) if (inView(e)) { if (e.boss || e.elite) wound(e, e.max * .3, 0, src); else wound(e, e.hp, 0, src); } }
 
 /* ---------- damage ---------- */
 const chill = (e, t) => { if (!e.boss) { if (rule('moon')) e.slow = .9; e.stop = Math.max(e.stop, t); e.ice = 1; } };
 const shove = (e, x, y, f) => { if (e.boss) return; const d = Math.hypot(e.x - x, e.y - y) || 1; e.kx += (e.x - x) / d * f; e.ky += (e.y - y) / d * f; };
 const wolfHour = () => rule('desp') && G.hour > 0;
-function strike(e, base, id) {
+function strike(e, base, id, src = 'i_' + id) {
   if (e.hp <= 0) return;
   const R = ST.rules, full = e.hp > e.max * .75, first = !e.hit, plain = !e.boss && !e.elite;
   e.hit = 1;
-  if (plain && R.scythe && first && Math.random() < .08) { wound(e, e.hp); if (hasSet('reaper')) boom('bolt', e.x, e.y, 60, e.max * .75 / power); return; }
-  if (plain && G.list > 0) { G.list--; if (hasSet('requiem')) G.orbs++; wound(e, e.hp); return; }
+  if (plain && R.scythe && first && Math.random() < .08) { wound(e, e.hp, 0, 'x_scythe'); if (hasSet('reaper')) boom('bolt', e.x, e.y, 60, e.max * .75 / power, { src: 'x_scythe' }); return; }
+  if (plain && G.list > 0) { G.list--; if (hasSet('requiem')) G.orbs++; wound(e, e.hp, 0, 'x_roster'); return; }
   let dmg = base * power * (1 + (e.vu || 0) + (e.br || 0) + (id === 'sat' ? e.saw || 0 : 0));
   G.hits = (G.hits || 0) + 1;
   const lucky = R.clover && G.hits % 5 === 0;
@@ -501,20 +509,26 @@ function strike(e, base, id) {
   if (R.excal && Math.hypot(e.x - G.x, e.y - G.y) < auraSize() + e.r) dmg *= hasSet('avalon') ? 1.375 : 1.25;
   if (e.wave && hasSet('butcher')) dmg *= 1.15;
   if (hasSet('blood') && G.frenzy > 0) dmg *= 1.25;
-  if (id === 'shock' && br('shock', 'surge') && Math.random() < .5) dmg *= 2.5;
   if (id === 'lava' && br('lava', 'melt')) e.vu = Math.min(.3, (e.vu || 0) + .05);
   if (id === 'flame' && R.breath) e.br = Math.min(1, (e.br || 0) + .01);
   if (id === 'sat' && R.saw) e.saw = Math.min(.5, (e.saw || 0) + .005);
   if (wolfHour()) dmg *= 1.5;
   if (R.hydra) { if ((e.hy = Math.min(26, (e.hy || 0) + 1)) <= 25) dmg += e.hp * .01; if (hasSet('medusa')) dmg *= 1 + Math.min(25, e.hy) * .01; }
-  wound(e, dmg, crit);
+  wound(e, dmg, crit, src);
 }
-const short = n => n < 1e4 ? Math.round(n) : n < 1e6 ? (n / 1e3).toFixed(n < 1e5 ? 1 : 0) + 'k' : (n / 1e6).toFixed(1) + 'm';
+const short = n => n < 1e4 ? String(Math.round(n)) : n < 1e6 ? (n / 1e3).toFixed(n < 1e5 ? 1 : 0) + 'k' : n < 1e9 ? (n / 1e6).toFixed(1) + 'm' : (n / 1e9).toFixed(1) + 'b';
 function puff(e) { if (!calm) for (let i = 0; i < 4 && G.fx.length < 110; i++) G.fx.push({ k: 'dust', x: e.x, y: e.y, vx: rand(-70, 70), vy: rand(-80, 30), t: .45, life: .45, c: e.kind }); }
-function wound(e, dmg, crit) {
+function record(src, dealt, fell) {
+  const r = G.rec[src] ??= { d: 0, k: 0, from: G.t };
+  r.d += dealt; r.to = G.t; if (fell) r.k++;
+  G.best = Math.max(G.best, dealt);
+}
+function wound(e, dmg, crit, src) {
   if (e.hp <= 0) return;
+  const had = e.hp;
   e.hp -= dmg; e.flash = .09;
   if (ST.rules.finish && !e.boss && e.hp < e.max * (hasSet('ego') ? .25 : .2)) e.hp = 0;
+  record(src, had - Math.max(0, e.hp), e.hp <= 0);
   if (G.fx.length < 70 || crit && G.fx.length < 90) G.fx.push({ k: 'num', x: e.x + rand(-8, 8), y: e.y - 14, n: short(dmg), c: crit, t: .5, life: .5 });
   if (e.hp > 0) return;
   G.kills++; puff(e);
@@ -524,8 +538,8 @@ function wound(e, dmg, crit) {
 }
 function fell(e) {
   const big = hasSet('nightmare');
-  if (Math.random() < ST.burst) boom('bolt', e.x, e.y, big ? 90 : 60, e.max * .75 / power * (big && Math.random() < .2 ? 3 : 1), { look: 'fire' });
-  if (rule('countess') && (e.elite || e.boss)) boom('bolt', e.x, e.y, 130, e.max * .25 / power, { look: 'fire' });
+  if (Math.random() < ST.burst) boom('bolt', e.x, e.y, big ? 90 : 60, e.max * .75 / power * (big && Math.random() < .2 ? 3 : 1), { look: 'fire', src: 'x_maiden' });
+  if (rule('countess') && (e.elite || e.boss)) boom('bolt', e.x, e.y, 130, e.max * .3 / power, { look: 'fire', src: 'x_countess' });
   if (hasSet('gilga') && G.kills % 2500 === 0) pickup.greed();
   if (hasSet('deadeye') && G.hour <= 0) G.cd.rdesp = G.t + (G.cd.rdesp - G.t) * .998;
   if (rule('wolf') && G.kills % 2500 === 0) G.frenzy = 8 * ST.rune;
@@ -553,7 +567,7 @@ function hurtBy(e, f) {
   if (ST.rules.cap) dmg = Math.min(dmg, ST.max * .3);
   if (rule('mshield')) dmg *= 1 - .5 * manaBar();
   const soaked = Math.min(G.extra, dmg);
-  G.extra -= soaked; G.hp -= dmg - soaked; G.shake = .2;
+  G.took += dmg; G.extra -= soaked; G.hp -= dmg - soaked; G.shake = .2;
   beep(170, 70, .18, .09, 'square');
   navigator.vibrate?.(30);
 }
@@ -565,7 +579,7 @@ function spawnFoe(rank, kind, wavelet) {
   const f = FOES[kind], a = Math.random() * TAU, d = Math.hypot(W, H) / 2 + 30, big = (rank === 'boss' ? 2.7 : rank === 'elite' ? 1.65 : 1) * (hasSet('wonder') ? .91 : 1) * (rank && rule('toy') ? .85 : 1), wave = rank === 'boss' || wavelet;
   const hp = f.hp * growth(t) * grade(opts.hard).hp * ST.foeHp * (G.sap > 0 ? 1 - .4 * G.sap / 20 : 1) * (rank === 'boss' ? 45 : rank === 'elite' ? 16 : 1) * (rank ? ST.eliteHp : 1) * (wave ? ST.bossHp : ST.foeUp) * (f.r > 18 ? ST.bigHp : 1);
   G.foes.push({ kind, id: G.uid++, x: G.x + Math.cos(a) * d, y: G.y + Math.sin(a) * d, hp, max: hp, r: f.r * big, big, boss: rank === 'boss', wave, elite: rank === 'elite', xp: f.xp * (rank === 'boss' ? 60 : rank ? 15 : 1),
-    kx: 0, ky: 0, flash: 0, stop: 0, sat: 0, born: t, p: Math.random() * TAU });
+    kx: 0, ky: 0, flash: 0, stop: 0, born: t, p: Math.random() * TAU });
 }
 const ROUND_EVERY = 180, ROUND_LASTS = 60, BOSSES = ['moth', 'beetle', 'wasp'];
 function startRound() {
@@ -652,7 +666,7 @@ function levelUp() {
   if (G.lvl <= G.peak) return refresh();
   G.peak = G.lvl; G.saves = G.full;
   if (rule('digger') && G.lvl % 15 === 0) strew('chest', 120, 240);
-  if (ST.wake) { heal(ST.max * ST.wake); boom('nova', G.x, G.y, 120, 1500, { look: 'white', push: 200 }); }
+  if (ST.wake) { heal(ST.max * ST.wake); boom('nova', G.x, G.y, 120, 1500, { look: 'white', push: 200, src: 'x_starl' }); }
   refresh();
 }
 function rune(k) {
@@ -666,13 +680,13 @@ function itemRules(dt) {
   if (every('pandora', 5)) { const from = G.q.length; cast(any(['cyclone', 'meteor', 'wave'])); if (hasSet('chaos')) for (const q of G.q.slice(from)) q.k = 2; }
   if (every('holy', 45)) rune(any(RUNES));
   if (R.circuit && Math.floor(G.t / 5) !== Math.floor((G.t - dt) / 5)) G.stack = 0;
-  if (R.bell && G.orbs >= 444 && every('bell', 30)) { G.orbs = 0; G.white = .4; for (const e of near(G.x, G.y, 230)) if (!e.boss && !e.elite) wound(e, e.hp); }
+  if (R.bell && G.orbs >= 444 && every('bell', 30)) { G.orbs = 0; G.white = .4; for (const e of near(G.x, G.y, 230)) if (!e.boss && !e.elite) wound(e, e.hp, 0, 'x_bell'); }
   G.hour -= dt;
   if (every('desp', 16)) G.hour = 8;
   if (every('meat', 30)) strew('life', 50, 100);
   if (every('push', 20)) for (const e of near(G.x, G.y, hasSet('gravity') ? 380 : 190)) shove(e, G.x, G.y, 520);
   if (every('stop', 18)) for (const e of near(G.x, G.y, 230)) if (!e.boss) e.stop = Math.max(e.stop, 2);
-  if (seen.length && every('spear', 9)) { const god = hasSet('godhand'); for (const e of seen.slice(0, god ? 1 : 5)) boom('thunder', e.x, e.y, god ? 130 : 60, god ? 45000 : 9000, { look: 'bolt' }); }
+  if (seen.length && every('spear', 9)) { const god = hasSet('godhand'); for (const e of seen.slice(0, god ? 1 : 5)) boom('thunder', e.x, e.y, god ? 130 : 60, god ? 45000 : 9000, { look: 'bolt', src: 'x_bolt9' }); }
   if (R.sip) G.xp += need(G.lvl) * .01 * dt;
 }
 function moveFoes(dt) {
@@ -683,7 +697,7 @@ function moveFoes(dt) {
     const d = Math.hypot(dx, dy) || 1;
     if (d > far) { e.x = G.x + dx * .8; e.y = G.y + dy * .8; continue; }
     dx /= d; dy /= d;
-    e.flash -= dt; e.sat -= dt;
+    e.flash -= dt;
     e.x += e.kx * dt; e.y += e.ky * dt; e.kx *= .9; e.ky *= .9;
     if (e.boss && bossMove(e, dt)) {}
     else if (e.stop > 0) { e.stop -= dt; if (e.stop <= 0) e.ice = 0; }
@@ -774,19 +788,19 @@ function moveZones(dt) {
       if (b.freeze && (inside || b.reach > 1)) chill(e, b.freeze);
       if (b.stun && !e.boss) e.stop = Math.max(e.stop, b.stun);
       if (b.push) shove(e, b.x, b.y, b.push);
-      if (inside || b.halo) strike(e, b.dmg * (inside ? 1 : .5), b.id);
+      if (inside || b.halo) strike(e, b.dmg * (inside ? 1 : .5), b.id, b.src);
     }
     if (G.fx.length < 160) G.fx.push({ k: b.look || 'fire', x: b.x, y: b.y, r: b.r, t: .34, life: .34, id: b.id, a: b.a });
-    if (b.crater) zone('meteor', b.x, b.y, b.r * .8, { dmg: b.dmg * .125, t: 3, tick: .5, look: 'wax' });
+    if (b.crater) zone('meteor', b.x, b.y, b.r * .8, { dmg: b.dmg * .25, t: 3, tick: .5, look: 'wax' });
     if (b.again) G.booms.push({ ...b, wait: .22, again: b.again - 1, r: b.r * (b.swell || 1) });
   }
 }
 const pickup = {
   mana(m) { gain(m.v); G.purse += m.v; G.orbs++; G.stack++; if (br('purge', 'eager')) G.cd.purge -= 1; beep(900, 1250, .05, .012, 'sine'); },
-  life() { if (rule('eye')) boom('nova', G.x, G.y, 170 * ST.size, 20000, { look: 'white' }); heal(ST.max * .12 * ST.heal); beep(500, 800, .12, .03, 'sine'); },
-  chest() { G.pend.push('chest'); if (rule('mimic')) { boom('nova', G.x, G.y, 150, 8000, { look: 'fire' }); for (let i = 0; i < 10; i++) strew(i % 4 ? 'mana' : 'life', 30, 110, any([4, 4, 15])); } },
+  life() { if (rule('eye')) boom('nova', G.x, G.y, 170 * ST.size, 20000, { look: 'white', src: 'x_eye' }); heal(ST.max * .12 * ST.heal); beep(500, 800, .12, .03, 'sine'); },
+  chest() { G.pend.push('chest'); if (rule('mimic')) { boom('nova', G.x, G.y, 150, 8000, { look: 'fire', src: 'x_mimic' }); for (let i = 0; i < 10; i++) strew(i % 4 ? 'mana' : 'life', 30, 110, any([4, 4, 15])); } },
   black() { G.pend.push('black'); G.black++; refresh(); }, relic() { G.pend.push('relic'); }, shop() { G.pend.push('shop'); }, fruit() { heal(ST.max * .5); }, cell(m) { G.cells += m.v; }, curse() { rune('curse'); },
-  ward() { G.ward = 8 * ST.rune; }, frenzy() { G.frenzy = 8 * ST.rune; }, cleanse() { G.white = .5; wipe(); },
+  ward() { G.ward = 8 * ST.rune; }, frenzy() { G.frenzy = 8 * ST.rune; }, cleanse() { G.white = .5; wipe('cleanse'); },
   greed() { G.greed = 5 * ST.rune; for (const m of G.drops) if (m.k === 'mana' && m.v < 15) m.pull = 260; },
 };
 const RUNE_DOES = { ward: 'nothing can hurt you', frenzy: 'stronger and faster', greed: 'mana flies to you', cleanse: 'the field is cleared', curse: 'beat the giants for a chest', fruit: 'half your health back' };
@@ -923,7 +937,7 @@ function take(i) {
   if (o.k === 'swap') { G.swaps--; G.pend.unshift('chest'); }
   if (o.k === 'fork') { (G.br[o.id] ??= []).push(o.b); G.back = null; }
   if (o.k === 'save') { G.saves--; G.lvl--; G.xp += need(G.lvl) * Math.min(1, ST.spare); }
-  if (o.k === 'fuse') { if (o.extra) G.pend.unshift('level'); const f = FUSIONS[o.id]; G.fus.push(o.id); G.charges--; perks(f[6]._ || {}); if (f[3] !== 'third') { G.spent += G.own[f[3]] || 0; delete G.own[f[3]]; delete G.br[f[3]]; delete G.pas[f[3]]; delete G.ench[f[3]]; G.gone.push(f[3]); G.q = G.q.filter(q => q.id !== f[3]); } }
+  if (o.k === 'fuse') { if (o.extra) G.pend.unshift('level'); const f = FUSIONS[o.id]; G.fus.push(o.id); G.charges--; perks(f[6]._ || {}); if (f[3] !== 'third') { G.spent += G.own[f[3]] || 0; delete G.own[f[3]]; delete G.br[f[3]]; delete G.pas[f[3]]; delete G.ench[f[3]]; G.gone.push(f[3]); if (G.nexus === f[3]) G.nexus = f[1]; G.q = G.q.filter(q => q.id !== f[3]); } }
   if (o.k === 'wait') G.passed = canFuse();
   refresh();
   nextOffer();
@@ -970,7 +984,7 @@ const partName = (id, b) => id === 'overmind' ? FUSIONS.overmind[0] : id === 'th
 const partState = (id, b) => ready(id, b) ? 'ready' : id === 'overmind' ? 'not fused' : id === 'third' ? `${G.fus.length} of 2 made before it` : PASSIVES[id] ? `level ${G.pas[id] || 0} of ${PASSIVES[id][1]}` : G.own[id] ? `level ${G.own[id]} of ${SPELLS[id].max}` : 'not learned';
 const partPic = id => id === 'overmind' ? 'x_overM' : PASSIVES[id] ? 'x_' + id : 'i_' + id;
 const setHint = id => {
-  const list = Object.keys(SETS).filter(k => SETS[k][1].includes(id) && !made(k)).map(k => [SETS[k][0], owned(k) + 1, goal(k)]).sort((a, b) => b[1] / b[2] - a[1] / a[2]), done = list.filter(s => s[1] >= s[2]);
+  const list = Object.keys(SETS).filter(k => SETS[k][1].includes(id) && !made(k)).map(k => [SETS[k][0], owned(k) + 1, goal(k, id)]).sort((a, b) => b[1] / b[2] - a[1] / a[2]), done = list.filter(s => s[1] >= s[2]);
   return done.length ? `Completes ${done.map(s => s[0]).join(' and ')}` : list.length ? `Synergy: ${list.slice(0, 3).map(s => `${s[0]} ${s[1]} of ${s[2]}`).join(', ')}` : '';
 };
 function card(o) {
@@ -979,11 +993,11 @@ function card(o) {
   if (o.k === 'fork') { const [n, t, m] = forkOf(o.id, o.b); return [n, both(t, say(m, o.id)), 'i_' + o.id]; }
   if (o.k === 'ench') return [`${SPELLS[o.id].name} +${(G.ench[o.id] || 0) + 1}`, say(BONUS[o.id], o.id), 'i_' + o.id, 'Bonus level'];
   if (o.k === 'back') return ['Back', 'Choose something else instead'];
-  if (o.k === 'pas') { const [n, max, a, b] = PASSIVES[o.id], p = G.pas[o.id] || 0; return [`${n} ${p + 1}`, say(p < max ? a : b), 'x_' + o.id, 'Passive']; }
-  if (o.k === 'knk') return [KNACKS[o.id][0], say(KNACKS[o.id][1]), 'x_' + o.id, 'Special'];
+  if (o.k === 'pas') { const [n, max, a, b] = PASSIVES[o.id], p = G.pas[o.id] || 0; return [`${n} ${p + 1}`, say(p < max ? a : b), 'x_' + o.id]; }
+  if (o.k === 'knk') return [KNACKS[o.id][0], say(KNACKS[o.id][1]), 'x_' + o.id];
   if (o.k === 'item' || o.k === 'buy') { const [, n, m] = ITEMS[o.id]; return [n, say(m), 'x_' + o.id, o.k === 'buy' ? o.price ? `${o.price} mana${o.sale ? ', on sale' : ''}` : 'Free' : '', setHint(o.id)]; }
   if (o.k === 'nexus') return [SPELLS[o.id].name, `+${hasSet('conflux') ? 360 : 240}% damage`, 'i_' + o.id];
-  if (o.k === 'fuse') { const f = FUSIONS[o.id]; return [f[0], `${both(f[5], say(f[6], f[1]))}. ${f[3] === 'third' ? '' : `Uses up ${(SPELLS[f[3]]?.name || PASSIVES[f[3]][0])}`}`, partPic(f[1]), 'Fusion', ULTS[o.id] ? suits(o.id) ? `Becomes ${ULTS[o.id][0]} at level ${ULT_AT}` : `Ultimate ${ULTS[o.id][0]} needs ${ultNeeds(o.id)}` : '']; }
+  if (o.k === 'fuse') { const f = FUSIONS[o.id]; return [f[0], `${both(f[5], say(f[6], f[1]))}. ${f[3] === 'third' ? '' : `Uses up ${(SPELLS[f[3]]?.name || PASSIVES[f[3]][0])}`}`, partPic(f[1]), '', ULTS[o.id] ? suits(o.id) ? `Becomes ${ULTS[o.id][0]} at level ${ULT_AT}` : `Ultimate ${ULTS[o.id][0]} needs ${ultNeeds(o.id)}` : '']; }
   if (o.k === 'leave') return ['Walk on', `You have ${G.purse} mana to spend`];
   if (o.k === 'swap') return ['Swap these', `${G.swaps} left`];
   return o.k === 'save' ? ['Take mana', `Skip this and go back to level ${G.lvl - 1}, with ${Math.round(Math.min(1, ST.spare) * 100)}% of the mana to try again. ${G.saves} left for this level`] : ['Not yet', 'It stays among your choices at every level'];
@@ -996,7 +1010,7 @@ const only = mods => Object.entries(mods).every(([k, v]) => k === '_' ? only(v) 
 const servedBy = mods => [...spellsIn(mods), ...(mods.rule === 'moon' ? FREEZERS : [])].filter((id, i, all) => all.indexOf(id) === i);
 const listed = ids => ids.map(id => SPELLS[id].name).join(', ').replace(/, ([^,]*)$/, ' and $1');
 const missing = id => G.gone.includes(id) ? `${SPELLS[id].name} was used up in a fusion` : G.own[id] ? `${SPELLS[id].name} is no longer cast` : `You do not have ${SPELLS[id].name}`;
-const finishes = id => Object.keys(SETS).filter(k => SETS[k][1].includes(id) && !made(k) && owned(k) + 1 >= goal(k)).filter(k => { const ids = spellsIn(SETS[k][2]); return !ids.length || ids.some(helped); });
+const finishes = id => Object.keys(SETS).filter(k => SETS[k][1].includes(id) && !made(k) && owned(k) + 1 >= goal(k, id)).filter(k => { const ids = spellsIn(SETS[k][2]); return !ids.length || ids.some(helped); });
 const CLASHES = {
   root: () => !ST.heal && 'Life orbs no longer heal you', meat: () => !ST.heal && !rule('eye') && 'Life orbs no longer heal you',
   cyborg: () => { const list = ['root', 'meat'].filter(i => G.items.includes(i)); return list.length && !hasSet('android') && `Cancels ${list.map(i => ITEMS[i][1]).join(' and ')}`; },
@@ -1004,8 +1018,13 @@ const CLASHES = {
   geom: () => rule('arcanist') && 'Your class cannot skip a level', tongue: () => !G.fus.length && 'You have no fused spell yet', pyramid: () => !ST.sets.length && 'You have no synergy yet',
   crownL: () => !G.items.some(i => rankOf(i) === 3 || rankOf(i) === 4) && 'You have no epic or special item yet',
 };
+const capped = () => ST.cd <= CD_FLOOR;
+const atLimit = id => SPELLS[id].cd ? stats(id).cd <= CD_FLOOR * fullWait(id) + .001 : P[id].c <= CD_FLOOR;
+const longWait = id => atLimit(id) || P[id].a > 3 * SPELLS[id].cd * P[id].C * P[id].c;
 function modAdvice(mods) {
+  if (capped() && Object.keys(mods).join() === 'cd') return bad('Cooldowns are at their limit');
   const ids = servedBy(mods), have = ids.filter(helped);
+  if (have.length && Object.keys(mods).every(k => k.startsWith('c.')) && have.every(longWait)) return bad(`Barely shortens the wait of your ${listed(have)}`);
   return have.length ? good(`Boosts your ${listed(have)}`) : ids.length && only(mods) ? bad(ids.length > 1 ? `You have none of the spells it helps` : missing(ids[0])) : null;
 }
 function itemAdvice(id) {
@@ -1027,6 +1046,7 @@ function spellAdvice(id, shape) {
   if (mate) return good(`Fuses with your ${SPELLS[mate.mate]?.name || PASSIVES[mate.mate]?.[0] || FUSIONS.overmind[0]} into ${FUSIONS[mate.f][0]}`);
   if (shape) return null;
   if (SPELLS[id] && fused('overmind') && !P[id].fused) return bad('Only fused spells are cast now');
+  if (id === 'cd' && capped()) return bad('Cooldowns are at their limit');
   if (!SPELLS[id]) return id === 'fus' && !G.fus.length ? bad('You have no fused spell yet') : null;
   return ownSpell(G.me?.cls) === id ? good('Your class spell') : items ? good(`${items} of your items boost${items > 1 ? '' : 's'} it`) : null;
 }
@@ -1042,11 +1062,14 @@ function badge(tip) { const b = el('i', undefined, `badge ${tip.ok ? 'good' : 'b
 const tipLine = tip => el('span', `${tip.ok ? 'Good fit' : 'Not now'}: ${tip.why}`, `tip ${tip.ok ? 'good' : 'bad'}`);
 const framed = (canvas, tip) => { const box = el('div', undefined, 'art'); box.append(canvas); if (tip) box.append(badge(tip)); return box; };
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = dress(text); if (cls) e.className = cls; return e; };
-const TINTS = ['#ffffff', '#ffffff', '#7fd0ff', '#d08cff', '#ff9d3c', '#ffd21e'];
+const TINTS = ['#ffffff', '#ffffff', '#5fb4ff', '#d08cff', '#ff6456', '#ffd21e'];
+const KINDS = { spell: ['Active', '#ff9d3c'], ench: ['Active', '#ff9d3c'], pas: ['Passive', '#a5e08c'], knk: ['Special passive', '#3ddc6a'], fuse: ['Fusion', '#c994ff'] };
+const chip = (text, color) => { const e = el('small', text, 'chip'); e.style.background = color; return e; };
+const kindTag = k => chip(...KINDS[k]);
 const SPELL_INK = { bolt: '#6fc6ff', fire: '#ff6a1e', thunder: '#ffe04a', shock: '#7fb8ff', meteor: '#ff8a2a', cyclone: '#cfdde2', energy: '#b9f02e', flame: '#ff5a1e', hail: '#9ae4ff', wave: '#3fdcd8', spirit: '#8fdcf4', sat: '#ffe07a', lava: '#ff4a1e', ray: '#ffc94a', zone: '#a9b8ff', nova: '#8fe6ff', flash: '#fff0a0', shield: '#7fd0ff', cloak: '#b79cff', circle: '#5fd0f0', purge: '#ffd98a' };
 const spellInk = name => LOOK === 'ink' && SPELL_INK[name.slice(2)] || '#ffffff';
 const shade = name => { const id = name.slice(2); return name[0] === 'i' ? P?.[id]?.hue || spellInk(name) : ITEMS[id] ? '#e4e0d4' : PASSIVES[id] ? '#a5e08c' : '#ffd21e'; };
-const rankOf = id => ITEMS[id][0], rankTag = id => { const e = el('small', TIERS[rankOf(id)], 'rank'); e.style.color = TINTS[rankOf(id)]; return e; };
+const rankOf = id => ITEMS[id][0], rankTag = id => chip(TIERS[rankOf(id)], TINTS[rankOf(id)]);
 const ranked = (h, id) => { h.style.color = TINTS[rankOf(id)]; h.append(rankTag(id)); return h; };
 const hueOf = (id, b) => HUES[Object.keys(FORKS[id].find(g => b in g)).indexOf(b)];
 const inks = {}, dyes = {};
@@ -1065,18 +1088,51 @@ function pathway(o) {
   return box;
 }
 const pic = (name, tint = shade(name)) => { const c = el('canvas'), a = inks[LOOK + name + tint] ??= skinPicture(name, tint) || inked(ART[name], name[0] === 'x' ? undefined : tint); c.width = a.width; c.height = a.height; c.getContext('2d').drawImage(a, 0, 0); return c; };
-function showOffer() {
-  $('ptitle').textContent = dress(G.offer.title);
+const hits = id => GO[id] || id === 'sat' || id === 'zone';
+function figures(id) {
+  const v = stats(id), wait = v.cd || v.tick;
+  return { Damage: hits(id) && short(v.dmg * ST.atk * boost() * ST.all), Count: v.n > 1 && String(v.n), Every: wait && `${+wait.toFixed(2)} s`, Lasts: v.dur && `${+v.dur.toFixed(1)} s`, Size: hits(id) && pct(v.z) };
+}
+function foresee(o) {
+  const id = o.k === 'fuse' ? FUSIONS[o.id][1] : o.id;
+  if (!['spell', 'ench', 'fork', 'fuse'].includes(o.k) || !SPELLS[id]) return null;
+  const now = G, had = G.own[id] && figures(id);
+  G = { ...now, own: { ...now.own }, br: { ...now.br }, ench: { ...now.ench }, pas: { ...now.pas }, fus: [...now.fus] };
+  if (o.k === 'spell') G.own[id] = (G.own[id] || 0) + 1;
+  if (o.k === 'ench') G.ench[id] = (G.ench[id] || 0) + 1;
+  if (o.k === 'fork') G.br[id] = [...(G.br[id] || []), o.b];
+  if (o.k === 'fuse') { const spent = FUSIONS[o.id][3]; G.fus.push(o.id); G.spent += G.own[spent] || 0; for (const part of ['own', 'br', 'pas', 'ench']) delete G[part][spent]; if (G.nexus === spent) G.nexus = id; }
+  recalc();
+  const will = figures(id);
+  G = now; recalc();
+  const rows = Object.keys(will).filter(k => will[k] && (had ? had[k] !== will[k] : k !== 'Size')).map(k => [k, had && (had[k] || k === 'Count' && '1'), will[k]]);
+  return rows.length ? rows : null;
+}
+function peek(rows) {
+  const box = el('div', undefined, 'peek');
+  box.append(...rows.map(([name, was, will]) => { const d = el('div'); d.append(el('em', name), el('strong', was ? `${was} → ${will}` : will)); return d; }));
+  return box;
+}
+function showOffer(fusing = false) {
+  const fusions = G.offer.opts.filter(o => o.extra).length;
+  const shaping = G.offer.opts.find(o => o.k === 'fork');
+  $('ptitle').textContent = dress(fusing ? 'Fusion' : shaping ? `Shape ${SPELLS[shaping.id].name}` : G.offer.title);
+  $('fusions').hidden = !fusions; $('fusions').textContent = fusing ? 'Back' : `Fusion ${fusions}`;
+  $('fusions').onclick = () => showOffer(!fusing);
   $('plevel').textContent = `Current level: ${G.lvl}`;
-  $('pick').dataset.fuse = G.offer.opts.some(o => o.k === 'wait');
-  $('cards').replaceChildren(...G.offer.opts.map((o, i) => {
+  $('pick').dataset.fuse = fusing || G.offer.opts.some(o => o.k === 'wait');
+  $('cards').replaceChildren(...G.offer.opts.flatMap((o, i) => {
+    if (!!o.extra !== fusing) return [];
     const [name, text, art, tag, hint] = card(o), tip = advice(o), b = el('button'), d = el('div'), h = el('b', name);
     if (o.k === 'item') ranked(h, o.id);
     if (o.k === 'buy') h.style.color = TINTS[rankOf(o.id)];
     if (tag) h.append(el('small', tag));
+    if (KINDS[o.k]) h.append(kindTag(o.k));
     d.append(h);
     if (o.k === 'buy') d.append(rankTag(o.id));
     d.append(el('span', text));
+    const ahead = foresee(o);
+    if (ahead) d.append(peek(ahead));
     if (tip) d.append(tipLine(tip));
     if (hint && !(tip?.ok && hint === tip.why)) d.append(el('span', hint, hint[0] === 'C' ? 'syn full' : 'syn'));
     const ways = pathway(o);
@@ -1098,32 +1154,48 @@ const BUILD = {
     const rows = [
       ['Health', `${Math.ceil(G.hp)} of ${Math.round(ST.max)}`], ['Health a second', pct(ST.regen / 100)], ['Damage taken', pct(ST.taken)], ['Dodge', pct(Math.min(.6, ST.evade))],
       ['Attack', pct(ST.atk * boost() * ST.all)], ['Critical chance', pct(ST.crit)], ['Critical damage', pct(ST.critM)], ['Fused spell damage', pct(ST.fus)],
-      ['Spell size', pct(ST.size)], ['Spell duration', pct(ST.dur)], ['Cooldowns', pct(ST.cd)], ['Walking speed', pct(ST.speed)], ['Pickup range', pct(ST.pick)], ['Mana gained', pct(ST.mana)],
+      ['Spell size', pct(ST.size)], ['Spell duration', pct(ST.dur)], ['Cooldowns', `${pct(ST.cd)}${capped() ? ', the limit' : ''}`], ['Walking speed', pct(ST.speed)], ['Pickup range', pct(ST.pick)], ['Mana gained', pct(ST.mana)],
       ['Enemies defeated', G.kills], ['Boss rounds met', G.rounds], ['Mana to spend', Math.floor(G.purse)], ['Cells', Math.floor(G.cells)], ['Difficulty', grade(opts.hard).name],
     ], list = el('dl');
     list.append(...rows.map(([name, value]) => { const d = el('div'); d.append(el('dt', name), el('dd', value)); return d; }));
     return [list];
   },
   spells() {
-    const spells = Object.keys(G.own).map(id => { const v = stats(id), f = G.fus.find(k => FUSIONS[k][1] === id), n = (G.br[id] || []).map(b => forkOf(id, b)[0]).join(', ');
-      return buildRow('i_' + id, f ? up(f) ? `${ULTS[f][0]}, ultimate` : FUSIONS[f][0] : `${SPELLS[id].name} ${G.own[id]}${G.ench[id] ? ` +${G.ench[id]}` : ''}`, [n, GO[id] || id === 'sat' || id === 'zone' ? `${short(v.dmg * power)} damage` : '', v.n > 1 ? `count ${v.n}` : '', v.cd ? `every ${v.cd.toFixed(1)}\u00a0s` : ''].filter(Boolean).join(', ')); });
+    const spells = Object.keys(G.own).map(id => { const f = G.fus.find(k => FUSIONS[k][1] === id), n = (G.br[id] || []).map(b => forkOf(id, b)[0]).join(', ');
+      return buildRow('i_' + id, f ? up(f) ? `${ULTS[f][0]}, ultimate` : FUSIONS[f][0] : `${SPELLS[id].name} ${G.own[id]}${G.ench[id] ? ` +${G.ench[id]}` : ''}`, [n, ...Object.entries(figures(id)).filter(([, x]) => x).map(([k, x]) => `${k.toLowerCase()} ${x.replace(' ', '\u00a0')}`), SPELLS[id].cd && atLimit(id) ? 'at the cooldown limit' : ''].filter(Boolean).join(', '), null, f ? 'fuse' : 'spell'); });
     const progress = f => { const [, a, fa, b, fb] = FUSIONS[f]; return [[a, fa], [b, fb]].reduce((n, [id, s]) => n + (ready(id, s) ? 3 : G.own[id] || G.pas[id] ? 1 : 0), 0); };
     const plans = Object.keys(FUSIONS).filter(stillOpen).sort((a, b) => progress(b) - progress(a)).map(f => { const [name, a, fa, b, fb] = FUSIONS[f]; return buildRow(partPic(a), name, [[a, fa], [b, fb]].map(([id, s]) => [partName(id, s), partState(id, s)].filter(Boolean).join(', ')).join(' + ')); });
     return [...group('Spells', spells),
       ...group('Fused minds', G.fus.filter(f => !SPELLS[FUSIONS[f][1]]).map(f => buildRow(partPic(FUSIONS[f][1]), FUSIONS[f][0], FUSIONS[f][5]))),
-      ...group('Passives', [...Object.keys(G.pas).map(id => buildRow('x_' + id, `${PASSIVES[id][0]} ${G.pas[id]}`, say(PASSIVES[id][2]))), ...G.knk.map(id => buildRow('x_' + id, KNACKS[id][0], say(KNACKS[id][1])))]),
+      ...group('Passives', [...Object.keys(G.pas).map(id => buildRow('x_' + id, `${PASSIVES[id][0]} ${G.pas[id]}`, say(PASSIVES[id][2]), null, 'pas')), ...G.knk.map(id => buildRow('x_' + id, KNACKS[id][0], say(KNACKS[id][1]), null, 'knk'))]),
       ...group(`Fusions, ${G.charges ? `${G.charges} left to make` : 'none left to make'}`, plans)];
+  },
+  record() {
+    const rows = recordRows(), total = el('dl');
+    total.append(...[['Damage dealt', short(dealt())], ['Hardest hit', short(G.best)], ['Damage taken', short(G.took)], ['Enemies defeated', G.kills]].map(([name, value]) => { const d = el('div'); d.append(el('dt', name), el('dd', value)); return d; }));
+    return rows.length ? [total, ...group('Damage by spell', rows)] : [el('p', 'Nothing hit yet.')];
   },
   items: () => G.items.length ? group('', G.items.map(id => buildRow('x_' + id, ITEMS[id][1], say(ITEMS[id][2]), id))) : [el('p', 'No items yet. Chests and the merchant have them.')],
   synergy() {
     const close = Object.keys(SETS).filter(k => owned(k) && !made(k)).sort((a, b) => goal(a) - owned(a) - goal(b) + owned(b));
     const needs = k => { const l = lacking(k).map(i => ITEMS[i][1]), n = goal(k) - owned(k); return n < l.length ? `${n} of ${l.join(', ')}` : l.join(' and '); };
     const rows = [...group('Active', ST.sets.map(k => buildRow('x_' + SETS[k][1][0], SETS[k][0], both(say(SETS[k][2]), SETS[k][3])))),
-      ...group('Started', close.map(k => buildRow('x_' + lacking(k)[0], `${SETS[k][0]} ${owned(k)} of ${goal(k)}`, both(say(SETS[k][2]), SETS[k][3]), undefined, needs(k))))];
+      ...group('Started', close.map(k => buildRow('x_' + lacking(k)[0], `${SETS[k][0]} ${owned(k)} of ${goal(k)}`, both(say(SETS[k][2]), SETS[k][3]), undefined, undefined, needs(k))))];
     return rows.length ? rows : [el('p', 'No synergies yet. Matching items start one.')];
   },
 };
-const buildRow = (art, name, text, item, need) => { const li = el('li'), d = el('div'), h = el('b', name); if (item) ranked(h, item); d.append(h, el('span', text)); if (need) d.append(el('span', `Needs ${need}`, 'need')); li.append(pic(art), d); return li; };
+const SOURCES = { x_maiden: 'Bursting enemies', x_starl: 'Level up bursts' };
+const sourceName = src => { const id = src.slice(2), f = src[0] === 'i' && G.fus.find(k => FUSIONS[k][1] === id); return SOURCES[src] || (f ? up(f) ? ULTS[f][0] : FUSIONS[f][0] : src[0] === 'i' ? SPELLS[id].name : src === 'cleanse' ? runeName(src) : ITEMS[id][1]); };
+const dealt = () => Object.values(G.rec).reduce((n, r) => n + r.d, 0);
+function recordRows(most = Infinity) {
+  const all = dealt(), list = Object.entries(G.rec).filter(([, r]) => r.d > 0).sort((a, b) => b[1].d - a[1].d);
+  return list.slice(0, most).map(([src, r]) => {
+    const row = buildRow(src, sourceName(src), `${short(r.d)}, ${pct(r.d / all)} of all, ${short(r.d / Math.max(10, r.to - r.from))} a second, ${r.k} defeated`), bar = el('i', undefined, 'share');
+    bar.style.width = `${r.d / list[0][1].d * 100}%`; row.lastChild.append(bar);
+    return row;
+  });
+}
+const buildRow = (art, name, text, item, kind, need) => { const li = el('li'), d = el('div'), h = el('b', name); if (item) ranked(h, item); if (kind) h.append(kindTag(kind)); d.append(h, el('span', text)); if (need) d.append(el('span', `Needs ${need}`, 'need')); li.append(pic(art), d); return li; };
 const group = (title, rows) => { if (!rows.length) return []; const u = el('ul'); u.append(...rows); return title ? [el('h3', title), u] : [u]; };
 function showBuild() {
   $('fuse').hidden = !(G.charges && canFuse().length);
@@ -1145,6 +1217,7 @@ function finish(how) {
   const earned = bank();
   $('verdict').textContent = { won: 'You survived the night', over: 'You fell', quit: 'You gave up' }[how];
   $('score').textContent = dress(`Lasted ${mmss(secs)}, reached level ${G.lvl}\nDefeated ${G.kills} enemies\nBrought back ${earned} cells\nBest on ${grade(G.easiest).name}: ${mmss(best)}`);
+  $('record').replaceChildren(...group('Combat record', recordRows(6)));
   $('onward').hidden = how !== 'won';
   if (how === 'quit') G.hp = 0;
   setState(how === 'won' ? 'won' : 'over');
@@ -1221,6 +1294,7 @@ function applyOpts() {
 }
 function applyLook(id) {
   useTheme(id, theirs); showNames(); chipKey = '';
+  if (G) G.note = null;
   for (const [k, art, tint] of [['mana', 'mana1', '#7fbcff'], ['cells', 'cell1', '#1fe0b0']]) { if ($(k).previousElementSibling?.tagName === 'CANVAS') $(k).previousElementSibling.remove(); $(k).before(pic(art, tint)); }
 }
 function swatch(id) {
@@ -1256,7 +1330,7 @@ $('closeSettings').onclick = closeSettings;
 for (const [id, by] of [['harder', 1], ['easier', -1]]) $(id).onclick = () => { opts.hard = Math.max(0, Math.min(MAX_HARD, opts.hard + by)); saveOpts(); applyOpts(); showSettings(); };
 
 /* ---------- install and download ---------- */
-const online = /^https?:$/.test(location.protocol);
+const online = /^https?:$/.test(location.protocol) && !window.claude;
 /* iOS has no install prompt: the Install button there explains Add to Home Screen instead. iPadOS reports itself as a Mac with touch. */
 const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 const installed = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
@@ -1456,7 +1530,7 @@ function drawScene(T) {
 }
 function draw(now) {
   veil = 1;
-  const T = onTitle() ? now / 1000 : G.t, jolt = calm ? 0 : G.shake * 18, play = state === 'play';
+  const T = onTitle() ? now / 1000 : G.t, play = state === 'play', jolt = calm || !play ? 0 : G.shake * 18;
   cx.setTransform(S, 0, 0, S, 0, 0);
   cx.globalAlpha = veil; cx.fillStyle = '#000000'; cx.fillRect(0, 0, W, H);
   if (onTitle() && THEME.scene) return drawScene(T);
@@ -1468,7 +1542,7 @@ function draw(now) {
   if (rule('excal') && !onTitle()) ringOf(G.x, G.y, auraSize(), '#fff2a8a0', 2);
   if (ringOn()) spin(dye('sigil', 'circle'), G.x, G.y, T * .25, .62 + Math.sin(T * 3) * .015, .62 + Math.sin(T * 3) * .015);
   if (on('zone') && fused('calibrate')) hums().forEach(([x, y, r], k) => crackle(x, y, r, T, k * 7));
-  else if (on('zone') && !(fused('destroyer') && G.t % 10 > 3)) crackle(G.x, G.y, 62 * stats('zone').z, T);
+  else if (on('zone') && !resting()) crackle(G.x, G.y, 62 * stats('zone').z, T);
   for (const z of G.zones) {
     cx.globalAlpha = veil * Math.min(1, z.t * 1.5) * .85;
     if (z.look === 'dust') { spin(dye('dust', z.id), z.x, z.y, T * 9, z.r / 36, z.r / 36); spin(dye('dust', z.id), z.x, z.y - z.r * .12, T * 14 + 1, z.r / 58, z.r / 58); }
@@ -1666,8 +1740,8 @@ $('done').onclick = () => setState(back);
 for (const b of document.querySelectorAll('#parts button')) b.onclick = () => { part = b.dataset.part; showBuild(); $('pause').scrollTop = 0; };
 for (const b of document.querySelectorAll('#tabs button')) b.onclick = () => { tab = b.dataset.tab; showPrep(); $('prep').scrollTop = 0; };
 $('resume').onclick = $('onward').onclick = () => { wakeAudio(); G.pend.length ? nextOffer() : setState('play'); };
-const showNames = () => { $('names').hidden = !canRename || LOOK !== 'ink'; $('names').textContent = theirs ? 'Use our own names' : 'Use Magic Survival names'; };
-$('names').onclick = () => { theirs = !theirs; store.set('moth-names', theirs ? '1' : '0'); applyLook(opts.look); };
+const showNames = () => { $('naming').hidden = !canRename || LOOK !== 'ink'; for (const b of document.querySelectorAll('#names button')) b.setAttribute('aria-pressed', theirs === (b.dataset.names === '1')); };
+for (const b of document.querySelectorAll('#names button')) b.onclick = () => { theirs = b.dataset.names === '1'; store.set('moth-names', b.dataset.names); applyLook(opts.look); };
 const showMute = () => { $('waves').style.display = muted ? 'none' : ''; };
 $('mute').onclick = () => { muted = !muted; store.set('moth-muted', muted ? '1' : '0'); showMute(); wakeAudio(); };
 
@@ -1690,7 +1764,7 @@ function start(saved) {
   else showTitle();
   requestAnimationFrame(t => { last = t; frame(t); });
 }
-window.moth = { get G() { return G; }, get P() { return P; }, get ST() { return ST; }, get state() { return state; }, step, take, begin, recalc, stats, meta, showPrep, canFuse, card, rule, getItem, routes, stillOpen, made, showBuild, nextOffer, opts, showSettings, useTheme: applyLook, HARD, grade, pic, advice, showTitle, showOffer, get placed() { return placed; } };
+window.moth = { get G() { return G; }, get P() { return P; }, get ST() { return ST; }, get state() { return state; }, step, take, begin, recalc, stats, meta, showPrep, canFuse, card, rule, getItem, routes, stillOpen, made, showBuild, nextOffer, opts, showSettings, useTheme: applyLook, HARD, grade, pic, advice, showTitle, showOffer, foresee, get placed() { return placed; } };
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => state === 'title' ? {} : G);
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
